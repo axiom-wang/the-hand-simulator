@@ -66,6 +66,8 @@ export class HandPhysics {
   readonly targetPoint = new THREE.Vector3(0, 0.2, 0);
   readonly targetQuat = new THREE.Quaternion();
   maxSpeed = 1.4;
+  maxAcc = 7;
+  private armVel = new THREE.Vector3();
   maxAngSpeed = 7;
   /** workspace bounds for the grasp point */
   bounds = new THREE.Box3(new THREE.Vector3(-0.4, 0.0, -0.3), new THREE.Vector3(0.4, 0.45, 0.35));
@@ -141,6 +143,7 @@ export class HandPhysics {
       _v.applyQuaternion(this.rootQuat);
       this.rootPos.copy(this.targetPoint).sub(_v);
       this.rootVel.set(0, 0, 0);
+      this.armVel.set(0, 0, 0);
     }
     this.hand.root.position.copy(this.rootPos);
     this.hand.root.quaternion.copy(this.rootQuat);
@@ -166,16 +169,19 @@ export class HandPhysics {
     _v.copy(this.graspLocal);
     _v.x *= hand.chirality;
     _v.applyQuaternion(this.rootQuat);
+    // acceleration-limited approach (an arm has inertia; abrupt jerks would fling objects)
     const desired = _p.copy(this.targetPoint).sub(_v);
     const delta = desired.sub(this.rootPos);
     const dl = delta.length();
-    const maxStep = this.maxSpeed * h;
-    if (dl > maxStep) delta.multiplyScalar(maxStep / dl);
-    this.rootPos.add(delta);
+    const vWant = dl > 1e-6 ? delta.multiplyScalar(Math.min(this.maxSpeed, Math.sqrt(2 * this.maxAcc * dl), dl / h) / dl) : delta.set(0, 0, 0);
+    const dv = vWant.sub(this.armVel);
+    const dvMax = this.maxAcc * h;
+    if (dv.length() > dvMax) dv.setLength(dvMax);
+    this.armVel.add(dv);
+    this.rootPos.addScaledVector(this.armVel, h);
 
     // ── 2. keep hand & held objects out of static geometry ──
-    const pushed = this.pushOutOfStatics();
-    this.pressForce = pushed * 2600;
+    this.pressForce = this.pushOutOfStatics();
 
     hand.root.position.copy(this.rootPos);
     hand.root.quaternion.copy(this.rootQuat);
@@ -231,19 +237,28 @@ export class HandPhysics {
     this.writeLinkBodies(false);
   }
 
-  /** returns how far (m) the root had to be pushed out of static geometry */
+  /**
+   * Keep the hand (and anything it holds) out of static geometry. Free objects underneath the
+   * hand also block it vertically, like pressing down on them: the arm's position error then
+   * becomes a pressing force on that object (per-hand stiffness). Returns the press force on
+   * held objects (N).
+   */
   private pushOutOfStatics(): number {
     const hand = this.hand!;
-    let total = 0;
     const statics = [this.floor, ...this.statics];
+    const soft: Prop[] = [];
+    for (const p of this.pw.props) if (!p.held && !p.fixed && p.enabled && p.graspable && p.sdf) soft.push(p);
+    const press = new Map<Prop, number>();
+    const pressPoint = new Map<Prop, THREE.Vector3>();
+    const wn = new THREE.Vector3();
     for (let iter = 0; iter < 3; iter++) {
       hand.root.position.copy(this.rootPos);
       hand.root.quaternion.copy(this.rootQuat);
       hand.root.updateMatrixWorld(true);
       let worst = 0;
-      const wn = new THREE.Vector3();
+      let src: Prop | null = null;
+      let srcPoint: THREE.Vector3 | null = null;
       for (const link of hand.links) {
-        // fingers already avoid statics through compliance; palm-like links & tips are checked here
         for (const s of link.spheres) {
           _p.copy(s.c).applyMatrix4(link.node.matrixWorld);
           for (const st of statics) {
@@ -252,6 +267,20 @@ export class HandPhysics {
             if (d < -worst) {
               worst = -d;
               st.normal(_p, wn);
+              src = null;
+            }
+          }
+          for (const p of soft) {
+            const sd = p.sdf!;
+            if (_p.distanceTo(sd.center) > sd.bound + s.r) continue;
+            const d = sd.distance(_p) - s.r;
+            if (d < -worst - 0.0005) {
+              sd.normal(_p, _n);
+              if (_n.y < 0.55) continue; // only block when pressing down from above
+              worst = -d;
+              wn.copy(_n);
+              src = p;
+              srcPoint = _p.clone();
             }
           }
         }
@@ -267,15 +296,27 @@ export class HandPhysics {
             if (d < -worst) {
               worst = -d;
               st.normal(_p, wn);
+              src = p;
+              srcPoint = _p.clone();
             }
           }
         }
       }
       if (worst < 1e-5) break;
       this.rootPos.addScaledVector(wn, worst + 1e-5);
-      total += worst;
+      if (src) {
+        press.set(src, (press.get(src) ?? 0) + worst);
+        if (srcPoint) pressPoint.set(src, srcPoint);
+      }
     }
-    return total;
+    let heldPress = 0;
+    const spec = hand.spec;
+    for (const [p, depth] of press) {
+      const f = Math.min(spec.pressMax, depth * spec.pressStiffness);
+      p.onForce?.(f, 'hand', pressPoint.get(p));
+      if (p.held) heldPress = Math.max(heldPress, f);
+    }
+    return heldPress;
   }
 
   private closureOf(chain: Chain, q: (j: number) => number) {

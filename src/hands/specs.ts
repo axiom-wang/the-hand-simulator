@@ -28,6 +28,8 @@ const pincer: HandSpec = {
   quoteEn: 'The most reliable hand in any factory. It has never heard of eggs.',
   form: 'claw',
   graspCenter: [0, 0, 0.098],
+  pressStiffness: 5000,
+  pressMax: 200,
   build(b: HandBuilder) {
     const m = b.mat;
     const base = b.base;
@@ -70,8 +72,8 @@ const pincer: HandSpec = {
       n.add(mesh(cylGeo(0.0024, 0.0102, 12), m.pin, { pos: [side * 0.0045, -0.0085, 0.012], rot: [0, 0, Math.PI / 2] }));
       b.link(n, side > 0 ? 'jaw-a' : 'jaw-b', { type: 'box', center: new THREE.Vector3(side * 0.0045, 0, 0.045), half: new THREE.Vector3(0.0045, 0.012, 0.032) }, { tip: true, sphereR: 0.0045 });
     }
-    b.chain({ name: 'jaw-a', joints: [jaws[0]], mode: 'coupled', stiffness: 4200 * 0.0435, maxForce: 120, finger: 0 });
-    b.chain({ name: 'jaw-b', joints: [jaws[1]], mode: 'coupled', stiffness: 4200 * 0.0435, maxForce: 120, finger: 1 });
+    b.chain({ name: 'jaw-a', joints: [jaws[0]], mode: 'coupled', stiffness: 2600 * 0.0435, maxForce: 120, finger: 0 });
+    b.chain({ name: 'jaw-b', joints: [jaws[1]], mode: 'coupled', stiffness: 2600 * 0.0435, maxForce: 120, finger: 1 });
     b.actuator('grip', { type: 'rate', speed: 3.4 }, jaws.map((joint) => ({ joint })));
     b.hand.anchor('grasp', base, [0, 0, 0.098]);
     b.hand.anchor('cable', base, [0, 0, -0.047]);
@@ -103,6 +105,8 @@ const soft: HandSpec = {
   quoteEn: 'Always gentle. Never decisive.',
   form: 'claw',
   graspCenter: [0, 0, 0.074],
+  pressStiffness: 120,
+  pressMax: 4,
   build(b: HandBuilder) {
     const m = b.mat;
     const base = b.base;
@@ -180,15 +184,17 @@ const bionic: HandSpec = {
   quoteEn: 'It looks like a hand — but each finger has only one idea.',
   form: 'anthro',
   graspCenter: [0.01, 0.1, 0.05],
+  pressStiffness: 2200,
+  pressMax: 60,
   build(b: HandBuilder) {
     const m = b.mat;
     const base = b.base;
     wristFlange(b, base, m);
     const palm = b.group(base, [0, 0, 0]);
     palm.add(mesh(rboxGeo(0.09, 0.086, 0.032, 0.012), m.shell, { pos: [0, 0.053, -0.001] }));
-    palm.add(mesh(rboxGeo(0.074, 0.064, 0.006, 0.004), m.shellDark, { pos: [-0.003, 0.05, -0.016] }));
-    palm.add(mesh(rboxGeo(0.068, 0.046, 0.005, 0.0045), m.rubber, { pos: [-0.004, 0.06, 0.0148] }));
-    palm.add(mesh(rboxGeo(0.032, 0.03, 0.005, 0.006), m.rubber, { pos: [0.026, 0.024, 0.0136] }));
+    palm.add(mesh(rboxGeo(0.07, 0.06, 0.004, 0.005), m.shellDark, { pos: [-0.003, 0.052, -0.0158] }));
+    palm.add(mesh(rboxGeo(0.07, 0.05, 0.004, 0.006), m.softTouch, { pos: [-0.004, 0.06, 0.0146] }));
+    palm.add(mesh(rboxGeo(0.03, 0.026, 0.004, 0.007), m.softTouch, { pos: [0.026, 0.026, 0.0136] }));
     const lab = decal('BX-6', 0.03, 0.009, '#efede7');
     lab.position.set(-0.012, 0.074, -0.0196);
     lab.rotation.set(0, Math.PI, 0);
@@ -246,6 +252,8 @@ const tendon: HandSpec = {
   quoteEn: 'The closest thing to yours. And the hardest to please.',
   form: 'anthro',
   graspCenter: [0.01, 0.1, 0.05],
+  pressStiffness: 1400,
+  pressMax: 40,
   build(b: HandBuilder) {
     const m = b.mat;
     const base = b.base;

@@ -54,7 +54,7 @@ export class Game {
     this.input = new InputController(canvas, this.stage.camera);
     this.stage.scene.add(this.taskGroup);
     const mats = getMaterials();
-    this.cable = new Cable(new THREE.MeshStandardMaterial({ color: '#1d1e20', roughness: 0.55, metalness: 0.1 }), 0.0068);
+    this.cable = new Cable(new THREE.MeshStandardMaterial({ color: '#2b2c2f', roughness: 0.62, metalness: 0.05 }), 0.0052);
     this.stage.scene.add(this.cable.mesh);
     this.hand = this.getHand('bionic');
     this.stage.scene.add(this.hand.root);
@@ -261,7 +261,7 @@ export class Game {
     // leave the wrist backwards along the mount axis
     const claw = this.hand.spec.form === 'claw';
     dir.set(0, claw ? 0 : -1, claw ? -1 : 0).transformDirection(this.hand.root.matrixWorld);
-    const far = start.clone().add(new THREE.Vector3(0, 1.4, -0.9));
+    const far = start.clone().add(new THREE.Vector3(0.05, 1.1, -1.3));
     if (this.mode === 'showcase') far.set(start.x, start.y - 1.2, start.z - 0.2);
     this.cable.update(start, dir, far, dt);
   }

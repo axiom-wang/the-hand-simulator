@@ -39,6 +39,8 @@ function flexAngle(a: THREE.Vector3, b: THREE.Vector3, n: THREE.Vector3) {
   return _c.dot(n) >= 0 ? ang : -ang;
 }
 
+const ABD_NEUTRAL = [0, 0.1, 0.0, -0.08, -0.17];
+
 const FINGER_IDX = [
   [1, 2, 3, 4],
   [5, 6, 7, 8],
@@ -66,7 +68,8 @@ export function measure(world: LM[], image: LM[], rawLabel: string, aspect: numb
     const [mcp, pip, dip, tip] = FINGER_IDX[f];
     const meta = _a.copy(P[mcp]).sub(P[0]);
     const b1 = _b.copy(P[pip]).sub(P[mcp]);
-    const fl0 = flexAngle(meta, b1, N);
+    // MCP flexion measured in the (F, N) plane so in-plane splay doesn't read as flexion
+    const fl0 = Math.atan2(b1.dot(N), b1.dot(F)) - Math.atan2(meta.dot(N), meta.dot(F));
     const b2 = v().copy(P[dip]).sub(P[pip]);
     const b3 = v().copy(P[tip]).sub(P[dip]);
     const fl1 = Math.abs(flexAngle(b1, b2, N));
@@ -74,10 +77,10 @@ export function measure(world: LM[], image: LM[], rawLabel: string, aspect: numb
     pose.flex[f * 3] = fl0;
     pose.flex[f * 3 + 1] = fl1;
     pose.flex[f * 3 + 2] = fl2;
-    // abduction: in-plane angle of proximal phalanx vs metacarpal
-    const am = Math.atan2(meta.dot(T), meta.dot(F));
-    const ab = Math.atan2(b1.dot(T), b1.dot(F));
-    pose.abd[f] = clamp((ab - am) * (Math.abs(fl0) < 1.0 ? 1 : 1 - (Math.abs(fl0) - 1)), -0.5, 0.5);
+    // abduction: in-plane angle of the proximal phalanx relative to the palm axis, minus the
+    // natural splay of a relaxed open hand (so a relaxed hand maps to the robot's neutral)
+    const ab = Math.atan2(b1.dot(T), b1.dot(F)) - ABD_NEUTRAL[f];
+    pose.abd[f] = clamp(ab * (Math.abs(fl0) < 1.0 ? 1 : 1 - (Math.abs(fl0) - 1)), -0.5, 0.5);
     pose.curl[f] = clamp01((Math.max(0, fl0) * 0.9 + fl1 + fl2 * 0.6) / 3.3);
   }
   // thumb

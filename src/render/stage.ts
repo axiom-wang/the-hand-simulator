@@ -49,17 +49,17 @@ export class Stage {
 
     const bg = new THREE.Color(PALETTE.paper);
     this.scene.background = bg;
-    this.scene.fog = new THREE.Fog(bg, 1.6, 4.2);
+    this.scene.fog = new THREE.Fog(bg, 1.2, 3.4);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
     this.scene.environment = env;
-    this.scene.environmentIntensity = 0.62;
+    this.scene.environmentIntensity = 0.5;
 
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.01, 30);
 
     // lights
-    const key = new THREE.DirectionalLight('#fffaf2', 2.3);
+    const key = new THREE.DirectionalLight('#fff8ee', 2.7);
     key.position.set(-0.55, 1.25, 0.75);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -79,7 +79,7 @@ export class Stage {
     const rim = new THREE.DirectionalLight('#e8eefc', 0.9);
     rim.position.set(0.6, 0.7, -1.1);
     this.scene.add(rim);
-    const hemi = new THREE.HemisphereLight('#ffffff', '#cbc4b8', 0.45);
+    const hemi = new THREE.HemisphereLight('#ffffff', '#c4bcaf', 0.3);
     this.scene.add(hemi);
 
     // seamless floor

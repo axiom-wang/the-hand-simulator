@@ -1,0 +1,23 @@
+import { chromium } from 'playwright-core';
+const out = process.argv[2] || '/tmp/scr';
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: +(process.env.W || 1440), height: +(process.env.H || 900) } });
+const logs = [];
+page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
+page.on('console', (m) => { if (m.type() === 'error') logs.push(`[error] ${m.text()}`); });
+await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
+await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
+await page.waitForTimeout(2500);
+await page.screenshot({ path: `${out}-title.png` });
+await page.evaluate(() => window.__app.startMouse());
+await page.waitForTimeout(2200);
+await page.screenshot({ path: `${out}-menu.png` });
+// play egg & win quickly
+await page.evaluate(() => { const a = window.__app; a.taskId = 'egg'; a.handId = 'tendon'; a.startTask(); const g = a.game; g.input.override = g.hp.rootPos.clone().set(-0.125, 0.15, 0); setTimeout(() => g.input.override.set(-0.125, 0.03, 0), 700); setTimeout(() => (g.input.mouse.grip = 0.7), 1800); setTimeout(() => g.input.override.set(-0.125, 0.14, 0), 3000); setTimeout(() => g.input.override.set(0.125, 0.14, 0), 3800); setTimeout(() => g.input.override.set(0.125, 0.085, 0), 5000); setTimeout(() => (g.input.mouse.grip = 0), 6000); });
+await page.waitForTimeout(9000);
+await page.screenshot({ path: `${out}-result.png` });
+await page.evaluate(() => document.querySelector('.result .btn.primary')?.click());
+await page.waitForTimeout(2500);
+await page.screenshot({ path: `${out}-poster.png` });
+console.log(logs.join('\n'));
+await browser.close();

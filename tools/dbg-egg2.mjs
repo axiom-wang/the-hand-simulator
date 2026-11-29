@@ -1,0 +1,25 @@
+import { chromium } from 'playwright-core';
+const hand = process.argv[2] || 'pincer', grip = +(process.argv[3] || 0.58);
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
+await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
+await page.waitForTimeout(500);
+await page.evaluate(([hand, grip]) => {
+  const app = window.__app; app.startMouse(); app.taskId = 'egg'; app.handId = hand; app.startTask();
+  const g = app.game; const t = g.task; window.__log = [];
+  const L = (s) => window.__log.push(`${t.elapsed.toFixed(2)} ${s}`);
+  g.input.override = g.hp.rootPos.clone().set(-0.125, 0.15, 0);
+  setTimeout(() => g.input.override.set(-0.125, 0.03, 0), 600);
+  setTimeout(() => (g.input.mouse.grip = grip), 1800);
+  setTimeout(() => g.input.override.set(-0.125, 0.14, 0), 3300);
+  setTimeout(() => g.input.override.set(0.125, 0.14, 0), 4300);
+  setTimeout(() => g.input.override.set(0.125, 0.085, 0), 5500);
+  const orig = t.breakEgg.bind(t);
+  t.breakEgg = (r) => { L(`BREAK ${r} stress=${t.stress.toFixed(1)} dmg=${t.damage.toFixed(2)}`); orig(r); };
+  g.hp.onRelease = (p, why) => L(`release ${p.name} ${why}`);
+  setInterval(() => { const e = g.pw.props.find((p) => p.name === 'egg'); const gr = g.hp.grasps[0]; if (e) L(`egg y ${e.body.translation().y.toFixed(3)} held ${e.held} sq ${e.squeeze.toFixed(1)} slip ${e.slip.toFixed(3)} ${gr ? `cap ${gr.capacity.toFixed(2)} req ${gr.required.toFixed(2)}` : ''} acc ${g.hp.rootAcc.length().toFixed(1)} dmg ${t.damage.toFixed(2)}`); }, 100);
+}, [hand, grip]);
+await page.waitForTimeout(7000);
+console.log((await page.evaluate(() => window.__log)).filter((l, i, a) => !/egg y/.test(l) || i % 2 === 0).slice(28, 80).join('\n'));
+await browser.close();

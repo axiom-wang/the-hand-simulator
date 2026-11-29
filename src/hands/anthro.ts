@@ -118,26 +118,22 @@ export function wristFlange(b: HandBuilder, parent: THREE.Object3D, m: Materials
 export const anthroStyles = {
   bionic(m: Materials): AnthroStyle {
     return {
-      knuckle(b, node, w, seg) {
-        const pin = mesh(cylGeo(w * 0.36, w * 1.06, 24), m.shellDark, { rot: [0, 0, Math.PI / 2] });
-        node.add(pin);
-        const cap = mesh(cylGeo(w * 0.16, w * 1.12, 16), m.pin, { rot: [0, 0, Math.PI / 2] });
-        node.add(cap);
-        void seg;
+      knuckle(b, node, w) {
+        // recessed joint: dark hub hidden inside the shells, brushed pin caps on the sides
+        node.add(mesh(cylGeo(w * 0.34, w * 0.86, 24), m.shellDark, { rot: [0, 0, Math.PI / 2] }));
+        node.add(mesh(cylGeo(w * 0.17, w * 1.06, 18), m.pin, { rot: [0, 0, Math.PI / 2] }));
         void b;
       },
       phalanx(b, node, len, w, seg, isTip) {
-        const gap = w * 0.42;
+        const gap = w * 0.36;
         const L = len - gap * (isTip ? 0.5 : 1);
-        const shell = mesh(taperBoxGeo(w, L, w * 0.88, w * 0.32, isTip ? 0.1 : 0.06), m.shell, { pos: [0, gap * 0.5 + L / 2, -w * 0.02] });
-        node.add(shell);
+        node.add(mesh(taperBoxGeo(w, L, w * 0.9, w * 0.36, isTip ? 0.12 : 0.05), m.shell, { pos: [0, gap * 0.5 + L / 2, -w * 0.02] }));
         if (isTip) {
-          node.add(mesh(rboxGeo(w * 0.8, L * 0.72, w * 0.16, w * 0.07), m.rubber, { pos: [0, gap * 0.5 + L * 0.5, w * 0.42] }));
-          node.add(mesh(sphereGeo(w * 0.43, 20), m.shell, { pos: [0, len - w * 0.4, -w * 0.02], scale: [1.08, 0.75, 1] }));
+          node.add(mesh(sphereGeo(w * 0.45, 24), m.shell, { pos: [0, len - w * 0.42, -w * 0.02], scale: [1.0, 0.78, 0.98] }));
+          node.add(mesh(rboxGeo(w * 0.66, L * 0.6, w * 0.12, w * 0.06), m.rubber, { pos: [0, gap * 0.5 + L * 0.55, w * 0.42] }));
         } else {
-          // linkage rod on the back of the finger
-          node.add(mesh(capsuleGeo(w * 0.07, L * 0.8, 8), m.metalDark, { pos: [w * 0.24, gap * 0.5 + L / 2, -w * 0.5] }));
-          node.add(mesh(rboxGeo(w * 0.62, L * 0.5, w * 0.1, w * 0.04), m.rubber, { pos: [0, gap * 0.5 + L * 0.5, w * 0.42] }));
+          // slim linkage rod on the back of the finger
+          node.add(mesh(capsuleGeo(w * 0.05, L * 0.72, 8), m.metalDark, { pos: [w * 0.22, gap * 0.5 + L / 2, -w * 0.48] }));
         }
         void b;
         void seg;

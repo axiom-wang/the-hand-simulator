@@ -134,6 +134,9 @@ export interface HandSpec {
   form: 'claw' | 'anthro';
   /** point (hand-local) that the player steers; usually the centre of a grasp */
   graspCenter: [number, number, number];
+  /** arm/hand stiffness when pressing down onto something (N/m) and the force cap (N) */
+  pressStiffness: number;
+  pressMax: number;
   build: (b: import('./RobotHand').HandBuilder) => void;
   retarget: (pose: HumanPose, act: Actuator[]) => void;
 }
@@ -149,6 +152,7 @@ export interface Materials {
   siliconeInner: THREE.Material;
   pin: THREE.Material;
   sensor: THREE.Material;
+  softTouch: THREE.Material;
   tendon: THREE.Material;
   glass: THREE.Material;
   led: THREE.MeshStandardMaterial;

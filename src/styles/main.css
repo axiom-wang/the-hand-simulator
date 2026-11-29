@@ -1019,9 +1019,17 @@ button {
   color: var(--accent);
 }
 
+.hud.dim > :not(.toast) {
+  opacity: 0.12;
+  transition: opacity 0.6s var(--ease);
+}
+.hud.dim .tools {
+  pointer-events: none;
+}
+
 /* ───────── result ───────── */
 .result {
-  background: linear-gradient(90deg, transparent 0%, transparent 46%, rgba(233, 230, 224, 0.0) 52%, rgba(233, 230, 224, 0.96) 58%);
+  background: linear-gradient(90deg, transparent 0%, transparent 50%, rgba(230, 226, 219, 0.92) 62%, rgba(230, 226, 219, 0.97) 100%);
 }
 .result .card {
   position: absolute;

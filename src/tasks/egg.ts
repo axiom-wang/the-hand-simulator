@@ -148,7 +148,7 @@ export class EggTask extends Task {
   }
 
   shot(): CameraShot {
-    return { target: new THREE.Vector3(0, 0.06, 0.0), distance: 0.66, yaw: 0.42, pitch: 0.36, fov: 30 };
+    return { target: new THREE.Vector3(0, 0.085, 0.0), distance: 0.64, yaw: 0.38, pitch: 0.34, fov: 30 };
   }
 
   setup(env: TaskEnv) {
@@ -193,7 +193,7 @@ export class EggTask extends Task {
       [0.0, 0.0342],
     ];
     const cupMesh = new THREE.Mesh(latheGeometry(cupProfile, 72), mats.ceramic());
-    const cupShape = { kind: 'union' as const, parts: [unionPart({ kind: 'cylinder', h: 0.016, r: 0.016 }, new THREE.Vector3(0, 0.016, 0)), unionPart({ kind: 'bowl', R: 0.024, t: 0.0018, rimY: 0.0565 }, new THREE.Vector3(0, 0.032, 0))] };
+    const cupShape = { kind: 'union' as const, parts: [unionPart({ kind: 'cylinder', h: 0.016, r: 0.016 }, new THREE.Vector3(0, 0.016, 0)), unionPart({ kind: 'bowl', R: 0.024, t: 0.0018, rimY: 0.0245 }, new THREE.Vector3(0, 0.032, 0))] };
     const cup = fixedMeshProp(pw, 'cup', cupMesh, CUP.clone(), cupShape, { material: 'ceramic' });
     group.add(cup.mesh);
     if (cup.sdf) env.hp.statics.push(cup.sdf);
@@ -295,7 +295,6 @@ export class EggTask extends Task {
     const egg = this.egg;
     if (!egg) return;
     // held egg pressed into the table/cup
-    if (egg.held && this.env.hp.pressForce > 0) this.stress = Math.max(this.stress, this.env.hp.pressForce);
     if (this.worldStress > CRACK_N) {
       this.damage += ((this.worldStress - CRACK_N) / (BREAK_N - CRACK_N)) * h * 0.9;
       if (Math.random() < 0.15) this.addCrack(this.lowestLocalPoint().multiplyScalar(-1), 0.25);

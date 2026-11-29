@@ -87,6 +87,7 @@ export class App {
   /* ───────────────────────── routing ───────────────────────── */
   private go(s: Screen) {
     unmount(this.el);
+    this.callouts.visible = true;
     this.closeOverlay();
     this.screen = s;
     this.callouts.set([]);
@@ -272,7 +273,7 @@ export class App {
     if (this.handId === 'tendon' && !localStorage.getItem('ths.hand')) this.handId = 'bionic';
     this.handId = (localStorage.getItem('ths.hand') as HandId) || this.handId;
     const wide = window.innerWidth > 860;
-    this.showcase({ x: 0, y: wide ? 0.15 : 0.2 }, wide ? 0.62 : 0.9, 0);
+    this.showcase({ x: 0, y: wide ? 0.17 : 0.22 }, wide ? 0.8 : 1.05, 0);
     this.game.showcase.spin = 0.35;
     this.game.showcase.auto = true;
     const tasks = h('div.tasks.hit');
@@ -592,13 +593,18 @@ export class App {
   }
 
   private openOverlay(el: HTMLElement) {
-    this.closeOverlay();
+    this.closeOverlay(false);
     this.overlay = mount(this.root, el);
   }
 
-  private closeOverlay() {
+  private closeOverlay(restore = true) {
     if (this.overlay) unmount(this.overlay, 300);
     this.overlay = null;
+    if (restore && this.screen === 'play' && this.el?.classList.contains('dim')) {
+      this.el.classList.remove('dim');
+      this.callouts.visible = true;
+      if (this.game.task) this.game.stage.setShot(this.game.task.shot());
+    }
   }
 
   private showResult(r: TaskResult) {
@@ -608,6 +614,16 @@ export class App {
     if (this.recorder.recording) setTimeout(() => this.toggleRec(), 1800);
     setTimeout(() => {
       if (this.screen !== 'play') return;
+      this.el?.classList.add('dim');
+      this.callouts.visible = false;
+      // reframe so the finished scene sits in the left half, beside the card
+      if (window.innerWidth > 860) {
+        const shot = g.task!.shot();
+        const focus = g.hp.graspPoint().clone();
+        focus.y = Math.max(0.05, Math.min(focus.y, 0.12));
+        const right = new THREE.Vector3(Math.cos(shot.yaw), 0, -Math.sin(shot.yaw));
+        g.stage.setShot({ target: focus.addScaledVector(right, shot.distance * 0.2), distance: shot.distance * 0.92 });
+      }
       const idx = TASKS.findIndex((t) => t.meta.id === g.task!.meta.id);
       const next = TASKS[(idx + 1) % TASKS.length];
       const card = h(
@@ -638,6 +654,7 @@ export class App {
     audio.ui('shutter');
     const url = await makePoster({ stage: g.stage, result: r, task: g.task.meta, hand: g.hand.spec, video: g.input.mode === 'camera' ? g.input.camera.video : null });
     const prev = this.overlay;
+    prev?.classList.remove('in');
     const back = () => {
       unmount(el, 300);
       if (prev) prev.classList.add('in');

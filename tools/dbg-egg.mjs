@@ -1,0 +1,22 @@
+import { chromium } from 'playwright-core';
+const hand = process.argv[2] || 'soft';
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
+await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
+await page.waitForTimeout(500);
+await page.evaluate((hand) => {
+  const app = window.__app; app.startMouse(); app.taskId = 'egg'; app.handId = hand; app.startTask();
+  const g = app.game; g.input.override = g.hp.rootPos.clone().set(-0.125, 0.15, 0);
+  setTimeout(() => g.input.override.set(-0.125, 0.03, 0), 600);
+  const t = g.task; const orig = t.breakEgg.bind(t);
+  window.__log = [];
+  t.breakEgg = (r) => { window.__log.push('BREAK ' + r + ' stress=' + t.stress.toFixed(1) + ' dmg=' + t.damage.toFixed(2)); orig(r); };
+  const egg = () => g.pw.props.find((p) => p.name === 'egg');
+  setInterval(() => { const e = egg(); if (e && (e.engineForce > 1 || e.squeeze > 0.5)) window.__log.push(`eng ${e.engineForce.toFixed(1)} sq ${e.squeeze.toFixed(2)} dmg ${t.damage.toFixed(2)} press ${g.hp.pressForce.toFixed(1)}`); }, 50);
+}, hand);
+await page.waitForTimeout(1800);
+await page.evaluate(() => (window.__app.game.input.mouse.grip = 0.7));
+await page.waitForTimeout(1500);
+console.log((await page.evaluate(() => window.__log)).slice(0, 40).join('\n'));
+await browser.close();

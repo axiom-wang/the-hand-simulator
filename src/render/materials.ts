@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import type { Materials } from '../hands/types';
 
 export const PALETTE = {
-  paper: '#E9E6E0',
-  floor: '#DEDAD3',
+  paper: '#E6E2DB',
+  floor: '#D9D4CC',
   ink: '#141414',
   graphite: '#2B2C2E',
   mid: '#8C8881',
@@ -60,8 +60,8 @@ export function getMaterials(): Materials {
     }),
     shellDark: new THREE.MeshPhysicalMaterial({ color: '#2E2F31', roughness: 0.55, metalness: 0.0, clearcoat: 0.25, clearcoatRoughness: 0.5 }),
     metal: new THREE.MeshStandardMaterial({ color: '#C8CACC', roughness: 0.34, metalness: 1.0, roughnessMap: rough }),
-    metalDark: new THREE.MeshStandardMaterial({ color: '#3A3C40', roughness: 0.36, metalness: 0.85, roughnessMap: fine }),
-    rubber: new THREE.MeshStandardMaterial({ color: '#1C1C1D', roughness: 0.92, metalness: 0 }),
+    metalDark: new THREE.MeshStandardMaterial({ color: '#4A4D52', roughness: 0.4, metalness: 0.72, roughnessMap: fine }),
+    rubber: new THREE.MeshStandardMaterial({ color: '#2A2A2B', roughness: 0.9, metalness: 0 }),
     accent: new THREE.MeshStandardMaterial({ color: PALETTE.accent, roughness: 0.48, metalness: 0 }),
     silicone: new THREE.MeshPhysicalMaterial({
       color: '#F3EEE6',
@@ -77,7 +77,8 @@ export function getMaterials(): Materials {
     }),
     siliconeInner: new THREE.MeshStandardMaterial({ color: '#FBFAF7', roughness: 0.75 }),
     pin: new THREE.MeshStandardMaterial({ color: '#9EA2A6', roughness: 0.22, metalness: 1.0 }),
-    sensor: new THREE.MeshStandardMaterial({ color: '#B9B6B0', roughness: 0.8, metalness: 0 }),
+    sensor: new THREE.MeshStandardMaterial({ color: '#C9C5BE', roughness: 0.78, metalness: 0 }),
+    softTouch: new THREE.MeshStandardMaterial({ color: '#D3CEC6', roughness: 0.82, metalness: 0 }),
     tendon: new THREE.MeshStandardMaterial({ color: PALETTE.accent, roughness: 0.55, metalness: 0.1 }),
     glass: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 1, thickness: 0.004, ior: 1.5 }),
     led: new THREE.MeshStandardMaterial({ color: '#2a2a2a', emissive: new THREE.Color(PALETTE.accent), emissiveIntensity: 1.6, roughness: 0.4 }),

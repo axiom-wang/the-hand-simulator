@@ -51,9 +51,11 @@ export class Cable {
     this.sag.addScaledVector(this.sagVel, dt);
     const len = start.distanceTo(anchor);
     const p0 = start;
-    const p1 = start.clone().addScaledVector(dir, Math.min(0.09, len * 0.2));
+    // leave the wrist along its axis, but never dive below the table
+    const p1 = start.clone().addScaledVector(dir, 0.07).add(new THREE.Vector3(0, 0.05, 0));
+    if (p1.y < start.y + 0.02) p1.y = start.y + 0.02;
     const p3 = anchor;
-    const p2 = p1.clone().lerp(p3, 0.5).add(this.sag).add(new THREE.Vector3(0, -len * 0.06, 0));
+    const p2 = p1.clone().lerp(p3, 0.4).add(this.sag).add(new THREE.Vector3(0, -len * 0.025, 0));
     this.curve.points[0].copy(p0);
     this.curve.points[1].copy(p1);
     this.curve.points[2].copy(p2);
