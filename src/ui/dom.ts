@@ -38,6 +38,7 @@ export const icon = {
   rec: '<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.2"/></svg>',
   sound: '<svg viewBox="0 0 14 14"><path d="M2 5h2.5L8 2v10L4.5 9H2z"/><path d="M10.2 4.6a3.4 3.4 0 0 1 0 4.8"/></svg>',
   mute: '<svg viewBox="0 0 14 14"><path d="M2 5h2.5L8 2v10L4.5 9H2z"/><path d="M10 5l3 4M13 5l-3 4"/></svg>',
+  share: '<svg viewBox="0 0 14 14"><path d="M7 9V1.5M4 4.2 7 1.3l3 2.9"/><path d="M2.5 7v5h9V7"/></svg>',
   center: '<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="2"/><path d="M7 0v3M7 11v3M0 7h3M11 7h3"/></svg>',
 };
 

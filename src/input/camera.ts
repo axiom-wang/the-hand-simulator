@@ -87,8 +87,10 @@ export class CameraTracker {
     const video = this.video;
     if (!lm || video.readyState < 2) return;
     if (video.currentTime === this.lastVideoTime) return;
-    this.lastVideoTime = video.currentTime;
     const now = performance.now();
+    // cap detection at ~30 Hz: enough for control, leaves headroom for rendering
+    if (now - this.lastStamp < 30) return;
+    this.lastVideoTime = video.currentTime;
     const dt = Math.min(0.1, Math.max(0.001, (now - this.lastStamp) / 1000));
     this.lastStamp = now;
     const t0 = performance.now();

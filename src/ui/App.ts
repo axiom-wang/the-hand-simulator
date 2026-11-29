@@ -191,7 +191,8 @@ export class App {
   private buildCalibrate() {
     this.calib = { seen: 0, fist: false, open: false, done: false };
     this.handId = 'tendon';
-    this.showcase({ x: 0, y: 0.2 }, 0.9, 0);
+    const wide = window.innerWidth > 860;
+    this.showcase({ x: wide ? -0.14 : 0, y: wide ? 0.17 : 0.3 }, wide ? 0.72 : 1.1, 0);
     const canvas = h('canvas') as HTMLCanvasElement;
     this.hudRefs = { calibCanvas: canvas };
     const steps = h('div.steps', h('div', h('i'), '看见手'), h('div', h('i'), '握拳'), h('div', h('i'), '张开'));
@@ -223,6 +224,7 @@ export class App {
     if (cam.state === 'requesting') this.hudRefs.calibText.textContent = '请允许浏览器使用摄像头。';
     else if (cam.state === 'loading') this.hudRefs.calibText.textContent = '正在加载手部模型…';
     if (cam.state !== 'running') return;
+    if (this.calib.seen === 0 && !cam.present) this.hudRefs.calibText.textContent = '掌心朝向屏幕，离摄像头大约一臂远。';
     const m = cam.measurement;
     if (cam.present && m) {
       this.calib.seen += dt;
@@ -394,6 +396,9 @@ export class App {
     r.metrics = h('div.metrics');
     r.gauge = h('div.gauge');
     r.toast = h('div.toast');
+    r.actions = h('div.actions.hit');
+    r.share = h('button.iconbtn', { title: '生成海报 [P]', html: icon.share, onclick: () => this.openPoster(this.game.task?.shareable ?? undefined) });
+    r.share.style.display = 'none';
     const handsel = h(
       'div.handsel',
       ...HAND_ORDER.map((id, i) =>
@@ -406,6 +411,7 @@ export class App {
     const tools = h(
       'div.tools.hit',
       handsel,
+      r.share,
       rec,
       this.game.input.mode === 'camera' ? h('button.iconbtn', { title: '重新居中 [C]', html: icon.center, onclick: () => this.game.input.recalibrate() }) : null,
       h('button.iconbtn', { title: '暂停 [Esc]', html: icon.pause, onclick: () => this.pause() }),
@@ -425,7 +431,7 @@ export class App {
     this.setLiveCallouts();
     return h(
       'div.screen.hud',
-      h('div.task', h('div.label', `${meta.index} — ${meta.title} `, h('b', meta.titleEn)), r.obj, r.hint),
+      h('div.task', h('div.label', `${meta.index} — ${meta.title} `, h('b', meta.titleEn)), r.obj, r.hint, r.actions),
       tools,
       r.metrics,
       r.gauge,
@@ -456,6 +462,15 @@ export class App {
     const model = task.hud();
     this.renderHud(model, dt);
     const r = this.hudRefs;
+    r.share.style.display = task.shareable ? '' : 'none';
+    if (task.actions) {
+      const acts = task.actions();
+      const sig = acts.map((a) => a.label + (a.key ?? '')).join('|');
+      if (r.actions.dataset.sig !== sig) {
+        r.actions.dataset.sig = sig;
+        r.actions.replaceChildren(...acts.map((a) => h(`button.chip${a.key ? '.on' : ''}`, { onclick: () => a.run() }, a.label, a.key ? h('span', `[${a.key}]`) : null)));
+      }
+    }
     if (r.preview) {
       drawPreview(r.preview as HTMLCanvasElement, g.input.camera);
       r.lost.classList.toggle('on', !g.input.camera.present);
@@ -647,8 +662,8 @@ export class App {
     }, 900);
   }
 
-  private async openPoster() {
-    const r = this.resultData;
+  private async openPoster(override?: TaskResult) {
+    const r = override ?? this.resultData;
     const g = this.game;
     if (!r || !g.task) return;
     audio.ui('shutter');
@@ -739,6 +754,11 @@ export class App {
       this.swapHand(HAND_ORDER[fk]);
     }
     if (e.code === 'KeyC') this.game.input.recalibrate();
+    if (e.code === 'KeyP' && this.game.task?.shareable) this.openPoster(this.game.task.shareable);
+    if (e.code === 'KeyG' && this.game.task?.actions) {
+      const a = this.game.task.actions().find((x) => x.key === 'G');
+      a?.run();
+    }
     if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey) this.toggleRec();
     if (e.code === 'Enter' && this.game.task?.done) this.game.restartTask();
   }

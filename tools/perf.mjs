@@ -1,0 +1,21 @@
+import { chromium } from 'playwright-core';
+const [task = 'egg', hand = 'tendon'] = process.argv.slice(2);
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
+await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
+await page.waitForTimeout(500);
+const r = await page.evaluate(async ([task, hand]) => {
+  const a = window.__app; a.startMouse(); a.taskId = task; a.handId = hand; a.startTask();
+  const g = a.game; g.input.override = g.hp.rootPos.clone().set(-0.125, 0.04, 0);
+  await new Promise((r) => setTimeout(r, 1500));
+  g.input.mouse.grip = 0.7;
+  let hpT = 0, hpN = 0, pwT = 0;
+  const hs = g.hp.step.bind(g.hp); g.hp.step = (h) => { const t = performance.now(); hs(h); hpT += performance.now() - t; hpN++; };
+  const ps = g.pw.step.bind(g.pw); g.pw.step = () => { const t = performance.now(); ps(); pwT += performance.now() - t; };
+  let frames = 0; const t0 = performance.now();
+  await new Promise((res) => { const f = () => { frames++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+  return { fps: (frames / 3).toFixed(1), hpMsPerStep: (hpT / hpN).toFixed(3), pwMsPerStep: (pwT / hpN).toFixed(3), steps: hpN, quality: g.stage.quality };
+}, [task, hand]);
+console.log(JSON.stringify(r));
+await browser.close();

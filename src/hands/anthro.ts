@@ -143,24 +143,22 @@ export const anthroStyles = {
   tendon(m: Materials): AnthroStyle {
     return {
       knuckle(b, node, w) {
-        node.add(mesh(cylGeo(w * 0.3, w * 1.12, 24), m.metal, { rot: [0, 0, Math.PI / 2] }));
-        node.add(mesh(cylGeo(w * 0.33, w * 0.5, 24), m.metalDark, { rot: [0, 0, Math.PI / 2] }));
+        // slim axle with polished end caps, dark hub
+        node.add(mesh(cylGeo(w * 0.31, w * 0.9, 24), m.metalDark, { rot: [0, 0, Math.PI / 2] }));
+        node.add(mesh(cylGeo(w * 0.16, w * 1.08, 18), m.pin, { rot: [0, 0, Math.PI / 2] }));
         void b;
       },
       phalanx(b, node, len, w, seg, isTip) {
-        const gap = w * 0.38;
+        const gap = w * 0.36;
         const L = len - gap * (isTip ? 0.5 : 1);
-        const body = mesh(taperBoxGeo(w * 0.92, L, w * 0.8, w * 0.28, isTip ? 0.12 : 0.05), m.metalDark, { pos: [0, gap * 0.5 + L / 2, -w * 0.04] });
-        node.add(body);
-        // tendon on the back (extensor) & palm side (flexor)
-        node.add(mesh(cylGeo(w * 0.045, L * 0.98, 6), m.tendon, { pos: [0, gap * 0.5 + L / 2, -w * 0.47] }));
-        node.add(mesh(cylGeo(w * 0.045, L * 0.9, 6), m.tendon, { pos: [w * 0.28, gap * 0.5 + L / 2, w * 0.33] }));
-        node.add(mesh(cylGeo(w * 0.045, L * 0.9, 6), m.tendon, { pos: [-w * 0.28, gap * 0.5 + L / 2, w * 0.33] }));
+        node.add(mesh(taperBoxGeo(w * 0.92, L, w * 0.82, w * 0.32, isTip ? 0.12 : 0.05), m.metalDark, { pos: [0, gap * 0.5 + L / 2, -w * 0.04] }));
+        // single extensor tendon running along the back of the finger
+        node.add(mesh(cylGeo(w * 0.04, L * 1.02, 6), m.tendon, { pos: [0, gap * 0.5 + L / 2, -w * 0.46] }));
         if (isTip) {
-          node.add(mesh(sphereGeo(w * 0.47, 24), m.sensor, { pos: [0, len - w * 0.55, w * 0.06], scale: [0.98, 1.3, 0.92] }));
-          node.add(mesh(rboxGeo(w * 0.36, w * 0.1, w * 0.06, w * 0.02), m.accent, { pos: [0, gap * 0.5 + L * 0.25, -w * 0.43] }));
+          // tactile fingertip
+          node.add(mesh(sphereGeo(w * 0.46, 28), m.sensor, { pos: [0, len - w * 0.55, w * 0.05], scale: [0.98, 1.28, 0.92] }));
         } else {
-          node.add(mesh(rboxGeo(w * 0.72, L * 0.62, w * 0.12, w * 0.05), m.sensor, { pos: [0, gap * 0.5 + L * 0.5, w * 0.38] }));
+          node.add(mesh(rboxGeo(w * 0.7, L * 0.6, w * 0.1, w * 0.05), m.softTouch, { pos: [0, gap * 0.5 + L * 0.5, w * 0.37] }));
         }
         void b;
         void seg;

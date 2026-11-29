@@ -350,7 +350,7 @@ button {
   right: var(--m);
   bottom: calc(var(--m) + 34px);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   border-top: 1px solid var(--line);
 }
 .title .toc div {
@@ -423,15 +423,12 @@ button {
 }
 
 /* ───────── calibrate ───────── */
-.calib {
-  display: grid;
-  place-items: center;
-  background: rgba(233, 230, 224, 0.82);
-  backdrop-filter: blur(2px);
-}
 .calib .box {
-  width: min(560px, 90vw);
-  text-align: center;
+  position: absolute;
+  left: max(var(--m), 6.5vw);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(440px, 86vw);
 }
 .calib .cam {
   position: relative;
@@ -448,7 +445,7 @@ button {
   height: 100%;
 }
 .calib h2 {
-  font-size: 28px;
+  font-size: 34px;
   font-weight: 600;
   letter-spacing: -0.02em;
   margin: 10px 0 8px;
@@ -460,7 +457,7 @@ button {
 }
 .calib .steps {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 28px;
   margin-top: 24px;
 }
@@ -766,6 +763,15 @@ button {
   font-family: var(--mono);
   letter-spacing: 0.04em;
 }
+.hud .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.hud .actions .chip span {
+  opacity: 0.6;
+}
 .hud .tools {
   position: absolute;
   right: var(--m);
@@ -1002,9 +1008,9 @@ button {
 .toast {
   position: absolute;
   left: 50%;
-  top: 22vh;
+  bottom: calc(var(--m) + 96px);
   transform: translate(-50%, 8px);
-  font-size: 34px;
+  font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.02em;
   opacity: 0;

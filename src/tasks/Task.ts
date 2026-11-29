@@ -82,6 +82,12 @@ export abstract class Task {
   protected env!: TaskEnv;
   elapsed = 0;
   done = false;
+  /** a mid-task moment the player can turn into a poster (e.g. a gesture) */
+  shareable: TaskResult | null = null;
+  /** optionally replace the player's pose before it drives the hand (return true if replaced) */
+  overridePose?(pose: import('../hands/types').HumanPose): boolean;
+  /** optional quick actions shown as chips in the HUD */
+  actions?(): { label: string; key?: string; run: () => void }[];
 
   abstract workspace(hand: HandId): Workspace;
   abstract shot(): CameraShot;

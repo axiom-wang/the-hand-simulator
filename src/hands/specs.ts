@@ -1,11 +1,31 @@
 import * as THREE from 'three';
 import type { HandBuilder } from './RobotHand';
-import type { HandId, HandSpec, HumanPose } from './types';
+import type { Actuator, HandId, HandSpec, HumanPose } from './types';
 import { anthroStyles, buildFinger, buildThumb, FINGERS, wristFlange } from './anthro';
 import { bellowsGeo, cylGeo, decal, mesh, rboxGeo, roundedCylGeo, sphereGeo } from './geom';
-import { clamp01, invLerp } from '../core/math';
+import { clamp01, invLerp, smoothstep } from '../core/math';
 
 const pinchClose = (p: HumanPose) => 1 - invLerp(0.022, 0.1, p.pinchDist);
+
+/**
+ * Pinch assist (as in teleoperation retargeting, e.g. DexPilot): when the player's thumb and
+ * index tips meet, blend the robot's thumb/index actuators toward a configuration where the
+ * robot's tips meet too — joint-by-joint copying alone rarely makes different hands touch.
+ * Configurations found by numerical search (tools/pinch-search.mjs).
+ */
+const PINCH_POSE: Record<string, Record<string, number>> = {
+  bionic: { index: 0.61, 'thumb-rot': 0.887, 'thumb-bend': 0.315 },
+  tendon: { 'thumb-opp': 0.867, 'thumb-0': 0.409, 'thumb-1': 0.54, 'thumb-2': 0.434, 'index-0': 0.372, 'index-1': 0.967, 'index-2': 0.175 },
+};
+function pinchAssist(id: string, pose: HumanPose, act: Actuator[]) {
+  const w = 1 - smoothstep(0.018, 0.048, pose.pinchDist);
+  if (w <= 0) return;
+  const target = PINCH_POSE[id];
+  for (const a of act) {
+    const v = target[a.name];
+    if (v !== undefined) a.cmd = a.cmd + (v - a.cmd) * w;
+  }
+}
 
 /* ───────────────────────────── PX-1 · parallel gripper ───────────────────────────── */
 const pincer: HandSpec = {
@@ -126,8 +146,8 @@ const soft: HandSpec = {
     b.link(puck, 'puck', { type: 'box', center: new THREE.Vector3(0, 0, -0.004), half: new THREE.Vector3(0.034, 0.034, 0.016) }, { palm: true, sphereR: 0.014 });
 
     const joints: number[] = [];
-    const segL = 0.0152;
-    const w = 0.021;
+    const segL = 0.0138;
+    const w = 0.0195;
     for (let k = 0; k < 3; k++) {
       const phi = Math.PI / 2 + (k * 2 * Math.PI) / 3;
       const c = Math.cos(phi), s = Math.sin(phi);
@@ -141,12 +161,13 @@ const soft: HandSpec = {
       let node: THREE.Object3D = mount;
       const fj: number[] = [];
       for (let sgi = 0; sgi < SOFT_SEGS; sgi++) {
-        const j = b.joint(node, { name: `soft${k}-${sgi}`, pos: [0, sgi === 0 ? 0.005 : segL, 0], axis: [1, 0, 0], min: -0.03, max: 0.29, initial: 0 });
+        const j = b.joint(node, { name: `soft${k}-${sgi}`, pos: [0, sgi === 0 ? 0.005 : segL, 0], axis: [1, 0, 0], min: -0.045, max: 0.3, initial: 0 });
         fj.push(j.index);
         node = j.node;
         const isTip = sgi === SOFT_SEGS - 1;
         // ribbed bellows (outer, −Z) and flat strain-limiting layer (inner, +Z)
-        node.add(mesh(bellowsGeo(w, segL * 0.92, w * 0.82), m.silicone, { pos: [0, segL / 2, -w * 0.08] }));
+        node.add(mesh(bellowsGeo(w, segL * 0.46, w * 0.8), m.silicone, { pos: [0, segL * 0.27, -w * 0.08] }));
+        node.add(mesh(bellowsGeo(w, segL * 0.46, w * 0.8), m.silicone, { pos: [0, segL * 0.75, -w * 0.08] }));
         node.add(mesh(rboxGeo(w * 0.94, segL * 1.02, w * 0.14, w * 0.05), m.siliconeInner, { pos: [0, segL / 2, w * 0.36] }));
         if (isTip) node.add(mesh(sphereGeo(w * 0.5, 20), m.silicone, { pos: [0, segL * 1.02, 0], scale: [1, 0.8, 0.95] }));
         b.link(node, `soft${k}-${sgi}`, { type: 'capsule', a: new THREE.Vector3(0, segL * 0.15, 0.0), b: new THREE.Vector3(0, segL * (isTip ? 1.05 : 0.85), 0.0), r: w * 0.5 }, { tip: isTip });
@@ -228,6 +249,7 @@ const bionic: HandSpec = {
     for (let i = 0; i < 4; i++) act[i].cmd = pose.curl[i + 1];
     act[4].cmd = pose.thumbOpp;
     act[5].cmd = pose.curl[0];
+    pinchAssist('bionic', pose, act);
   },
 };
 
@@ -260,8 +282,8 @@ const tendon: HandSpec = {
     wristFlange(b, base, m, true);
     const palm = b.group(base, [0, 0, 0]);
     palm.add(mesh(rboxGeo(0.088, 0.086, 0.028, 0.01), m.metalDark, { pos: [0, 0.053, -0.002] }));
-    palm.add(mesh(rboxGeo(0.07, 0.05, 0.005, 0.004), m.sensor, { pos: [-0.004, 0.06, 0.0125] }));
-    palm.add(mesh(rboxGeo(0.03, 0.028, 0.005, 0.006), m.sensor, { pos: [0.026, 0.025, 0.0115] }));
+    palm.add(mesh(rboxGeo(0.07, 0.05, 0.004, 0.006), m.softTouch, { pos: [-0.004, 0.06, 0.0122] }));
+    palm.add(mesh(rboxGeo(0.03, 0.026, 0.004, 0.007), m.softTouch, { pos: [0.026, 0.025, 0.0112] }));
     // tendon bundle running into the wrist on the back
     for (let i = 0; i < 5; i++) {
       const x = -0.03 + i * 0.015;
@@ -303,6 +325,7 @@ const tendon: HandSpec = {
       act[o + 2].cmd = lim(pose.flex[f * 3 + 1], 0, 1.75);
       act[o + 3].cmd = lim(pose.flex[f * 3 + 2], 0, 1.35);
     }
+    pinchAssist('tendon', pose, act);
   },
 };
 

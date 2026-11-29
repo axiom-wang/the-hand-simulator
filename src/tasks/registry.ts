@@ -4,6 +4,7 @@ import { ChopsticksTask } from './chopsticks';
 import { PenTask } from './pen';
 import { OrangeTask } from './orange';
 import { GuitarTask } from './guitar';
+import { FreeTask } from './free';
 
 export interface TaskEntry {
   meta: TaskMeta;
@@ -15,7 +16,7 @@ const make = <T extends Task>(C: new () => T): TaskEntry => {
   return { meta: probe.meta, create: () => new C() };
 };
 
-export const TASKS: TaskEntry[] = [make(EggTask), make(ChopsticksTask), make(PenTask), make(OrangeTask), make(GuitarTask)];
+export const TASKS: TaskEntry[] = [make(FreeTask), make(EggTask), make(ChopsticksTask), make(PenTask), make(OrangeTask), make(GuitarTask)];
 
 export function taskById(id: TaskId) {
   return TASKS.find((t) => t.meta.id === id) ?? TASKS[0];

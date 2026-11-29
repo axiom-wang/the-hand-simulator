@@ -17,6 +17,12 @@ const BREAK_N = 21; // squeeze that breaks the shell (N)
 const BREAK_V = 1.05; // impact speed that breaks it (m/s)
 
 const STAND = new THREE.Vector3(-0.125, 0, 0.0);
+const HAND_HINT: Record<HandId, string> = {
+  pincer: '它没有力觉，只知道开口宽度。鸡蛋宽约 44 mm',
+  soft: '握紧之后等一等——气压建立需要时间',
+  bionic: '用拇指和其余四指把鸡蛋包住',
+  tendon: '指尖有触觉：留意下方的握力读数',
+};
 const CUP = new THREE.Vector3(0.125, 0, 0.0);
 
 function eggProfile(n = 36): [number, number][] {
@@ -148,7 +154,7 @@ export class EggTask extends Task {
   }
 
   shot(): CameraShot {
-    return { target: new THREE.Vector3(0, 0.085, 0.0), distance: 0.64, yaw: 0.38, pitch: 0.34, fov: 30 };
+    return { target: new THREE.Vector3(0, 0.1, 0.0), distance: 0.7, yaw: 0.38, pitch: 0.32, fov: 30 };
   }
 
   setup(env: TaskEnv) {
@@ -521,7 +527,7 @@ export class EggTask extends Task {
         sensing: hand.spec.sensing,
         label: '握力',
       },
-      hint: egg && !egg.held && egg.contactCount > 0 && squeeze > 0 ? '再收紧一点…' : null,
+      hint: !egg ? null : egg.held ? (this.stress > CRACK_N * 0.8 ? '太用力了——松一点' : null) : egg.contactCount > 0 && squeeze > 0 ? '再收紧一点…' : HAND_HINT[hand.spec.id],
     };
   }
 

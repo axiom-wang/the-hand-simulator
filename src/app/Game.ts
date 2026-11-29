@@ -190,9 +190,11 @@ export class Game {
     }
     const lift = sw.t < 0.5 ? Math.pow(sw.t / 0.5, 2) * 0.32 : sw.t < 1 ? 0 : 0;
     if (!this.paused) {
-      if (inp.present || inp.mode === 'mouse') {
+      const overridden = this.task?.overridePose?.(inp.pose) ?? false;
+      if (inp.present || inp.mode === 'mouse' || overridden) {
         hand.retarget(inp.pose);
-        if (inp.chirality !== hand.chirality) hand.setChirality(inp.chirality);
+        const chir = hand.spec.form === 'claw' ? 1 : inp.chirality;
+        if (chir !== hand.chirality) hand.setChirality(chir);
       }
       this.hp.targetPoint.copy(inp.targetPoint);
       this.hp.targetPoint.y += lift;
@@ -261,7 +263,8 @@ export class Game {
     // leave the wrist backwards along the mount axis
     const claw = this.hand.spec.form === 'claw';
     dir.set(0, claw ? 0 : -1, claw ? -1 : 0).transformDirection(this.hand.root.matrixWorld);
-    const far = start.clone().add(new THREE.Vector3(0.05, 1.1, -1.3));
+    // wrists pointing down drop the cable to the table and away; otherwise it rises behind
+    const far = dir.y < -0.45 ? new THREE.Vector3(start.x * 0.6 + 0.1, -0.01, start.z - 1.4) : start.clone().add(new THREE.Vector3(0.05, 1.1, -1.3));
     if (this.mode === 'showcase') far.set(start.x, start.y - 1.2, start.z - 0.2);
     this.cable.update(start, dir, far, dt);
   }
