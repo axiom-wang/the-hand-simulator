@@ -282,8 +282,8 @@ const tendon: HandSpec = {
     wristFlange(b, base, m, true);
     const palm = b.group(base, [0, 0, 0]);
     palm.add(mesh(rboxGeo(0.088, 0.086, 0.028, 0.01), m.metalDark, { pos: [0, 0.053, -0.002] }));
-    palm.add(mesh(rboxGeo(0.07, 0.05, 0.004, 0.006), m.softTouch, { pos: [-0.004, 0.06, 0.0122] }));
-    palm.add(mesh(rboxGeo(0.03, 0.026, 0.004, 0.007), m.softTouch, { pos: [0.026, 0.025, 0.0112] }));
+    palm.add(mesh(rboxGeo(0.07, 0.05, 0.004, 0.006), m.sensor, { pos: [-0.004, 0.06, 0.0122] }));
+    palm.add(mesh(rboxGeo(0.03, 0.026, 0.004, 0.007), m.sensor, { pos: [0.026, 0.025, 0.0112] }));
     // tendon bundle running into the wrist on the back
     for (let i = 0; i < 5; i++) {
       const x = -0.03 + i * 0.015;

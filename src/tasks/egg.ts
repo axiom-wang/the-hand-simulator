@@ -328,6 +328,7 @@ export class EggTask extends Task {
     this.broken++;
     audio.splat();
     stage.addShake(reason === 'squeeze' ? 0.7 : 0.45);
+    this.env.slowmo?.(0.9, 0.3);
     this.env.toast(this.broken === 1 ? '啪。' : ['又一枚。', '它很脆弱。', `第 ${this.broken} 枚。`, '力度。力度。'][this.broken % 4], 'bad');
     // shell shards
     const r = rng(this.broken * 31 + 7);
@@ -400,6 +401,8 @@ export class EggTask extends Task {
     const yp = new THREE.Vector3().setFromMatrixPosition(m);
     const yolk = new Prop(pw, { name: 'yolk', mesh: yHolder, collider: RAP.ColliderDesc.ball(0.0105), shape: null, position: yp, mass: 0.018, graspable: false, material: 'orange', friction: 0.9, restitution: 0.0, linearDamping: 0.6 });
     yolk.body.setLinvel({ x: vel.x * 0.5, y: Math.min(0, vel.y), z: vel.z * 0.5 }, true);
+    // the yolk slips through the fingers: it only collides with the table and props
+    for (const c of yolk.colliders) c.setCollisionGroups((0x0010 << 16) | 0x0005);
     const yd: Debris = { prop: yolk, mesh: yHolder, born: this.time, life: 3.6, kind: 'yolk' };
     this.debris.push(yd);
     yolk.onImpact = (speed) => {

@@ -120,8 +120,8 @@ export const anthroStyles = {
     return {
       knuckle(b, node, w) {
         // recessed joint: dark hub hidden inside the shells, brushed pin caps on the sides
-        node.add(mesh(cylGeo(w * 0.34, w * 0.86, 24), m.shellDark, { rot: [0, 0, Math.PI / 2] }));
-        node.add(mesh(cylGeo(w * 0.17, w * 1.06, 18), m.pin, { rot: [0, 0, Math.PI / 2] }));
+        node.add(mesh(cylGeo(w * 0.34, w * 0.84, 28), m.softTouch, { rot: [0, 0, Math.PI / 2] }));
+        node.add(mesh(cylGeo(w * 0.14, w * 1.04, 18), m.pin, { rot: [0, 0, Math.PI / 2] }));
         void b;
       },
       phalanx(b, node, len, w, seg, isTip) {
@@ -156,9 +156,10 @@ export const anthroStyles = {
         node.add(mesh(cylGeo(w * 0.04, L * 1.02, 6), m.tendon, { pos: [0, gap * 0.5 + L / 2, -w * 0.46] }));
         if (isTip) {
           // tactile fingertip
-          node.add(mesh(sphereGeo(w * 0.46, 28), m.sensor, { pos: [0, len - w * 0.55, w * 0.05], scale: [0.98, 1.28, 0.92] }));
+          // tactile skin cap over the whole fingertip
+          node.add(mesh(capsuleGeo(w * 0.47, L * 0.42, 24), m.sensor, { pos: [0, len - w * 0.47 - L * 0.21, -w * 0.02] }));
         } else {
-          node.add(mesh(rboxGeo(w * 0.7, L * 0.6, w * 0.1, w * 0.05), m.softTouch, { pos: [0, gap * 0.5 + L * 0.5, w * 0.37] }));
+          node.add(mesh(rboxGeo(w * 0.7, L * 0.6, w * 0.1, w * 0.05), m.sensor, { pos: [0, gap * 0.5 + L * 0.5, w * 0.37] }));
         }
         void b;
         void seg;

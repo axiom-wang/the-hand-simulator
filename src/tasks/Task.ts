@@ -62,6 +62,8 @@ export interface TaskEnv {
   /** a moment worth a camera nudge / flash in the HUD */
   toast(text: string, tone?: 'neutral' | 'bad' | 'good'): void;
   finish(result: TaskResult): void;
+  /** brief slow motion for dramatic moments (real-time seconds, time scale) */
+  slowmo?(seconds: number, scale: number): void;
 }
 
 export interface TaskMeta {

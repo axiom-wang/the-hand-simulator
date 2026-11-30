@@ -178,6 +178,9 @@ export class PenTask extends Task {
   private vPeak = 0;
   private tipPrev = new THREE.Vector3();
   private tipPrevOk = false;
+  /** flick detector armed once the fingers have been still for a moment */
+  private armed = false;
+  private stillFor = 0;
   private gapPrev = 0;
   private gapRate = 0;
   // sag (a slow, sad slide off the fingers)
@@ -214,7 +217,7 @@ export class PenTask extends Task {
   }
 
   shot(): CameraShot {
-    return { target: new THREE.Vector3(-0.02, 0.085, 0.05), distance: 0.56, yaw: -0.18, pitch: 0.62, fov: 30 };
+    return { target: new THREE.Vector3(-0.04, 0.1, 0.03), distance: 0.74, yaw: -0.16, pitch: 0.8, fov: 30 };
   }
 
   setup(env: TaskEnv) {
@@ -550,6 +553,8 @@ export class PenTask extends Task {
     this.theta = 0;
     this.catchBlend = 1;
     this.spawnAnim = 0;
+    this.armed = false;
+    this.stillFor = 0;
     this.penMesh.visible = true;
     this.cMidBase = this.cMid;
     this.cIdxBase = this.indexClosure(this.hand());
@@ -583,10 +588,19 @@ export class PenTask extends Task {
       if (s.reach < PEN_D - 0.0006) this.squirt();
       return;
     }
-    // slow baseline so holding a pose isn't a flick
+    // slow baseline so holding a pose isn't a flick; arm only once the fingers have settled
     this.cMidBase += (this.cMid - this.cMidBase) * Math.min(1, h * 2.5);
     this.cIdxBase += (this.indexClosure(hand) - this.cIdxBase) * Math.min(1, h * 2.5);
-    if (this.cRate > (id === 'soft' ? 0.18 : 0.55) && this.cMid - this.cMidBase > 0.025) {
+    this.stillFor = Math.abs(this.cRate) < 0.3 ? this.stillFor + h : 0;
+    if (!this.armed) {
+      if (this.stillFor > 0.22) {
+        this.armed = true;
+        this.cMidBase = this.cMid;
+      }
+      return;
+    }
+    if (this.cRate > (id === 'soft' ? 0.18 : 0.8) && this.cMid - this.cMidBase > 0.025) {
+      this.armed = false;
       this.phase = 'push';
       this.pushStart = this.cMidBase;
       this.pushT = 0;
@@ -707,6 +721,8 @@ export class PenTask extends Task {
     this.phase = 'seated';
     this.theta = 0;
     this.catchBlend = 0;
+    this.armed = false;
+    this.stillFor = 0;
     this.combo++;
     this.best = Math.max(this.best, this.combo);
     this.lastCatchAt = this.time;
@@ -724,13 +740,13 @@ export class PenTask extends Task {
     if (this.combo >= 5) this.finishAt = this.time + 1.0;
   }
 
-  private knockedByTable() {
+  private knockedByTable(why: Fail = 'table') {
     const p = this.penMesh.position;
     const a = _v.set(0, 1, 0).applyQuaternion(this.penMesh.quaternion);
     const low = p.y - Math.abs(a.y) * (PEN_L / 2) - PEN_R * Math.sqrt(Math.max(0, 1 - a.y * a.y));
     if (low < MAT_TOP + 0.0006) {
       this.lastDeg = this.phase === 'spin' ? Math.round((this.theta * 180) / Math.PI) : this.lastDeg;
-      this.dropFree('table', new THREE.Vector3(0, 0.15, 0), 0);
+      if (why === 'table') this.dropFree('table', new THREE.Vector3(0, 0.15, 0), 0);
       return true;
     }
     return false;
@@ -785,8 +801,7 @@ export class PenTask extends Task {
     const q0 = _qi.setFromRotationMatrix(this.sagStart);
     this.penMesh.position.copy(pos);
     this.penMesh.quaternion.copy(q).multiply(q0);
-    if (this.sagT > 0.3 || this.knockedByTable()) {
-      if (this.phase !== 'sag') return;
+    if (this.sagT > 0.3 || this.knockedByTable(this.lastFail ?? 'under')) {
       const rr = _w.copy(this.penMesh.position).sub(this.sagPivot);
       const v = new THREE.Vector3().crossVectors(this.sagAxis, rr).multiplyScalar(this.sagRate);
       v.y -= 2.5 * this.sagT;

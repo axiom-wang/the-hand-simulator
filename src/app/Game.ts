@@ -46,6 +46,8 @@ export class Game {
   onAfterRender?: () => void;
   /** frame-rate independent slow-mo factor for dramatic moments */
   timeScale = 1;
+  private slowmoLeft = 0;
+  private slowmoScale = 1;
 
   constructor(canvas: HTMLCanvasElement) {
     this.stage = new Stage(canvas);
@@ -121,6 +123,10 @@ export class Game {
       getHand: () => this.hand,
       toast: (t, tone = 'neutral') => this.onToast?.(t, tone),
       finish: (r) => this.onResult?.(r),
+      slowmo: (sec, scale) => {
+        this.slowmoLeft = sec;
+        this.slowmoScale = scale;
+      },
     };
     task.setup(env);
     // start the hand above the workspace centre
@@ -155,6 +161,11 @@ export class Game {
     this.last = now;
     if (document.hidden) return;
     this.time += dt;
+    if (this.slowmoLeft > 0) {
+      this.slowmoLeft -= dt;
+      const k = Math.min(1, this.slowmoLeft / 0.25); // ease back to real time
+      this.timeScale = this.slowmoScale + (1 - this.slowmoScale) * (1 - k);
+    } else this.timeScale = 1;
     dt *= this.timeScale;
     this.input.update(dt);
     if (this.mode === 'task') this.updateTask(dt);
