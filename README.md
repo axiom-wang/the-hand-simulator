@@ -3,7 +3,10 @@
 > 人类习以为常的每一次指尖动作，都是机器人仍在攻克的工程难题。
 > Every fingertip action we take for granted is still an engineering problem for robots.
 
-A browser game about dexterity. Your webcam tracks your real hand; a robot hand copies it. Then you try
+A browser game about dexterity. Six modes: **00 镜子 Mirror** (gesture challenges — can the robot copy
+your hand sign?), **01 鸡蛋 Egg**, **02 筷子 Chopsticks**, **03 转笔 Pen spin**, **04 橘子 Orange**, **05 吉他 Guitar**.
+
+ Your webcam tracks your real hand; a robot hand copies it. Then you try
 to do the small things a three-year-old can do — pick up an egg, use chopsticks, spin a pen, peel an
 orange, strum a guitar — with four very different robot hands.
 
@@ -25,8 +28,9 @@ third-party CDNs and **camera frames never leave the browser**.
 
 - **Camera** (recommended): raise one hand, palm toward the screen. Move it to move the robot; move toward /
   away from the screen for depth; close your fingers to grasp. `C` re-centres depth.
-- **Mouse / touch**: pointer moves the hand, wheel or hold left button to close, right button to open,
-  `1–5` curl single fingers, `W/S` depth, `Q/E` wrist roll. On touch screens a grip slider appears.
+- **Mouse / touch**: pointer moves the hand, wheel (Shift = fine) or hold left button to close, right
+  button to open, `X` thumb–index pinch, `1–5` curl single fingers, `W/S` depth, `Q/E` wrist roll.
+  On touch screens a grip slider appears.
 - `F1–F4` hot-swap hands mid-task · `R` record a clip · `P` poster · `Esc` pause.
 
 ## The four hands
