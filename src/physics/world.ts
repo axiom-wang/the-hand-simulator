@@ -93,10 +93,7 @@ export class Prop {
     }
     this.body = world.world.createRigidBody(desc);
     const colls = Array.isArray(o.collider) ? o.collider : [o.collider];
-    // distribute mass across colliders through density so mass matches exactly
-    const totalVol = colls.reduce((s, c) => s + Math.max(1e-9, shapeVolume(c)), 0);
     for (const c of colls) {
-      if (!o.fixed) c.setDensity(o.mass / totalVol);
       c.setFriction(o.friction ?? 0.6);
       c.setRestitution(o.restitution ?? 0.1);
       if (!o.fixed) {
@@ -106,6 +103,11 @@ export class Prop {
       const col = world.world.createCollider(c, this.body);
       this.colliders.push(col);
       world.colliderMap.set(col.handle, this);
+    }
+    // distribute the requested mass over the colliders by their true volumes (works for hulls too)
+    if (!o.fixed) {
+      const total = this.colliders.reduce((s, c) => s + Math.max(1e-12, c.volume()), 0);
+      for (const c of this.colliders) c.setDensity(o.mass / total);
     }
     world.props.push(this);
     this.syncSdf();
@@ -160,24 +162,6 @@ export class Prop {
 const _v = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _one = new THREE.Vector3(1, 1, 1);
-
-function shapeVolume(c: RAPIER.ColliderDesc): number {
-  const s = c.shape as any;
-  switch (s.type) {
-    case RAP.ShapeType.Ball:
-      return (4 / 3) * Math.PI * s.radius ** 3;
-    case RAP.ShapeType.Cuboid:
-    case RAP.ShapeType.RoundCuboid:
-      return 8 * s.halfExtents.x * s.halfExtents.y * s.halfExtents.z;
-    case RAP.ShapeType.Capsule:
-      return Math.PI * s.radius ** 2 * (2 * s.halfHeight) + (4 / 3) * Math.PI * s.radius ** 3;
-    case RAP.ShapeType.Cylinder:
-    case RAP.ShapeType.RoundCylinder:
-      return Math.PI * s.radius ** 2 * 2 * s.halfHeight;
-    default:
-      return 1e-4;
-  }
-}
 
 /**
  * Thin wrapper around a Rapier world with a fixed timestep, prop registry and

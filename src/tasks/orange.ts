@@ -20,13 +20,13 @@ const PIERCE_N = 4;
 /** whole-fruit squeeze that bursts it (N) */
 const JUICE_N = 35;
 /** peel adhesion per metre of peel width at the separation line (N/m) */
-const PEEL_STRENGTH = 21;
+const PEEL_STRENGTH = 15;
 /** force needed to straighten a curled flap (N) */
 const T_STRAIGHT = 0.28;
 /** stiffness once the flap is straight (fingers, peel stretch) (N/m) */
 const K_STRETCH = 170;
 /** tear speed per newton of excess pull (1/s/N) and its cap (1/s) */
-const TEAR_GAIN = 2.4;
+const TEAR_GAIN = 5;
 const TEAR_VMAX = 1.0;
 /** pulling an opened petal this hard rips it off (N) */
 const RIP_N = 1.7;
@@ -134,6 +134,8 @@ interface Pinch {
   local: THREE.Vector3;
   loose: number;
   age: number;
+  /** squeeze the pads have established (they keep squeezing while closed) */
+  peak: number;
 }
 
 interface PetalState {
@@ -783,8 +785,10 @@ export class OrangeTask extends Task {
       const G = this.pinchPoint(st, _c);
       const { gap } = this.between(pn.a, pn.b, G);
       const squeeze = Math.min(hand.chains[pn.a].force, hand.chains[pn.b].force);
+      pn.peak = Math.max(pn.peak, squeeze);
       pn.loose = squeeze < 0.02 ? pn.loose + h : 0;
-      if (o.held || gap > 0.014 || (pn.age > 0.25 && pn.loose > 0.12)) this.releasePetal(st, 'open');
+      // opening the hand (pads apart, or no squeeze for a while) lets go
+      if (o.held || gap > 0.014 || (pn.age > 0.25 && pn.loose > 0.35)) this.releasePetal(st, 'open');
     }
     if (!this.pierced || o.held || this.petals.some((s) => s.held)) return;
     // new pinch: pads closing (gap shrinking, small, not through each other) with a flap tip between them
@@ -814,7 +818,7 @@ export class OrangeTask extends Task {
     const root = this.env.getHand().root;
     root.updateMatrixWorld(true);
     const local = st.gw.clone().applyMatrix4(_m.copy(root.matrixWorld).invert());
-    st.pinch = { a, b, local, loose: 0, age: 0 };
+    st.pinch = { a, b, local, loose: 0, age: 0, peak: 0 };
     st.held = true;
     st.slipping = false;
     st.proxy.sdf = st.sdf;
@@ -839,7 +843,7 @@ export class OrangeTask extends Task {
     const pn = st.pinch;
     if (!pn) return 0;
     const hand = this.env.getHand();
-    const sq = Math.min(hand.chains[pn.a].force, hand.chains[pn.b].force);
+    const sq = Math.max(Math.min(hand.chains[pn.a].force, hand.chains[pn.b].force), pn.peak * 0.85);
     return hand.spec.friction * 0.8 * 2 * sq;
   }
 

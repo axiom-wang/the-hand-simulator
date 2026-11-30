@@ -169,7 +169,7 @@ export class ChopsticksTask extends Task {
   }
 
   shot(): CameraShot {
-    return { target: new THREE.Vector3(0.0, 0.085, 0.0), distance: 0.82, yaw: 0.2, pitch: 0.5, fov: 30 };
+    return { target: new THREE.Vector3(0.0, 0.105, 0.0), distance: 0.9, yaw: 0.2, pitch: 0.46, fov: 30 };
   }
 
   setup(env: TaskEnv) {
