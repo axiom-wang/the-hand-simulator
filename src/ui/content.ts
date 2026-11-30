@@ -43,6 +43,7 @@ export const MOUSE_LEGEND: [string, string][] = [
   ['前后', 'W · S'],
   ['手腕旋转', 'Q · E'],
   ['单指', '1–5'],
+  ['拇指+食指捏合', 'X'],
 ];
 
 export const ABOUT = {

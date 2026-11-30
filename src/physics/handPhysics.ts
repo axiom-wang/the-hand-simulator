@@ -84,6 +84,9 @@ export class HandPhysics {
   private prevVel = new THREE.Vector3();
   private graspLocal = new THREE.Vector3();
   private _prevPos = new THREE.Vector3();
+  /** recently released props that ignore the hand's colliders for a moment (clean letting-go) */
+  private ghosts: { prop: Prop; until: number; groups: number[] }[] = [];
+  private clock = 0;
   /** joints not owned by any compliant chain (thumb rotation, abduction…) */
   private freeJoints: number[] = [];
   private _prevQuat = new THREE.Quaternion();
@@ -116,8 +119,10 @@ export class HandPhysics {
         const half = link.collider.a.distanceTo(link.collider.b) / 2;
         cd = RAP.ColliderDesc.capsule(Math.max(0.0005, half), Math.max(0.002, link.collider.r - 0.0008));
       } else {
+        // rounded box whose corners stay inside the contact spheres the solver uses
         const h = link.collider.half;
-        cd = RAP.ColliderDesc.cuboid(h.x - 0.0006, h.y - 0.0006, h.z - 0.0006);
+        const r = Math.min(h.x, h.y, h.z) * 0.85;
+        cd = RAP.ColliderDesc.roundCuboid(Math.max(1e-4, h.x - r - 0.0006), Math.max(1e-4, h.y - r - 0.0006), Math.max(1e-4, h.z - r - 0.0006), r);
       }
       cd.setCollisionGroups(GROUP_HAND).setFriction(hand.spec.friction).setRestitution(0.05);
       this.pw.world.createCollider(cd, body);
@@ -161,6 +166,21 @@ export class HandPhysics {
   step(h: number) {
     const hand = this.hand;
     if (!hand) return;
+    this.clock += h;
+    if (this.ghosts.length) {
+      this.ghosts = this.ghosts.filter((gh) => {
+        if (!gh.prop.enabled) return false;
+        if (gh.prop.held) {
+          gh.prop.colliders.forEach((c, i) => c.setCollisionGroups(gh.groups[i]));
+          return false;
+        }
+        // stay a ghost until the timer ran out AND no part of the hand still overlaps it,
+        // otherwise re-enabling collisions would explode the overlap apart
+        if (this.clock < gh.until || this.handOverlaps(gh.prop)) return true;
+        gh.prop.colliders.forEach((c, i) => c.setCollisionGroups(gh.groups[i]));
+        return false;
+      });
+    }
     // ── 1. move root (speed limited) ──
     const prevPos = this._prevPos.copy(this.rootPos);
     const prevQuat = this._prevQuat.copy(this.rootQuat);
@@ -557,6 +577,21 @@ export class HandPhysics {
     this.touching = nowTouching;
   }
 
+  /** true if any hand link sphere is within ~2 mm of the prop's surface */
+  private handOverlaps(prop: Prop): boolean {
+    const hand = this.hand;
+    const sdf = prop.sdf;
+    if (!hand || !sdf) return false;
+    for (const link of hand.links) {
+      for (let i = 0; i < link.spheres.length; i++) {
+        const p = link.world[i];
+        if (p.distanceTo(sdf.center) > sdf.bound + link.spheres[i].r + 0.005) continue;
+        if (sdf.distance(p) - link.spheres[i].r < 0.002) return true;
+      }
+    }
+    return false;
+  }
+
   attach(prop: Prop) {
     const hand = this.hand!;
     prop.worldMatrix(_m);
@@ -572,6 +607,17 @@ export class HandPhysics {
     if (!prop.held) return;
     prop.held = false;
     prop.setKinematic(false);
+    // opening fingers would otherwise kick the object they just let go of
+    if (prop.enabled && !this.ghosts.some((g) => g.prop === prop)) {
+      const groups = prop.colliders.map((c) => c.collisionGroups());
+      prop.colliders.forEach((c, i) => {
+        const g = groups[i];
+        const membership = g >>> 16;
+        const filter = g & 0xffff & ~0x0002; // drop the hand group from the filter
+        c.setCollisionGroups(((membership << 16) | filter) >>> 0);
+      });
+      this.ghosts.push({ prop, until: this.clock + 0.3, groups });
+    }
     if (prop.enabled) {
       const t = prop.body.translation();
       const r = _v.set(t.x, t.y, t.z).sub(this.rootPos);

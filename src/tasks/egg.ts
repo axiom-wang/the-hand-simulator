@@ -171,9 +171,11 @@ export class EggTask extends Task {
     const standColliders: InstanceType<typeof RAP.ColliderDesc>[] = [];
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
+      // capsule segments laid tangent to the ring
+      const tangent = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
       const cd = RAP.ColliderDesc.capsule(0.0042, 0.0032)
         .setTranslation(Math.cos(a) * 0.0155, 0.0032, Math.sin(a) * 0.0155)
-        .setRotation(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, -a + Math.PI / 2)));
+        .setRotation(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent));
       standColliders.push(cd);
     }
     new Prop(pw, { name: 'stand', mesh: standGroup, collider: standColliders, shape: { kind: 'torus', R: 0.0155, r: 0.0032 }, position: STAND.clone(), mass: 1, fixed: true, graspable: false, material: 'metal' });
@@ -260,12 +262,10 @@ export class EggTask extends Task {
     egg.onForce = (f, source, point) => {
       // world contact forces (e.g. pressed into the table by the palm) are spiky: they only
       // crack the shell gradually unless they are enormous
-      if (source === 'world') {
-        const force = f * 0.5;
-        if (force > BREAK_N * 3) this.stress = Math.max(this.stress, force);
-        else if (force > CRACK_N) this.worldStress = Math.max(this.worldStress, force);
-        return;
-      }
+      // Rapier's contact forces are not physical loads here (kinematic links push with unbounded
+      // force; mesh contacts spike). The egg is broken only by bounded hand squeeze, bounded hand
+      // pressing (both arrive as 'hand') and by impact speed.
+      if (source === 'world') return;
       const force = f;
       if (force > this.stress) this.stress = force;
       if (point && force > CRACK_N && this.egg) {

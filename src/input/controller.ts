@@ -147,6 +147,19 @@ export class InputController {
     p.thumbOpp = 0.12 + 0.8 * Math.min(1, g * 1.4);
     p.pinchDist = lerp(0.105, 0.012, Math.min(1, g + ms.fingers[1] * 0.3));
     p.grip = g;
+    const w = ms.pinch;
+    if (w > 0) {
+      const c = Math.max(p.curl[1], 0.55 * w);
+      p.curl[1] = c;
+      p.flex[3] = c * 1.3;
+      p.flex[4] = c * 1.45;
+      p.flex[5] = c * 1.0;
+      p.thumbOpp = lerp(p.thumbOpp, 1.0, w);
+      p.flex[0] = lerp(p.flex[0], 0.5, w);
+      p.flex[1] = lerp(p.flex[1], 0.55, w);
+      p.flex[2] = lerp(p.flex[2], 0.5, w);
+      p.pinchDist = lerp(p.pinchDist, 0.012, w);
+    }
     // pointer ray → plane facing the camera through z = depth
     const b = this.ws.bounds;
     const depth = this.ws.depth + ms.depth * (b.max.z - b.min.z) * 0.5;

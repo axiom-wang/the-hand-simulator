@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core';
 const hand = process.argv[2] || 'pincer', grip = +(process.argv[3] || 0.58);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
+await page.goto(process.env.BASE || 'http://127.0.0.1:5180/', { waitUntil: 'load' });
 await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
 await page.waitForTimeout(500);
 await page.evaluate(([hand, grip]) => {
@@ -15,11 +15,15 @@ await page.evaluate(([hand, grip]) => {
   setTimeout(() => g.input.override.set(-0.125, 0.14, 0), 3300);
   setTimeout(() => g.input.override.set(0.125, 0.14, 0), 4300);
   setTimeout(() => g.input.override.set(0.125, 0.085, 0), 5500);
+  setTimeout(() => (g.input.mouse.grip = 0), 6600);
+  const pw = g.pw; const os = pw.step.bind(pw); pw.step = () => { os(); const e = g.pw.props.find((p) => p.name === 'egg'); if (e && t.elapsed > 6.4 && t.elapsed < 7.6 && (e.engineForce > 2 || e.squeeze > 0.3)) L(`F eng ${e.engineForce.toFixed(1)} sq ${e.squeeze.toFixed(1)} v ${e.lastSpeed.toFixed(2)} held ${e.held}`); };
   const orig = t.breakEgg.bind(t);
-  t.breakEgg = (r) => { L(`BREAK ${r} stress=${t.stress.toFixed(1)} dmg=${t.damage.toFixed(2)}`); orig(r); };
+  t.breakEgg = (r) => { L(`BREAK ${r} stress=${t.stress.toFixed(1)} dmg=${t.damage.toFixed(2)} ghosts=${g.hp.ghosts.length} held=${g.pw.props.find((p) => p.name === 'egg')?.held} hpPress=${g.hp.pressForce.toFixed(1)}`); orig(r); };
+  const eg = g.pw.props.find((p) => p.name === 'egg'); const of = eg.onForce; eg.onForce = (f, src, pt) => { if (f > 15) L(`force ${f.toFixed(1)} ${src} ghosts=${g.hp.ghosts.length}`); of(f, src, pt); };
   g.hp.onRelease = (p, why) => L(`release ${p.name} ${why}`);
+  const egg0 = g.pw.props.find((p) => p.name === 'egg'); const oi = egg0.onImpact; egg0.onImpact = (sp, o) => { L(`impact ${sp.toFixed(2)} with ${o ? o.name : 'world/hand'}`); oi(sp, o); };
   setInterval(() => { const e = g.pw.props.find((p) => p.name === 'egg'); const gr = g.hp.grasps[0]; if (e) L(`egg y ${e.body.translation().y.toFixed(3)} held ${e.held} sq ${e.squeeze.toFixed(1)} slip ${e.slip.toFixed(3)} ${gr ? `cap ${gr.capacity.toFixed(2)} req ${gr.required.toFixed(2)}` : ''} acc ${g.hp.rootAcc.length().toFixed(1)} dmg ${t.damage.toFixed(2)}`); }, 100);
 }, [hand, grip]);
-await page.waitForTimeout(7000);
-console.log((await page.evaluate(() => window.__log)).filter((l, i, a) => !/egg y/.test(l) || i % 2 === 0).slice(28, 80).join('\n'));
+await page.waitForTimeout(8500);
+console.log((await page.evaluate(() => window.__log)).filter((l, i, a) => !/egg y/.test(l) || i % 2 === 0).filter(l => /BREAK|release|force/.test(l)).slice(0, 40).join('\n'));
 await browser.close();

@@ -7,17 +7,20 @@ import { clamp, clamp01 } from '../core/math';
  *  wheel          → fine grip
  *  LMB / Space    → close (hold)       RMB / Z → open (hold)
  *  1–5            → curl a single finger (thumb..pinky)
+ *  X              → pinch with thumb and index (hold)
  *  W / S          → push hand away / toward you
  *  Q / E          → roll wrist,  A / D → yaw
  */
 export class MouseDriver {
   ndc = new THREE.Vector2(0, 0);
   grip = 0;
+  pinch = 0;
   depth = 0;
   roll = 0;
   yaw = 0;
   pitch = 0;
   fingers = new Float32Array(5);
+  fingerHold: Float32Array | null = null;
   private keys = new Set<string>();
   private closing = false;
   private opening = false;
@@ -81,11 +84,18 @@ export class MouseDriver {
     if (closing) this.grip = clamp01(this.grip + dt * 0.85);
     if (opening) this.grip = clamp01(this.grip - dt * 1.6);
     if (this.touchGrip !== null) this.grip = this.touchGrip;
-    const digit = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
-    for (let i = 0; i < 5; i++) {
-      const target = k.has(digit[i]) ? 1 : 0;
-      const rate = target > this.fingers[i] ? 9 : 5;
-      this.fingers[i] += clamp(target - this.fingers[i], -rate * dt, rate * dt);
+    const pinchTarget = k.has('KeyX') ? 1 : 0;
+    const pinchRate = pinchTarget > this.pinch ? 2.5 : 4;
+    this.pinch += clamp(pinchTarget - this.pinch, -pinchRate * dt, pinchRate * dt);
+    if (this.fingerHold !== null) {
+      this.fingers.set(this.fingerHold);
+    } else {
+      const digit = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
+      for (let i = 0; i < 5; i++) {
+        const target = k.has(digit[i]) ? 1 : 0;
+        const rate = target > this.fingers[i] ? 9 : 5;
+        this.fingers[i] += clamp(target - this.fingers[i], -rate * dt, rate * dt);
+      }
     }
     if (k.has('KeyW')) this.depth = clamp(this.depth - dt * 0.6, -1, 1);
     if (k.has('KeyS')) this.depth = clamp(this.depth + dt * 0.6, -1, 1);
@@ -99,6 +109,7 @@ export class MouseDriver {
 
   reset() {
     this.grip = 0;
+    this.pinch = 0;
     this.depth = 0;
     this.roll = 0;
     this.yaw = 0;
