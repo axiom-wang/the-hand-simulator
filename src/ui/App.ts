@@ -130,9 +130,9 @@ export class App {
   private buildTitle() {
     this.handId = 'tendon';
     const wide = window.innerWidth > 860;
-    this.showcase({ x: wide ? -0.13 : 0, y: wide ? 0.17 : 0.24 }, 0.78, 0);
+    this.showcase({ x: wide ? -0.13 : -0.05, y: wide ? 0.17 : 0.33 }, wide ? 0.78 : 1.25, 0);
     this.game.showcase.spin = 0.22;
-    setTimeout(() => this.screen === 'title' && this.setShowcaseCallouts(), 900);
+    if (wide) setTimeout(() => this.screen === 'title' && this.setShowcaseCallouts(), 900);
     const camBtn = h('button.btn.primary.hit', { onclick: () => this.startCamera() }, h('span', '开启摄像头'), h('span.k', 'CAMERA'), h('span.arrow', '→'));
     const mouseBtn = h('button.btn.ghost.hit', { onclick: () => this.startMouse() }, h('span', '用鼠标玩'), h('span.k', 'MOUSE'));
     const supported = !!navigator.mediaDevices?.getUserMedia;
@@ -322,7 +322,7 @@ export class App {
                   localStorage.setItem('ths.hand', id);
                   audio.ui('swap');
                   this.game.setHand(id, false);
-                  this.setShowcaseCallouts();
+                  if (window.innerWidth > 860) this.setShowcaseCallouts();
                   render();
                 },
               },
@@ -365,7 +365,7 @@ export class App {
       );
     };
     render();
-    setTimeout(() => this.screen === 'menu' && this.setShowcaseCallouts(), 700);
+    if (wide) setTimeout(() => this.screen === 'menu' && this.setShowcaseCallouts(), 700);
     return h(
       'div.screen.menu',
       h('div.corner.tl', h('span', h('b', '工作台')), h('span', 'WORKBENCH')),
@@ -423,6 +423,24 @@ export class App {
       r.lost = h('div.lost', '未检测到手');
       r.camStatus = h('span.label');
       corner = h('div.preview', h('div.frame', c, r.lost), h('div.status', h('span.label', '你'), r.camStatus));
+    } else if (matchMedia('(pointer: coarse)').matches) {
+      // touch: drag anywhere to move, vertical slider to grip
+      const fill = h('i');
+      const slider = h('div.touchgrip.hit', h('span.label', '握力'), fill);
+      const set = (e: PointerEvent) => {
+        const rc = slider.getBoundingClientRect();
+        const v = clamp(1 - (e.clientY - rc.top) / rc.height, 0, 1);
+        this.game.input.mouse.touchGrip = v;
+        fill.style.height = `${v * 100}%`;
+      };
+      slider.addEventListener('pointerdown', (e) => {
+        slider.setPointerCapture(e.pointerId);
+        set(e);
+      });
+      slider.addEventListener('pointermove', (e) => {
+        if (slider.hasPointerCapture(e.pointerId)) set(e);
+      });
+      corner = slider;
     } else {
       corner = h('div.legend', ...MOUSE_LEGEND.map(([a, b]) => h('div', a, h('kbd', b))));
     }
@@ -503,7 +521,10 @@ export class App {
     const r = this.hudRefs;
     if (!r.obj) return;
     if (r.obj.textContent !== m.objective) r.obj.textContent = m.objective;
-    const hint = m.hint ?? '';
+    // for the first seconds, teach this hand's control mapping
+    const g = this.game;
+    const early = g.task && g.task.elapsed < 7 ? CONTROL_HINT[g.handId][g.input.mode] : '';
+    const hint = m.hint ?? early;
     if (r.hint.textContent !== hint) r.hint.textContent = hint;
     const key = JSON.stringify(m.metrics) + JSON.stringify(m.progress);
     if (key !== this.lastHud) {

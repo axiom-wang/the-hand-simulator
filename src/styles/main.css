@@ -1252,6 +1252,42 @@ button {
   .title .toc {
     display: none;
   }
+  .title .left {
+    top: calc(var(--m) + 48px);
+    transform: none;
+  }
+  .title .lead {
+    margin: 20px 0 26px;
+    font-size: 15px;
+  }
+  .title h1 {
+    margin: 14px 0 12px;
+  }
+  .corner.tl span:not(:first-child),
+  .corner.bl {
+    display: none;
+  }
+  .hud .task {
+    top: calc(var(--m) + 46px);
+    max-width: calc(100vw - 2 * var(--m));
+  }
+  .hud .handsel button {
+    padding: 0 7px;
+    font-size: 10px;
+    height: 30px;
+  }
+  .hud .iconbtn {
+    width: 30px;
+    height: 30px;
+  }
+  .legend {
+    display: none;
+  }
+  .gauge {
+    width: calc(100vw - 2 * var(--m) - 80px);
+    left: var(--m);
+    transform: none;
+  }
   .hud .task .obj {
     font-size: 17px;
   }

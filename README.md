@@ -1,0 +1,80 @@
+# 给你一只机械手 · The Hand Simulator
+
+> 人类习以为常的每一次指尖动作，都是机器人仍在攻克的工程难题。
+> Every fingertip action we take for granted is still an engineering problem for robots.
+
+A browser game about dexterity. Your webcam tracks your real hand; a robot hand copies it. Then you try
+to do the small things a three-year-old can do — pick up an egg, use chopsticks, spin a pen, peel an
+orange, strum a guitar — with four very different robot hands.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173  (camera needs localhost or https)
+npm run build      # static site in dist/
+npm run preview    # serve dist/ on http://localhost:4173
+npm test           # retargeting unit tests
+```
+
+`dist/` is a fully static site (no server code): host it on any static host with HTTPS.
+The MediaPipe runtime and hand model are bundled locally in `public/` — nothing is fetched from
+third-party CDNs and **camera frames never leave the browser**.
+
+## Play
+
+- **Camera** (recommended): raise one hand, palm toward the screen. Move it to move the robot; move toward /
+  away from the screen for depth; close your fingers to grasp. `C` re-centres depth.
+- **Mouse / touch**: pointer moves the hand, wheel or hold left button to close, right button to open,
+  `1–5` curl single fingers, `W/S` depth, `Q/E` wrist roll. On touch screens a grip slider appears.
+- `F1–F4` hot-swap hands mid-task · `R` record a clip · `P` poster · `Esc` pause.
+
+## The four hands
+
+| | | DoF | what it teaches |
+|---|---|---|---|
+| **PX-1** 钳 | parallel gripper | 1 | strong, precise, blind: no force sensing, so the egg is a gamble |
+| **SF-3** 软 | pneumatic soft gripper | 1 | gentle by construction, but slow and weak; no fingernails, no thumb |
+| **BX-6** 仿 | linkage bionic hand | 6 | looks like a hand, but each finger has one motor and no sideways joint |
+| **TX-20** 腱 | tendon-driven dexterous hand | 20 | copies every joint — including your tremor; springy, fast, weak |
+
+The differences are mechanical, not cosmetic: joint coupling, actuator dynamics (rate / pneumatic lag /
+tendon spring), force limits, stiffness, friction and the sensing available to the HUD all differ.
+
+## How it works
+
+- **Tracking** — MediaPipe Hand Landmarker (WASM + GPU) → per-joint flexion/abduction, thumb opposition,
+  pinch distance and palm frame in a mirrored ("selfie") space, smoothed with One-Euro filters
+  (`src/input`). Retargeting maps that pose to each hand's actuators, with a pinch assist so robot
+  fingertips meet when yours do (`src/hands/specs.ts`).
+- **Physics** — Rapier for rigid bodies. Fingers are *compliant chains*: joint targets are resolved
+  against analytic signed-distance fields so links stop at surfaces; the unresolved travel becomes contact
+  force (a series-elastic model). Opposing contacts whose friction can carry the load attach the object;
+  insufficient grip slips and drops it; too much force cracks it (`src/physics/handPhysics.ts`).
+- **Rendering** — three.js, studio lighting, GTAO, procedural models and textures; no external art assets.
+- **Sound** — fully synthesized Web Audio: per-hand servo character, contact sounds, egg crack,
+  Karplus–Strong guitar (`src/audio/audio.ts`).
+
+## Facts used in the copy
+
+- Moravec's paradox (Hans Moravec, 1988).
+- The human hand: 27 bones; commonly modelled with ~27 degrees of freedom; ~17,000 mechanoreceptive units
+  in the glabrous skin of the hand (Johansson & Vallbo, 1979).
+- Pen spinning was learned in simulation by a Shadow-hand model in NVIDIA's *Eureka* project (2023),
+  where an LLM wrote the reward functions.
+- Lifting an egg needs on the order of 1 N of grip; quasi-static shell failure is typically tens of newtons.
+
+## Project layout
+
+```
+src/
+  app/Game.ts          simulation runtime (stage, physics, hand, task loop)
+  hands/               robot hand kinematics, geometry and per-hand specs
+  physics/             Rapier world wrapper and the compliant grasp solver
+  input/               camera tracking, landmark→pose, mouse/touch, controller
+  tasks/               00 mirror · 01 egg · 02 chopsticks · 03 pen · 04 orange · 05 guitar
+  ui/                  DOM UI, callouts, poster, clip recorder
+  audio/               synthesized sound engine
+tools/                 headless play-test scripts (playwright-core + system Chrome)
+tests/                 vitest unit tests
+```

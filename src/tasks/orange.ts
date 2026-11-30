@@ -1,11 +1,145 @@
 import * as THREE from 'three';
-import { Task, type HudModel, type TaskEnv, type TaskMeta } from './Task';
+import { Task, type GaugeModel, type HudModel, type TaskEnv, type TaskMeta } from './Task';
+import { RAP, Prop } from '../physics/world';
 import type { CameraShot } from '../render/stage';
 import { defaultWorkspace, type Workspace } from '../input/controller';
 import type { HandId } from '../hands/types';
-import { formatTime } from '../core/math';
+import type { RobotHand } from '../hands/RobotHand';
+import { blobGeometry, fixedMeshProp, latheGeometry, mats, samplesFromGeometry, setPropGroups } from './kit';
+import { audio } from '../audio/audio';
+import { clamp, damp, formatTime, lerp, rng, smoothstep } from '../core/math';
+import { SdfBody, sdLocal, unionPart } from '../core/sdf';
+import { orangeTextures } from './orange/textures';
+import { bottomCapGeometry, DPHI, fleshGeometry, Petal, PETALS, petalJitter, RX, RY, stemMesh, topCapGeometry } from './orange/peel';
 
-/** STUB — to be implemented. */
+/* ───────────────────────────── tuning ───────────────────────────── */
+
+const ORANGE_MASS = 0.11;
+/** fingertip force that punctures the peel (N) */
+const PIERCE_N = 4;
+/** whole-fruit squeeze that bursts it (N) */
+const JUICE_N = 35;
+/** peel adhesion per metre of peel width at the separation line (N/m) */
+const PEEL_STRENGTH = 21;
+/** force needed to straighten a curled flap (N) */
+const T_STRAIGHT = 0.28;
+/** stiffness once the flap is straight (fingers, peel stretch) (N/m) */
+const K_STRETCH = 170;
+/** tear speed per newton of excess pull (1/s/N) and its cap (1/s) */
+const TEAR_GAIN = 2.4;
+const TEAR_VMAX = 1.0;
+/** pulling an opened petal this hard rips it off (N) */
+const RIP_N = 1.7;
+const FRONT_POP = 0.8;
+const GAMMA_POP = 0.8;
+const GAMMA_OPEN = 1.95;
+const KAPPA_OPEN = 0.36;
+const SEGMENTS = 10;
+
+/** fingertip press model: stiffness of the arm+finger (N per m of commanded travel) and the most a single tip can transmit (N) */
+const PRESS: Record<HandId, { k: number; cap: number }> = {
+  pincer: { k: 650, cap: 120 },
+  soft: { k: 140, cap: 1.2 },
+  bionic: { k: 430, cap: 10 },
+  tendon: { k: 330, cap: 6 },
+};
+
+/* ───────────────────────────── plate ───────────────────────────── */
+
+/** top surface of the plate (r, y), centre → rim */
+const PLATE_TOP: [number, number][] = [
+  [0, 0.0025], [0.012, 0.0025], [0.016, 0.0029], [0.0188, 0.0045], [0.0205, 0.0075], [0.0214, 0.0103], [0.0222, 0.0116], [0.0236, 0.012],
+  [0.08, 0.012], [0.086, 0.0124], [0.0905, 0.0138], [0.094, 0.016], [0.0962, 0.0184], [0.0975, 0.0199], [0.0986, 0.0204],
+];
+const PLATE_PROFILE: [number, number][] = [
+  [0, 0.001], [0.01, 0.001], [0.018, 0.0012], [0.0225, 0.003], [0.03, 0.0035], [0.05, 0.003], [0.0505, 0.0], [0.0555, 0.0], [0.056, 0.0032], [0.058, 0.0055],
+  [0.07, 0.006], [0.085, 0.0072], [0.092, 0.0092], [0.0965, 0.0128], [0.0992, 0.0165], [0.1, 0.0182], [0.0995, 0.0196],
+  ...[...PLATE_TOP].reverse(),
+];
+const PLATE_R = 0.1;
+const FLAT_Y = 0.012;
+
+function plateTopY(x: number, z: number) {
+  const r = Math.hypot(x, z);
+  if (r > PLATE_R) return 0;
+  for (let i = 0; i < PLATE_TOP.length - 1; i++) {
+    const [r0, y0] = PLATE_TOP[i], [r1, y1] = PLATE_TOP[i + 1];
+    if (r <= r1) return lerp(y0, y1, (r - r0) / (r1 - r0 || 1));
+  }
+  return PLATE_TOP[PLATE_TOP.length - 1][1];
+}
+
+/** the orange sits on the seat lip: centre height */
+const SPAWN = new THREE.Vector3(0, FLAT_Y - RY * (1 - Math.sqrt(1 - (0.0226 / RX) ** 2)) + RY + 0.0006, 0);
+
+/* ───────────────────────────── helpers ───────────────────────────── */
+
+const _a = new THREE.Vector3();
+const _b = new THREE.Vector3();
+const _c = new THREE.Vector3();
+const _m = new THREE.Matrix4();
+const _q = new THREE.Quaternion();
+const _one = new THREE.Vector3(1, 1, 1);
+
+/**
+ * The top of the orange as a static obstacle for the hand while the fruit rests upright on the
+ * plate: pressing down on a supported orange meets resistance instead of shoving it, and the
+ * commanded travel past the surface becomes press force.
+ */
+class TopCapSdf extends SdfBody {
+  cut = RY * Math.cos(0.78);
+  constructor() {
+    super({ kind: 'ellipsoid', rx: RX, ry: RY, rz: RX });
+    this.bound = RX + 0.002;
+  }
+  local(p: THREE.Vector3) {
+    return _c.copy(p).applyMatrix4(this.inverse);
+  }
+  override distance(p: THREE.Vector3) {
+    const l = this.local(p);
+    const d = sdLocal(this.shape, l.x, l.y, l.z) + 0.0003;
+    return Math.max(d, this.cut - l.y);
+  }
+  override normal(p: THREE.Vector3, out = new THREE.Vector3()) {
+    const e = 0.0005;
+    const l = this.local(p);
+    const x = l.x, y = l.y, z = l.z;
+    const f = (a: number, b: number, c: number) => Math.max(sdLocal(this.shape, a, b, c), this.cut - b);
+    out.set(f(x + e, y, z) - f(x - e, y, z), f(x, y + e, z) - f(x, y - e, z), f(x, y, z + e) - f(x, y, z - e));
+    if (out.lengthSq() < 1e-14) out.set(0, 1, 0);
+    return out.normalize().transformDirection(this.matrix);
+  }
+}
+
+interface PetalState {
+  petal: Petal;
+  proxy: Prop;
+  sdf: SdfBody;
+  held: boolean;
+  open: boolean;
+  ripped: boolean;
+  gVel: number;
+  tension: number;
+  tearing: number;
+  ripT: number;
+  slipping: boolean;
+  jit: { gamma: number; kappa: number; delay: number };
+}
+
+interface Drop {
+  p: THREE.Vector3;
+  v: THREE.Vector3;
+  size: number;
+  life: number;
+  stain: boolean;
+}
+
+interface Stain {
+  mesh: THREE.Mesh;
+  born: number;
+  r: number;
+}
+
 export class OrangeTask extends Task {
   readonly meta: TaskMeta = {
     id: 'orange',
@@ -13,24 +147,993 @@ export class OrangeTask extends Task {
     title: '橘子',
     titleEn: 'ORANGE',
     verb: '剥开一只橘子',
-    goal: '用指尖刺破果皮，把橘子皮一瓣一瓣剥开',
+    goal: '刺破果皮，把 8 瓣橘子皮一瓣一瓣剥开',
     human: '指甲刺破果皮，指腹感受撕裂的方向',
     robot: '机械手没有指甲',
   };
-  workspace(_hand: HandId): Workspace {
-    return defaultWorkspace();
+
+  private orange!: Prop;
+  private holder!: THREE.Group;
+  private vis!: THREE.Group;
+  private topCap!: THREE.Group;
+  private capPiece: Prop | null = null;
+  private pieces: Prop[] = [];
+  private petals: PetalState[] = [];
+  private peelMats!: THREE.Material[];
+  private capSdf = new TopCapSdf();
+  private orangeM = new THREE.Matrix4();
+  private orangeInv = new THREE.Matrix4();
+  private squash = { axis: new THREE.Vector3(1, 0, 0), dent: 0 };
+  private time = 0;
+
+  // pierce
+  private pierced = false;
+  private pressF = 0;
+  private pressRaw = 0;
+  private pressHold = 0;
+  private bluntHold = 0;
+  private softHold = 0;
+  private peakPress = 0;
+  private popT = -1;
+
+  // mess & stats
+  private juiceCount = 0;
+  private juiceCool = 0;
+  private maxSqueeze = 0;
+  private slips = 0;
+  private drags = 0;
+  private ripCount = 0;
+  private respawns = 0;
+  private dragging = false;
+  private flippedFor = 0;
+  private outFor = 0;
+
+  // fx
+  private drops: Drop[] = [];
+  private dropMesh!: THREE.InstancedMesh;
+  private stains: Stain[] = [];
+  private stainMat!: THREE.MeshPhysicalMaterial;
+  private puddle: Stain | null = null;
+  private peelLevel = 0;
+  private hintText: string | null = null;
+  private hintUntil = 0;
+  private told = new Set<string>();
+  private winAt = -1;
+  private finished = false;
+
+  workspace(hand: HandId): Workspace {
+    const ws = defaultWorkspace();
+    ws.bounds.set(new THREE.Vector3(-0.17, 0.0, -0.11), new THREE.Vector3(0.17, 0.2, 0.11));
+    ws.depth = 0.0;
+    ws.neutral.setFromEuler(new THREE.Euler(hand === 'pincer' || hand === 'soft' ? 1.5 : 0.95, 0, 0));
+    return ws;
   }
+
   shot(): CameraShot {
-    return { target: new THREE.Vector3(0, 0.06, 0), distance: 0.7, yaw: 0.3, pitch: 0.4, fov: 30 };
+    return { target: new THREE.Vector3(0, 0.04, 0.0), distance: 0.5, yaw: 0.36, pitch: 0.6, fov: 30 };
   }
+
+  /* ───────────────────────────── setup ───────────────────────────── */
+
   setup(env: TaskEnv) {
     this.env = env;
+    const { pw, group } = env;
+    const tx = orangeTextures(SEGMENTS);
+
+    // plate
+    const plateMesh = new THREE.Mesh(latheGeometry(PLATE_PROFILE, 96), mats.ceramic());
+    const plateShape = {
+      kind: 'union' as const,
+      parts: [
+        unionPart({ kind: 'cylinder', h: 0.0055, r: 0.098, round: 0.002 }, new THREE.Vector3(0, 0.0065, 0)),
+        unionPart({ kind: 'torus', R: 0.0948, r: 0.0046 }, new THREE.Vector3(0, 0.0156, 0)),
+      ],
+    };
+    const plate = fixedMeshProp(pw, 'plate', plateMesh, new THREE.Vector3(0, 0, 0), plateShape, { material: 'ceramic' });
+    group.add(plate.mesh);
+    if (plate.sdf) env.hp.statics.push(plate.sdf);
+
+    // materials
+    const outer = new THREE.MeshPhysicalMaterial({
+      color: '#ffffff',
+      vertexColors: true,
+      map: tx.peelColor,
+      normalMap: tx.peelNormal,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      roughnessMap: tx.peelRough,
+      roughness: 1.0,
+      clearcoat: 0.32,
+      clearcoatRoughness: 0.38,
+      sheen: 0.25,
+      sheenRoughness: 0.5,
+      sheenColor: new THREE.Color('#ffb36b'),
+    });
+    const pith = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, map: tx.pith, bumpMap: tx.pithBump, bumpScale: 0.6, roughness: 0.93 });
+    const rim = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.82 });
+    this.peelMats = [outer, pith, rim];
+
+    // orange visual hierarchy: holder (rigid body) → vis (squash) → flesh, caps, petals
+    this.holder = new THREE.Group();
+    this.vis = new THREE.Group();
+    this.vis.matrixAutoUpdate = false;
+    this.holder.add(this.vis);
+    const fleshMat = new THREE.MeshPhysicalMaterial({
+      color: '#ffffff',
+      map: tx.flesh,
+      bumpMap: tx.fleshBump,
+      bumpScale: 0.9,
+      roughness: 0.42,
+      clearcoat: 0.45,
+      clearcoatRoughness: 0.3,
+      sheen: 0.5,
+      sheenRoughness: 0.4,
+      sheenColor: new THREE.Color('#ffd49a'),
+      emissive: new THREE.Color('#ff7a1a'),
+      emissiveIntensity: 0.05,
+    });
+    const flesh = new THREE.Mesh(fleshGeometry(SEGMENTS), fleshMat);
+    flesh.castShadow = flesh.receiveShadow = true;
+    this.vis.add(flesh);
+    const bottom = new THREE.Mesh(bottomCapGeometry(), this.peelMats);
+    bottom.castShadow = bottom.receiveShadow = true;
+    this.vis.add(bottom);
+    this.topCap = new THREE.Group();
+    const capMesh = new THREE.Mesh(topCapGeometry(), this.peelMats);
+    capMesh.castShadow = capMesh.receiveShadow = true;
+    this.topCap.add(capMesh, stemMesh());
+    this.vis.add(this.topCap);
+
+    // orange body
+    const hull: number[] = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = (i / 12) * Math.PI;
+      const n = i === 0 || i === 12 ? 1 : 22;
+      for (let k = 0; k < n; k++) {
+        const p = (k / n) * Math.PI * 2;
+        hull.push(RX * Math.sin(t) * Math.cos(p), RY * Math.cos(t), RX * Math.sin(t) * Math.sin(p));
+      }
+    }
+    const sampleGeo = new THREE.SphereGeometry(1, 12, 8);
+    sampleGeo.scale(RX, RY, RX);
+    this.orange = new Prop(pw, {
+      name: 'orange',
+      mesh: this.holder,
+      collider: RAP.ColliderDesc.convexHull(new Float32Array(hull))!,
+      shape: { kind: 'ellipsoid', rx: RX, ry: RY, rz: RX },
+      position: SPAWN.clone(),
+      mass: ORANGE_MASS,
+      grip: 0.9,
+      material: 'orange',
+      samples: samplesFromGeometry(sampleGeo, 48),
+      friction: 0.85,
+      restitution: 0.08,
+      linearDamping: 0.25,
+      angularDamping: 0.9,
+      contactForceThreshold: 1.5,
+    });
+    // a real mandarin: ~110 g, roughly uniform density
+    const Ixx = (ORANGE_MASS / 5) * (RY * RY + RX * RX);
+    const Iyy = (ORANGE_MASS / 5) * (2 * RX * RX);
+    this.orange.colliders[0].setMassProperties(ORANGE_MASS, { x: 0, y: -0.0015, z: 0 }, { x: Ixx, y: Iyy, z: Ixx }, { x: 0, y: 0, z: 0, w: 1 });
+    this.orange.onImpact = (speed, other) => audio.impact(other?.material === 'ceramic' ? 'orange' : 'orange', speed);
+    this.orange.onForce = (f, source) => {
+      if (source === 'hand' && f > this.maxSqueeze) this.maxSqueeze = f;
+    };
+    group.add(this.holder);
+
+    // petals + their grab proxies (invisible kinematic handles the fingers can pinch)
+    for (let i = 0; i < PETALS; i++) {
+      const petal = new Petal(i, this.peelMats);
+      this.vis.add(petal.group);
+      const shape = { kind: 'capsule' as const, a: new THREE.Vector3(0, 0, -0.0032), b: new THREE.Vector3(0, 0, 0.0032), r: 0.0038 };
+      const proxy = new Prop(pw, {
+        name: `petal${i}`,
+        mesh: new THREE.Group(),
+        collider: RAP.ColliderDesc.ball(0.003),
+        shape,
+        position: new THREE.Vector3(0, 0.3 + i * 0.01, 0),
+        mass: 0.003,
+        grip: 0.8,
+        material: 'peel',
+        ccd: false,
+      });
+      setPropGroups(proxy, 0);
+      proxy.setKinematic(true);
+      const st: PetalState = { petal, proxy, sdf: proxy.sdf!, held: false, open: false, ripped: false, gVel: 0, tension: 0, tearing: 0, ripT: 0, slipping: false, jit: petalJitter(i) };
+      proxy.sdf = null;
+      proxy.onGrasp = (held) => this.onPetalGrasp(st, held);
+      this.petals.push(st);
+    }
+
+    // juice fx
+    const dropMat = new THREE.MeshPhysicalMaterial({ color: '#FF9C25', roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.88, emissive: new THREE.Color('#ff7a00'), emissiveIntensity: 0.08 });
+    this.dropMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), dropMat, 160);
+    this.dropMesh.count = 0;
+    this.dropMesh.frustumCulled = false;
+    group.add(this.dropMesh);
+    this.stainMat = new THREE.MeshPhysicalMaterial({
+      color: '#F59322',
+      transparent: true,
+      opacity: 0.5,
+      roughness: 0.04,
+      clearcoat: 1,
+      clearcoatRoughness: 0.03,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+
+    this.resetOrange();
   }
+
+  /* ───────────────────────────── state helpers ───────────────────────────── */
+
+  private resetOrange() {
+    const o = this.orange;
+    o.setPose(SPAWN.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.4, 0)));
+    this.squash.dent = 0;
+    this.vis.matrix.identity();
+    this.updateOrangeMatrix();
+  }
+
+  private updateOrangeMatrix() {
+    const t = this.orange.body.translation();
+    const r = this.orange.body.rotation();
+    this.orangeM.compose(_a.set(t.x, t.y, t.z), _q.set(r.x, r.y, r.z, r.w), _one).multiply(this.vis.matrix);
+    this.orangeInv.copy(this.orangeM).invert();
+  }
+
+  /** world matrix of a petal's frame */
+  private petalMatrix(i: number, out = new THREE.Matrix4()) {
+    return out.makeRotationY(i * DPHI).premultiply(this.orangeM);
+  }
+
+  private restTarget(st: PetalState) {
+    if (!this.pierced) return { gamma: 0, kappa: 1 };
+    const f = st.petal.front;
+    if (f >= FRONT_POP - 1e-3) return { gamma: GAMMA_POP + st.jit.gamma * 0.5, kappa: 1 };
+    const u = clamp((FRONT_POP - f) / FRONT_POP, 0, 1);
+    return { gamma: lerp(GAMMA_POP, GAMMA_OPEN, smoothstep(0, 1, u)) + st.jit.gamma, kappa: lerp(1, KAPPA_OPEN, u) + st.jit.kappa * u };
+  }
+
+  private upright() {
+    const r = this.orange.body.rotation();
+    _q.set(r.x, r.y, r.z, r.w);
+    return _a.set(0, 1, 0).applyQuaternion(_q).y;
+  }
+
+  private say(text: string, seconds = 3.5) {
+    this.hintText = text;
+    this.hintUntil = this.time + seconds;
+  }
+
+  private once(key: string, text: string, tone: 'neutral' | 'bad' | 'good' = 'neutral') {
+    if (this.told.has(key)) return;
+    this.told.add(key);
+    this.env.toast(text, tone);
+  }
+
+  /* ───────────────────────────── per step ───────────────────────────── */
+
+  override fixedUpdate(h: number) {
+    const { hp } = this.env;
+    const o = this.orange;
+    this.updateOrangeMatrix();
+    this.juiceCool = Math.max(0, this.juiceCool - h);
+
+    // the top of a resting, upright orange resists a press (it is supported by the plate)
+    const v = o.body.linvel();
+    const capOn = !this.pierced && !o.held && Math.hypot(v.x, v.y, v.z) < 0.2 && this.upright() > 0.75;
+    const ci = hp.statics.indexOf(this.capSdf);
+    if (capOn) {
+      const t = o.body.translation();
+      this.capSdf.setTransform(t, o.body.rotation());
+      if (ci < 0) hp.statics.push(this.capSdf);
+    } else if (ci >= 0) hp.statics.splice(ci, 1);
+
+    if (!this.pierced) this.pressStep(h, capOn);
+
+    // squeezing the whole fruit
+    if (o.squeeze > this.maxSqueeze) this.maxSqueeze = o.squeeze;
+    if (o.squeeze > JUICE_N && this.juiceCool <= 0) this.burst();
+
+    // petals
+    for (const st of this.petals) {
+      if (st.ripped) continue;
+      if (st.proxy.held && !o.held) this.pullStep(st, h);
+      else this.settleStep(st, h);
+    }
+  }
+
+  /** fingertip pressing on the top: commanded travel beyond the surface → force */
+  private pressStep(h: number, capOn: boolean) {
+    const { hp } = this.env;
+    const hand = this.env.getHand();
+    let best = Infinity;
+    let bestLink = -1;
+    const point = _b;
+    if (capOn) {
+      for (let li = 0; li < hand.links.length; li++) {
+        const link = hand.links[li];
+        for (let si = 0; si < link.spheres.length; si++) {
+          const p = link.world[si];
+          if (p.distanceTo(this.capSdf.center) > 0.06) continue;
+          const d = this.capSdf.distance(p) - link.spheres[si].r;
+          if (d < best) {
+            best = d;
+            bestLink = li;
+            point.copy(p);
+          }
+        }
+      }
+    }
+    let raw = 0;
+    let tip = false;
+    if (bestLink >= 0 && best < 0.0016) {
+      const n = this.capSdf.normal(point, _c);
+      const e = _a.copy(hp.targetPoint).sub(hp.graspPoint(_a.clone()));
+      const depth = Math.max(0, -e.dot(n));
+      const cfg = PRESS[hand.spec.id];
+      raw = cfg.k * depth;
+      tip = hand.links[bestLink].tip;
+      const transmitted = tip ? Math.min(raw, cfg.cap * 2) : Math.min(raw, 20);
+      // the push reaches the fruit: off-centre presses roll it on its seat
+      const contact = _b.copy(point).addScaledVector(n, -0.004);
+      if (transmitted > 0.2) this.orange.body.applyImpulseAtPoint(n.clone().multiplyScalar(-Math.min(transmitted, 15) * h), contact, true);
+      const f = tip ? Math.min(raw, cfg.cap) : 0;
+      this.pressF = damp(this.pressF, f, 30, h);
+    } else this.pressF = damp(this.pressF, 0, 30, h);
+    this.pressRaw = damp(this.pressRaw, raw, 30, h);
+    if (this.pressF > this.peakPress) this.peakPress = this.pressF;
+    if (this.pressF >= PIERCE_N) {
+      this.pressHold += h;
+      if (this.pressHold > 0.08) this.pierce(point.clone());
+    } else this.pressHold = Math.max(0, this.pressHold - h * 2);
+    // why it is not working
+    const id = hand.spec.id;
+    if (raw > 2.2 && !tip) {
+      this.bluntHold += h;
+      if (this.bluntHold > 0.4) this.say(hand.spec.form === 'claw' ? '用夹爪的尖端按，别用机身' : '用指尖按，不是手掌或指节');
+    } else this.bluntHold = Math.max(0, this.bluntHold - h);
+    if (id === 'soft' && raw > 1.6 && tip) {
+      this.softHold += h;
+      if (this.softHold > 0.35) {
+        this.say('硅胶指尖刺不破果皮 — 机械手没有指甲', 5);
+        this.once('soft-nail', '它的手指只会弯，不会刺', 'bad');
+      }
+    } else this.softHold = Math.max(0, this.softHold - h * 0.5);
+  }
+
+  private pierce(at: THREE.Vector3) {
+    if (this.pierced) return;
+    this.pierced = true;
+    this.popT = this.time;
+    this.pressHold = 0;
+    const { hp, stage } = this.env;
+    const ci = hp.statics.indexOf(this.capSdf);
+    if (ci >= 0) hp.statics.splice(ci, 1);
+    audio.impact('peel', 1.6);
+    audio.rip();
+    stage.addShake(0.12);
+    this.env.toast('刺破了。', 'good');
+    // the stem button pops off
+    this.popCap();
+    // a fine spray of peel oil
+    const up = _a.set(0, 1, 0).transformDirection(this.orangeM);
+    for (let i = 0; i < 14; i++) {
+      const dir = up.clone().add(new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.3, Math.random() - 0.5).multiplyScalar(1.6)).normalize();
+      this.drops.push({ p: at.clone().addScaledVector(up, 0.002), v: dir.multiplyScalar(0.25 + Math.random() * 0.45), size: 0.0004 + Math.random() * 0.0005, life: 0.5 + Math.random() * 0.3, stain: false });
+    }
+    // flaps spring open a little (velocity kick; settle spring does the rest)
+    for (const st of this.petals) {
+      st.petal.front = FRONT_POP;
+      st.gVel = 9 + st.jit.delay * 10;
+    }
+    this.say(this.handTip(), 5);
+  }
+
+  private handTip() {
+    switch (this.env.getHand().spec.id) {
+      case 'pincer':
+        return '捏住翘起的果皮尖——别让夹爪夹到橘子本身';
+      case 'soft':
+        return '硅胶手指很粗，试着把一片果皮尖夹在两指之间';
+      case 'bionic':
+        return '拇指和其余四指只能一起弯：把手对准一片果皮尖再收紧';
+      default:
+        return '用拇指和食指捏住一片翘起的果皮尖';
+    }
+  }
+
+  private popCap() {
+    const { pw, group } = this.env;
+    if (this.capPiece || !this.topCap.parent) return;
+    this.vis.remove(this.topCap);
+    const holder = new THREE.Group();
+    const inner = new THREE.Group();
+    holder.add(inner);
+    inner.add(this.topCap);
+    // centroid of the cap (local)
+    const c = new THREE.Vector3(0, RY - 0.0008, 0);
+    inner.matrixAutoUpdate = false;
+    inner.matrix.makeTranslation(-c.x, -c.y, -c.z);
+    const wc = c.clone().applyMatrix4(this.orangeM);
+    const q = new THREE.Quaternion().setFromRotationMatrix(this.orangeM);
+    const hull: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      for (const [r, y] of [[0.0055, -0.0012], [0.004, 0.0012], [0.001, 0.0035]]) hull.push(Math.cos(a) * r, y, Math.sin(a) * r);
+    }
+    const piece = new Prop(pw, { name: 'stem', mesh: holder, collider: RAP.ColliderDesc.convexHull(new Float32Array(hull))!, shape: null, position: wc, quaternion: q, mass: 0.0009, graspable: false, material: 'peel', friction: 0.8, restitution: 0.2, angularDamping: 0.6 });
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+    const side = new THREE.Vector3(Math.random() - 0.5, 0, Math.random() - 0.5).normalize();
+    piece.body.setLinvel({ x: up.x * 0.45 + side.x * 0.12, y: up.y * 0.45, z: up.z * 0.45 + side.z * 0.12 }, true);
+    piece.body.setAngvel({ x: (Math.random() - 0.5) * 25, y: (Math.random() - 0.5) * 10, z: (Math.random() - 0.5) * 25 }, true);
+    group.add(holder);
+    this.capPiece = piece;
+  }
+
+  /** a held petal follows the pinch; tension tears the peel, pulls the fruit, or slips the grip */
+  private pullStep(st: PetalState, h: number) {
+    const { hp } = this.env;
+    const p = st.petal;
+    const M = this.petalMatrix(p.index, _m);
+    const G = st.proxy.sdf ? st.proxy.sdf.center : _a.set(0, 0, 0);
+    const local = _b.copy(G).applyMatrix4(_m.clone().invert());
+    const rest = this.restTarget(st);
+    const kRest = clamp(rest.kappa, KAPPA_OPEN, 1);
+    const r = p.follow(p.front, local, kRest, T_STRAIGHT, K_STRETCH);
+    p.kappa = r.kappa;
+    p.gamma = r.gamma;
+    p.shear = r.shear;
+    st.gVel = 0;
+    const T = r.tension;
+    st.tension = T;
+    // tearing: the separation line runs down toward the hinge while the pull exceeds adhesion
+    st.tearing = 0;
+    if (p.front > 0) {
+      const adh = PEEL_STRENGTH * p.widthAt(p.front);
+      if (T > adh) {
+        const ds = Math.min(TEAR_VMAX * h, TEAR_GAIN * (T - adh) * h);
+        p.front = Math.max(0, p.front - ds);
+        st.tearing = ds / (TEAR_VMAX * h);
+      }
+      if (p.front <= 0.002) {
+        p.front = 0;
+        this.openPetal(st);
+      }
+    } else if (T > RIP_N) {
+      st.ripT += h;
+      if (st.ripT > 0.06) return this.rip(st);
+    } else st.ripT = Math.max(0, st.ripT - h);
+    // the pull acts on the fruit at the separation line
+    const F = p.frontPoint(p.front, _c).applyMatrix4(M);
+    const dir = _a.copy(G).sub(F);
+    const dl = dir.length();
+    if (dl > 1e-5 && T > 0.01 && !this.orange.held) {
+      dir.multiplyScalar(1 / dl);
+      this.orange.body.applyImpulseAtPoint(dir.multiplyScalar(Math.min(T, 6) * h), F, true);
+    }
+    // grip check: friction capacity of the pinch vs the pull
+    const g = hp.grasps.find((x) => x.prop === st.proxy);
+    const cap = g ? g.capacity : 0;
+    if (T > cap + 0.03) {
+      st.slipping = true;
+      hp.release(st.proxy, 'slip');
+    }
+  }
+
+  private settleStep(st: PetalState, h: number) {
+    const p = st.petal;
+    const tgt = this.restTarget(st);
+    const w = 16, z = 0.32;
+    const delay = this.pierced && this.time - this.popT < st.jit.delay ? 0 : 1;
+    st.gVel += (w * w * (tgt.gamma - p.gamma) - 2 * z * w * st.gVel) * h * delay;
+    p.gamma += st.gVel * h;
+    p.kappa = damp(p.kappa, tgt.kappa, 8, h);
+    p.shear = damp(p.shear, 0, 8, h);
+    st.tension = 0;
+    st.tearing = 0;
+    st.ripT = 0;
+    // flaps lie on the plate rather than through it
+    if (p.gamma > 0.9) this.clearPlate(st);
+  }
+
+  private clearPlate(st: PetalState) {
+    const p = st.petal;
+    const M = this.petalMatrix(p.index, new THREE.Matrix4());
+    const lowest = (gamma: number) => {
+      p.shape(p.front, gamma, p.kappa, p.shear);
+      let worst = Infinity;
+      for (let i = 4; i < p.dx.length; i += 2) {
+        _a.set(p.dx[i], p.dy[i], p.dz[i]).applyMatrix4(M);
+        const clear = _a.y - plateTopY(_a.x, _a.z) - 0.0012;
+        if (clear < worst) worst = clear;
+      }
+      return worst;
+    };
+    if (lowest(p.gamma) >= 0) return;
+    let lo = 0, hi = p.gamma;
+    for (let it = 0; it < 9; it++) {
+      const mid = (lo + hi) / 2;
+      if (lowest(mid) >= 0) lo = mid;
+      else hi = mid;
+    }
+    p.gamma = lo;
+    if (st.gVel > 0) st.gVel = 0;
+  }
+
+  private onPetalGrasp(st: PetalState, held: boolean) {
+    st.held = held;
+    if (held) {
+      audio.contact('peel', 0.6);
+      st.slipping = false;
+      return;
+    }
+    if (st.slipping) {
+      this.slips++;
+      audio.squirt();
+      this.say(this.env.getHand().spec.id === 'pincer' ? '滑脱了——夹爪的金属面太滑' : '滑脱了——捏紧一点，或拉得慢一点');
+      if (this.slips === 1) this.env.toast('啪。', 'bad');
+    } else if (!st.open) audio.contact('peel', 0.8);
+    st.slipping = false;
+    // flap snaps back toward its rest pose
+    st.gVel = -6;
+  }
+
+  private openPetal(st: PetalState) {
+    if (st.open) return;
+    st.open = true;
+    audio.rip();
+    const n = this.openCount();
+    if (n < PETALS) this.env.toast(`${n} / ${PETALS}`, 'neutral');
+    this.checkWin();
+  }
+
+  private rip(st: PetalState) {
+    const { hp, pw, group } = this.env;
+    const p = st.petal;
+    const wasHeld = st.proxy.held;
+    if (wasHeld) hp.release(st.proxy, 'open');
+    st.ripped = true;
+    st.open = true;
+    st.held = false;
+    st.proxy.sdf = null;
+    this.ripCount++;
+    audio.rip();
+    p.apply();
+    // the flap becomes a loose piece of peel
+    const M = this.petalMatrix(p.index, new THREE.Matrix4());
+    const pts = p.hullPoints(M, 2);
+    const c = new THREE.Vector3();
+    pts.forEach((x) => c.add(x));
+    c.divideScalar(pts.length);
+    p.shape(p.front, p.gamma, p.kappa, p.shear);
+    const grab = p.grabPoint(p.front, new THREE.Vector3()).applyMatrix4(M).sub(c);
+    const holder = new THREE.Group();
+    p.group.removeFromParent();
+    p.group.matrixAutoUpdate = false;
+    p.group.matrix.copy(M).premultiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+    holder.add(p.group);
+    group.add(holder);
+    const hull = new Float32Array(pts.flatMap((x) => [x.x - c.x, x.y - c.y, x.z - c.z]));
+    const cd = RAP.ColliderDesc.convexHull(hull) ?? RAP.ColliderDesc.ball(0.006);
+    const piece = new Prop(pw, {
+      name: `peel${p.index}`,
+      mesh: holder,
+      collider: cd,
+      shape: { kind: 'union', parts: [unionPart({ kind: 'sphere', r: 0.0045 }, grab)] },
+      position: c,
+      mass: 0.004,
+      grip: 0.8,
+      material: 'peel',
+      friction: 0.9,
+      restitution: 0.05,
+      angularDamping: 1.5,
+      linearDamping: 0.6,
+    });
+    this.pieces.push(piece);
+    if (wasHeld) hp.attach(piece);
+    this.env.toast('整片撕下来了。', 'neutral');
+    this.checkWin();
+  }
+
+  private openCount() {
+    return this.petals.reduce((s, st) => s + (st.open ? 1 : 0), 0);
+  }
+
+  private checkWin() {
+    if (this.done || this.openCount() < PETALS) return;
+    this.done = true;
+    this.winAt = this.time;
+    audio.success();
+    this.env.toast('一朵花。', 'good');
+    const shot = this.shot();
+    this.env.stage.setShot({ target: shot.target.clone().add(new THREE.Vector3(0, -0.008, 0)), distance: shot.distance * 0.84, pitch: shot.pitch + 0.08 });
+  }
+
+  /** whole-fruit squeeze over the limit: juice everywhere */
+  private burst() {
+    const { hp, stage } = this.env;
+    const o = this.orange;
+    this.juiceCool = 0.9;
+    this.juiceCount++;
+    audio.juice();
+    stage.addShake(0.45);
+    const hand = this.env.getHand().spec;
+    this.env.toast(this.juiceCount === 1 ? '噗。' : ['又挤出来了。', '这是在榨汁。', `第 ${this.juiceCount} 次。`][this.juiceCount % 3], 'bad');
+    this.say(hand.sensing === 'none' ? '夹爪没有力觉——它不知道橘子有多软' : '握得太紧了：橘子只需要很小的力就能拿住', 4.5);
+    // squeeze axis from the most opposed pair of hand contacts
+    const cs = hp.contacts.filter((c) => c.prop === o);
+    let axis = new THREE.Vector3(1, 0, 0);
+    let bestDot = 2;
+    for (let i = 0; i < cs.length; i++)
+      for (let j = i + 1; j < cs.length; j++) {
+        const d = cs[i].normal.dot(cs[j].normal);
+        if (d < bestDot) {
+          bestDot = d;
+          axis = cs[i].normal.clone().sub(cs[j].normal).normalize();
+        }
+      }
+    const t = o.body.translation();
+    const center = new THREE.Vector3(t.x, t.y, t.z);
+    // permanent dent along the squeeze axis (fruit-local)
+    const r = o.body.rotation();
+    const inv = new THREE.Quaternion(r.x, r.y, r.z, r.w).invert();
+    this.squash.axis.copy(axis).applyQuaternion(inv).normalize();
+    this.squash.dent = Math.min(0.16, this.squash.dent + 0.06);
+    this.applySquash();
+    // spray: out of the sides perpendicular to the squeeze
+    const side = new THREE.Vector3().crossVectors(axis, new THREE.Vector3(0, 1, 0));
+    if (side.lengthSq() < 1e-4) side.set(0, 0, 1);
+    side.normalize();
+    const rr = rng(this.juiceCount * 17 + 3);
+    for (let i = 0; i < 34; i++) {
+      const s = rr() < 0.5 ? 1 : -1;
+      const dir = side.clone().multiplyScalar(s).add(new THREE.Vector3((rr() - 0.5) * 0.9, 0.35 + rr() * 0.9, (rr() - 0.5) * 0.9)).normalize();
+      const p = center.clone().addScaledVector(dir, RX * 0.9);
+      this.drops.push({ p, v: dir.multiplyScalar(0.35 + rr() * 1.1), size: 0.0008 + rr() * 0.0016, life: 2.5, stain: true });
+    }
+    // puddle at the base
+    this.addStain(new THREE.Vector3(t.x + (rr() - 0.5) * 0.01, 0, t.z + (rr() - 0.5) * 0.01), 0.026 + this.juiceCount * 0.004, true);
+  }
+
+  private applySquash() {
+    const a = this.squash.axis;
+    const d = this.squash.dent;
+    const b = Math.abs(a.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+    const u = new THREE.Vector3().crossVectors(a, b).normalize();
+    const w = new THREE.Vector3().crossVectors(a, u).normalize();
+    const R = new THREE.Matrix4().makeBasis(a, u, w);
+    const S = new THREE.Matrix4().makeScale(1 - d, 1 + d * 0.45, 1 + d * 0.45);
+    this.vis.matrix.copy(R).multiply(S).multiply(R.clone().invert());
+    this.vis.matrixWorldNeedsUpdate = true;
+  }
+
+  private addStain(at: THREE.Vector3, r: number, puddle = false) {
+    if (this.stains.length > 90) return;
+    const seed = Math.floor(Math.random() * 1000);
+    const mesh = new THREE.Mesh(blobGeometry(1, seed, puddle ? 0.26 : 0.18, puddle ? 56 : 28), this.stainMat);
+    mesh.position.set(at.x, plateTopY(at.x, at.z) + 0.00035 + this.stains.length * 0.000004, at.z);
+    mesh.rotation.y = Math.random() * Math.PI * 2;
+    mesh.scale.setScalar(puddle ? r * 0.08 : r);
+    mesh.renderOrder = 2;
+    mesh.receiveShadow = true;
+    this.env.group.add(mesh);
+    const s = { mesh, born: this.time, r };
+    this.stains.push(s);
+    if (puddle) this.puddle = s;
+  }
+
+  override postStep(_h: number) {
+    const o = this.orange;
+    this.updateOrangeMatrix();
+    // left the plate / table
+    const t = o.body.translation();
+    const away = Math.hypot(t.x, t.z);
+    if (t.y < -0.1 || Math.abs(t.x) > 0.45 || Math.abs(t.z) > 0.4) this.respawn('掉下去了。');
+    else if (!o.held && away > 0.16) {
+      this.outFor += 1 / 120;
+      if (this.outFor > 1.5) this.respawn('橘子滚远了。');
+    } else this.outFor = 0;
+    // proxies ride on the flap tips
+    const M = new THREE.Matrix4();
+    for (const st of this.petals) {
+      const pr = st.proxy;
+      if (st.ripped) {
+        pr.sdf = null;
+        continue;
+      }
+      const active = this.pierced && !o.held;
+      if (pr.held) {
+        if (!active) this.env.hp.release(pr, 'open');
+        continue;
+      }
+      if (pr.body.isDynamic()) pr.setKinematic(true);
+      pr.sdf = active ? st.sdf : null;
+      if (!active) continue;
+      const p = st.petal;
+      p.shape(p.front, p.gamma, p.kappa, p.shear);
+      const g = p.grabPoint(p.front, _a).applyMatrix4(this.petalMatrix(p.index, M));
+      _q.setFromRotationMatrix(M);
+      pr.body.setTranslation(g, false);
+      pr.body.setRotation(_q, false);
+      pr.body.setLinvel({ x: 0, y: 0, z: 0 }, false);
+      st.sdf.setTransform(g, _q);
+    }
+  }
+
+  private respawn(msg: string) {
+    const { hp } = this.env;
+    for (const st of this.petals) if (st.proxy.held) hp.release(st.proxy, 'open');
+    if (this.orange.held) hp.release(this.orange, 'open');
+    this.resetOrangePose();
+    this.respawns++;
+    this.outFor = 0;
+    this.env.toast(msg, 'neutral');
+  }
+
+  private resetOrangePose() {
+    this.orange.setPose(SPAWN.clone().add(new THREE.Vector3(0, 0.004, 0)), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.4, 0)));
+    this.updateOrangeMatrix();
+  }
+
+  /* ───────────────────────────── per frame ───────────────────────────── */
+
+  override update(dt: number) {
+    super.update(dt);
+    this.time += dt;
+    for (const st of this.petals) st.petal.apply();
+    // peel audio: tearing loudness follows the separation speed
+    let tear = 0;
+    for (const st of this.petals) tear = Math.max(tear, st.tearing);
+    if (this.popT >= 0 && this.time - this.popT < 0.22) tear = Math.max(tear, 0.7);
+    this.peelLevel = damp(this.peelLevel, tear, tear > this.peelLevel ? 30 : 10, dt);
+    audio.peel(this.peelLevel > 0.03 ? clamp(this.peelLevel, 0, 1) : 0);
+    this.updateDrops(dt);
+    this.updateStains();
+    this.watch(dt);
+    if (this.winAt >= 0 && !this.finished && this.time - this.winAt > 1.7) {
+      this.finished = true;
+      this.finish();
+    }
+  }
+
+  /** contextual nudges */
+  private watch(dt: number) {
+    const o = this.orange;
+    const held = this.petals.find((s) => s.held);
+    const t = o.body.translation();
+    const moved = Math.hypot(t.x - SPAWN.x, t.z - SPAWN.z);
+    const tilt = Math.acos(clamp(this.upright(), -1, 1));
+    if (held && (moved > 0.012 || tilt > 0.4)) {
+      if (!this.dragging) {
+        this.dragging = true;
+        this.drags++;
+        this.env.toast(tilt > 0.4 ? '橘子被拽倒了。' : '橘子被拖走了。', 'bad');
+      }
+      this.say('拉得太快，整只橘子跟着走——慢一点，往外往下拉');
+    } else if (!held) this.dragging = false;
+    if (o.held && this.pierced && !this.done) this.say('你抓住的是整只橘子——只捏住果皮尖', 1);
+    if (!o.held && this.upright() < 0.3) {
+      this.flippedFor += dt;
+      if (this.flippedFor > 1.6) this.say('橘子翻倒了——把它扶正', 1);
+    } else this.flippedFor = 0;
+  }
+
+  private updateDrops(dt: number) {
+    const m = new THREE.Matrix4();
+    let n = 0;
+    const alive: Drop[] = [];
+    for (const d of this.drops) {
+      d.life -= dt;
+      d.v.y -= 9.81 * dt;
+      d.v.multiplyScalar(1 - 0.6 * dt);
+      d.p.addScaledVector(d.v, dt);
+      const floor = plateTopY(d.p.x, d.p.z);
+      if (d.p.y <= floor + d.size * 0.3) {
+        if (d.stain && Math.random() < 0.75) this.addStain(new THREE.Vector3(d.p.x, 0, d.p.z), d.size * (1.6 + Math.random() * 1.8));
+        continue;
+      }
+      if (d.life <= 0) continue;
+      alive.push(d);
+      if (n < this.dropMesh.instanceMatrix.count) {
+        const sp = d.v.length();
+        const stretch = 1 + Math.min(1.2, sp * 0.5);
+        _q.setFromUnitVectors(_b.set(0, 1, 0), _c.copy(d.v).normalize());
+        m.compose(d.p, _q, _a.set(d.size, d.size * stretch, d.size));
+        this.dropMesh.setMatrixAt(n++, m);
+      }
+    }
+    this.drops = alive;
+    this.dropMesh.count = n;
+    this.dropMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  private updateStains() {
+    for (const s of this.stains) {
+      const age = this.time - s.born;
+      if (s === this.puddle || s.r > 0.02) {
+        const k = 1 - Math.pow(1 - clamp(age / 0.9, 0, 1), 3);
+        s.mesh.scale.setScalar(s.r * (0.08 + 0.92 * k));
+      } else {
+        const k = clamp(age / 0.12, 0, 1);
+        s.mesh.scale.setScalar(s.r * (0.4 + 0.6 * k));
+      }
+    }
+  }
+
+  /* ───────────────────────────── result ───────────────────────────── */
+
+  private finish() {
+    const t = this.elapsed;
+    const hand = this.env.getHand().spec;
+    const j = this.juiceCount;
+    const grade =
+      j === 0 && this.ripCount === 0 && this.slips <= 2 && t < 60
+        ? ['一朵花', 'THE FLOWER']
+        : j === 0 && this.ripCount <= 2
+          ? ['耐心的手', 'PATIENT HANDS']
+          : j === 0
+            ? ['撕扯者', 'THE TEARER']
+            : j < 3
+              ? ['汁水四溅', 'JUICY']
+              : ['榨汁机', 'THE JUICER'];
+    this.env.finish({
+      success: true,
+      grade: grade[0],
+      gradeEn: grade[1],
+      headline: formatTime(t),
+      headlineLabel: '用时',
+      stats: [
+        ['果汁', j ? `${j} 次` : '一滴没洒'],
+        ['滑脱', `${this.slips} 次`],
+        ['撕下的果皮', `${this.ripCount} 片`],
+        ['机械手', `${hand.code} · ${hand.dof} DOF`],
+      ],
+      insight: '人剥橘子，先用指甲刺破果皮，再靠指尖的触觉感受果皮从果肉上分开的方向。机械手没有指甲，也很少有能感觉到这种撕裂的皮肤。',
+      shareLine: j === 0 ? `我用 ${hand.code} 把一只橘子剥成了一朵花。` : `我用 ${hand.code} 剥开了一只橘子，挤出了 ${j} 次果汁。`,
+      score: Math.max(1, Math.round(1000 - t * 5 - j * 90 - this.slips * 15 - this.ripCount * 20 - this.drags * 10)),
+      record: j ? `${formatTime(t).slice(0, 5)} / 汁${j}` : formatTime(t).slice(0, 5),
+    });
+  }
+
   hud(): HudModel {
-    return { objective: this.meta.goal, metrics: [{ label: '用时', value: formatTime(this.elapsed) }] };
+    const hand = this.env.getHand();
+    const o = this.orange;
+    const held = this.petals.find((s) => s.held);
+    const open = this.openCount();
+    let objective: string;
+    if (this.done) objective = '剥开了。';
+    else if (!this.pierced) objective = '用指尖在橘子顶上按出一个口子';
+    else if (held) objective = held.open ? '这一瓣已经剥开——松手，或者把它整片撕下' : '慢慢往外、往下拉';
+    else if (open === 0) objective = '捏住一片翘起的果皮尖，往外拉开';
+    else objective = `再剥开 ${PETALS - open} 瓣`;
+    let gauge: GaugeModel | null;
+    if (held) {
+      gauge = {
+        value: held.tension,
+        max: 2,
+        unit: 'N',
+        zones: [
+          { from: 0.25, to: 0.75, kind: 'hold' },
+          { from: 0.75, to: 2, kind: 'warn' },
+        ],
+        sensing: hand.spec.sensing,
+        label: '拉力',
+      };
+    } else if (!this.pierced && o.squeeze < 1) {
+      gauge = {
+        value: this.pressF,
+        max: 10,
+        unit: 'N',
+        zones: [{ from: PIERCE_N, to: 10, kind: 'hold' }],
+        sensing: hand.spec.sensing,
+        label: '指尖压力',
+      };
+    } else {
+      gauge = {
+        value: o.squeeze,
+        max: 50,
+        unit: 'N',
+        zones: [
+          { from: 22, to: JUICE_N, kind: 'warn' },
+          { from: JUICE_N, to: 50, kind: 'break' },
+        ],
+        sensing: hand.spec.sensing,
+        label: '握力',
+      };
+    }
+    const hint = this.time < this.hintUntil ? this.hintText : null;
+    return {
+      objective,
+      metrics: [
+        { label: '用时', value: formatTime(this.elapsed) },
+        { label: '果汁', value: String(this.juiceCount), alert: this.juiceCount > 0 },
+      ],
+      progress: { value: open, max: PETALS, label: '果皮' },
+      gauge,
+      hint,
+    };
   }
+
+  override onHandChanged(_hand: RobotHand) {
+    this.pressF = 0;
+    this.pressRaw = 0;
+    this.pressHold = 0;
+    this.softHold = 0;
+    this.bluntHold = 0;
+    if (this.pierced && !this.done) this.say(this.handTip(), 4);
+  }
+
+  /** test/debug snapshot */
+  debugState() {
+    const o = this.orange;
+    const t = o.body.translation();
+    return {
+      pierced: this.pierced,
+      press: +this.pressF.toFixed(2),
+      pressRaw: +this.pressRaw.toFixed(2),
+      orange: [t.x, t.y, t.z].map((x) => +x.toFixed(4)),
+      up: +this.upright().toFixed(3),
+      held: o.held,
+      squeeze: +o.squeeze.toFixed(1),
+      juice: this.juiceCount,
+      slips: this.slips,
+      open: this.openCount(),
+      ripped: this.ripCount,
+      done: this.done,
+      petals: this.petals.map((s) => ({ f: +s.petal.front.toFixed(3), g: +s.petal.gamma.toFixed(2), k: +s.petal.kappa.toFixed(2), held: s.held, T: +s.tension.toFixed(2), open: s.open })),
+    };
+  }
+
   reset() {
+    const { hp } = this.env;
+    for (const p of this.env.pw.props) if (p.held) hp.release(p, 'open');
+    // loose pieces
+    this.capPiece?.remove();
+    this.capPiece = null;
+    this.topCap.removeFromParent();
+    this.topCap.position.set(0, 0, 0);
+    this.vis.add(this.topCap);
+    for (const pc of this.pieces) pc.remove();
+    this.pieces = [];
+    for (const st of this.petals) {
+      const p = st.petal;
+      p.group.removeFromParent();
+      p.group.matrixAutoUpdate = true;
+      p.group.position.set(0, 0, 0);
+      p.group.rotation.set(0, p.index * DPHI, 0);
+      p.group.scale.set(1, 1, 1);
+      this.vis.add(p.group);
+      p.reset();
+      Object.assign(st, { held: false, open: false, ripped: false, gVel: 0, tension: 0, tearing: 0, ripT: 0, slipping: false });
+      st.proxy.sdf = null;
+    }
+    // mess
+    for (const s of this.stains) s.mesh.removeFromParent();
+    this.stains = [];
+    this.puddle = null;
+    this.drops = [];
+    this.dropMesh.count = 0;
+    const ci = hp.statics.indexOf(this.capSdf);
+    if (ci >= 0) hp.statics.splice(ci, 1);
+    this.resetOrange();
+    Object.assign(this, {
+      pierced: false, pressF: 0, pressRaw: 0, pressHold: 0, bluntHold: 0, softHold: 0, peakPress: 0, popT: -1,
+      juiceCount: 0, juiceCool: 0, maxSqueeze: 0, slips: 0, drags: 0, ripCount: 0, respawns: 0, dragging: false, flippedFor: 0, outFor: 0,
+      peelLevel: 0, hintText: null, hintUntil: 0, winAt: -1, finished: false,
+    });
+    this.told.clear();
     this.elapsed = 0;
     this.done = false;
+    this.env.stage.setShot(this.shot());
+    audio.peel(0);
+  }
+
+  override teardown() {
+    audio.peel(0);
+    super.teardown();
   }
 }

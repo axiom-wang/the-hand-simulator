@@ -224,22 +224,27 @@ export class Game {
     const hand = this.hand;
     const s = this.showcase;
     s.yaw += dt * s.spin;
-    // breathing idle pose
+    // idle choreography: count on the fingers, then relax — reads as "alive" at a glance
     const p = s.pose;
     if (s.auto) {
       const t = this.time;
-      const c = 0.18 + 0.16 * Math.sin(t * 0.9) + 0.1 * Math.sin(t * 0.37 + 1);
+      const SEQ = ['xxxxx', 'cxccc', 'cxxcc', 'cxxxc', 'cxxxx', 'xxxxx', 'xcccc', 'ccccc'];
+      const slot = Math.floor(t / 1.9) % SEQ.length;
+      const pat = SEQ[slot];
+      const breathe = 0.04 * Math.sin(t * 1.3);
       for (let f = 0; f < 5; f++) {
-        const k = clamp(c + 0.06 * Math.sin(t * 1.3 + f * 0.7), 0, 1);
+        const c = pat[f] === 'c';
+        const k = clamp((c ? 0.88 : 0.06) + breathe + 0.03 * Math.sin(t * 1.1 + f), 0, 1);
         p.curl[f] = k;
-        p.flex[f * 3] = k * 1.2;
-        p.flex[f * 3 + 1] = k * 1.4;
-        p.flex[f * 3 + 2] = k * 0.9;
-        p.abd[f] = 0.05 * Math.sin(t * 0.8 + f);
+        p.flex[f * 3] = f === 0 ? (c ? 0.6 : -0.1) : k * 1.3;
+        p.flex[f * 3 + 1] = k * 1.45;
+        p.flex[f * 3 + 2] = k * 0.95;
+        p.abd[f] = slot === 5 ? [0, 0.28, 0.08, -0.12, -0.28][f] : 0.03 * Math.sin(t * 0.8 + f);
       }
-      p.thumbOpp = 0.35 + 0.15 * Math.sin(t * 0.7);
-      p.pinchDist = 0.1 - c * 0.07;
-      p.grip = c;
+      p.thumbOpp = pat[0] === 'c' ? 0.7 : 0.15;
+      p.pinchDist = 0.09;
+      p.grip = hand.spec.form === 'claw' ? 0.5 - 0.5 * Math.cos(t * 0.9) : (p.curl[1] + p.curl[2] + p.curl[3] + p.curl[4]) / 4;
+      if (hand.spec.form === 'claw') p.pinchDist = 0.1 - p.grip * 0.075;
     }
     hand.retarget(p);
     hand.stepActuators(dt);
