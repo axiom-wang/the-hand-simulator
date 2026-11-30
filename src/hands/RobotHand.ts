@@ -195,6 +195,9 @@ export class RobotHand {
   setChirality(c: 1 | -1) {
     this.chirality = c;
     this.mirror.scale.x = c;
+    this.mirror.traverse((o) => {
+      if (o.userData.decal) o.scale.x = c * Math.abs(o.scale.x || 1);
+    });
   }
 
   setJoint(i: number, q: number) {

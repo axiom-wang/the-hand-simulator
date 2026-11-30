@@ -127,5 +127,6 @@ export function decal(text: string, width: number, height: number, color = '#1a1
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
   m.renderOrder = 2;
+  m.userData.decal = true; // counter-mirrored on left hands so text stays readable
   return m;
 }
