@@ -123,6 +123,8 @@ export class ChopsticksTask extends Task {
   private tipPrev = new THREE.Vector3();
   private tipVel = new THREE.Vector3();
   private tipAcc = new THREE.Vector3();
+  private angPrev = new THREE.Vector3();
+  private alpha = new THREE.Vector3();
   private kinReady = false;
   private carrier = new THREE.Matrix4();
   private carrierPrev = new THREE.Matrix4();
@@ -498,7 +500,7 @@ export class ChopsticksTask extends Task {
               sdLocal(sh, q.x, q.y + e, q.z) - sdLocal(sh, q.x, q.y - e, q.z),
               sdLocal(sh, q.x, q.y, q.z + e) - sdLocal(sh, q.x, q.y, q.z - e),
             ).normalize().transformDirection(M);
-            if (nrm.y < 0.55) continue;
+            if (nrm.y < 0.85) continue; // only when coming down on top of it
             worst = -d;
             wn.copy(nrm);
             mat = 'wood';
@@ -508,8 +510,10 @@ export class ChopsticksTask extends Task {
       if (this.held) {
         const M = this.nutWorld(this.held, _m);
         const sh = this.held.shape;
-        for (const [x, y, z] of [[sh.rx, 0, 0], [-sh.rx, 0, 0], [0, sh.ry, 0], [0, -sh.ry, 0], [0, 0, sh.rz], [0, 0, -sh.rz]]) {
-          _s.set(x, y, z).applyMatrix4(M);
+        const low = this.lowest(this.held, M, new THREE.Vector3());
+        for (const [x, y, z] of [[sh.rx, 0, 0], [-sh.rx, 0, 0], [0, 0, sh.rz], [0, 0, -sh.rz], [NaN, 0, 0]]) {
+          if (isNaN(x)) _s.copy(low);
+          else _s.set(x, y, z).applyMatrix4(M);
           const st = this.staticDepth(_s, 0, nrm);
           if (st.depth > worst) {
             worst = st.depth;
@@ -650,20 +654,24 @@ export class ChopsticksTask extends Task {
       st.group.quaternion.copy(_q);
     }
 
-    // ── tip kinematics (rigid pose, before sway) ──
+    // ── tip kinematics from the arm's own motion (push-out corrections are not real jerks) ──
+    const hp = env.hp;
     const tipMid = _s.copy(this.pose.A.tip).add(this.pose.B.tip).multiplyScalar(0.5);
+    const r = _v.copy(tipMid).sub(hp.rootPos);
+    const w = hp.rootAngVel;
     if (this.kinReady) {
-      const v = _v.copy(tipMid).sub(this.tipPrev).divideScalar(h);
-      const a = _v2.copy(v).sub(this.tipVel).divideScalar(h);
-      if (a.length() > 200) a.setLength(200);
-      this.tipAcc.x = damp(this.tipAcc.x, a.x, 18, h);
-      this.tipAcc.y = damp(this.tipAcc.y, a.y, 18, h);
-      this.tipAcc.z = damp(this.tipAcc.z, a.z, 18, h);
-      this.tipVel.copy(v);
-    } else {
-      this.tipVel.set(0, 0, 0);
-      this.tipAcc.set(0, 0, 0);
+      const alpha = _v2.copy(w).sub(this.angPrev).divideScalar(h);
+      if (alpha.length() > 400) alpha.setLength(400);
+      this.alpha.x = damp(this.alpha.x, alpha.x, 14, h);
+      this.alpha.y = damp(this.alpha.y, alpha.y, 14, h);
+      this.alpha.z = damp(this.alpha.z, alpha.z, 14, h);
     }
+    this.angPrev.copy(w);
+    const wxr = new THREE.Vector3().crossVectors(w, r);
+    this.tipVel.copy(hp.rootVel).add(wxr);
+    this.tipAcc.copy(hp.rootAcc).add(new THREE.Vector3().crossVectors(this.alpha, r)).add(new THREE.Vector3().crossVectors(w, wxr));
+    if (!this.kinReady) this.tipAcc.set(0, 0, 0);
+    if (this.tipAcc.length() > 60) this.tipAcc.setLength(60);
     this.tipPrev.copy(tipMid);
     this.kinReady = true;
 
@@ -778,7 +786,13 @@ export class ChopsticksTask extends Task {
     // ── slip: too little squeeze for weight, jerks and a rolling kernel ──
     const gEff = _v.copy(GRAVITY).sub(this.tipAcc).length();
     const need = rig.tune.fSeat + rig.tune.cAcc * this.tipAcc.length() + (PEANUT.mass * gEff) / (2 * MU * Math.max(0.2, Math.cos(this.theta)));
-    if (F < need) {
+    // a kernel still resting on the plate cannot slip out under a light touch — only once lifted
+    const resting = F < need && this.supported(n, M);
+    this.dbg.need = need;
+    this.dbg.acc = this.tipAcc.length();
+    this.dbg.w = this.w;
+    this.dbg.resting = resting;
+    if (F < need && !resting) {
       const deficit = 1 - F / need;
       this.slip += (0.004 + 0.05 * deficit) * h;
       if (this.slip > 0.0055 || deficit > 0.92) {
@@ -796,16 +810,20 @@ export class ChopsticksTask extends Task {
     n.prop.body.setNextKinematicRotation(_q);
   }
 
+  /** exact lowest point of the (ellipsoidal) kernel in world space */
+  private lowest(n: Nut, M: THREE.Matrix4, out: THREE.Vector3) {
+    const sh = n.shape;
+    // support point of the ellipsoid in direction −Y, expressed in kernel space
+    const d = _v2.set(0, -1, 0).transformDirection(_m2.copy(M).invert());
+    const ax = sh.rx * sh.rx * d.x, ay = sh.ry * sh.ry * d.y, az = sh.rz * sh.rz * d.z;
+    const k = Math.sqrt((sh.rx * d.x) ** 2 + (sh.ry * d.y) ** 2 + (sh.rz * d.z) ** 2) || 1;
+    return out.set(ax / k, ay / k, az / k).applyMatrix4(M);
+  }
+
   /** is the kernel resting on something (its lowest point within ~1.5 mm of a surface)? */
   private supported(n: Nut, M: THREE.Matrix4) {
-    const nrm = new THREE.Vector3();
-    const sh = n.shape;
-    let low = Infinity;
-    for (const [x, y, z] of [[sh.rx, 0, 0], [-sh.rx, 0, 0], [0, sh.ry, 0], [0, -sh.ry, 0], [0, 0, sh.rz], [0, 0, -sh.rz]]) {
-      _s.set(x, y, z).applyMatrix4(M);
-      low = Math.min(low, -this.staticDepth(_s, 0, nrm).depth);
-    }
-    return low < 0.0015;
+    const p = this.lowest(n, M, new THREE.Vector3());
+    return -this.staticDepth(p, 0, new THREE.Vector3()).depth < 0.0015;
   }
 
   private release(n: Nut, why: 'open' | 'slip' | 'squirt', kick?: THREE.Vector3) {

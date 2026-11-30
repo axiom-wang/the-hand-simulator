@@ -30,8 +30,8 @@ const TEAR_GAIN = 2.4;
 const TEAR_VMAX = 1.0;
 /** pulling an opened petal this hard rips it off (N) */
 const RIP_N = 1.7;
-const FRONT_POP = 0.8;
-const GAMMA_POP = 0.95;
+const FRONT_POP = 0.82;
+const GAMMA_POP = 1.25;
 const GAMMA_OPEN = 1.95;
 const KAPPA_OPEN = 0.36;
 const SEGMENTS = 10;
@@ -87,12 +87,13 @@ const STICK_COS = Math.cos(0.7);
 const PIERCE_Y = RY * Math.cos(1.0);
 
 /**
- * The top of the orange as a static obstacle for the hand while the fruit rests upright on the
- * plate: pressing down on a supported orange meets resistance instead of shoving it, and the
- * commanded travel past the surface becomes press force.
+ * The resting fruit as a compliant obstacle for the hand. While the orange sits upright on its
+ * plate, the hand cannot shove it kinematically (infinite force); instead commanded travel past
+ * the surface becomes press force (down: into the plate; sideways: a bounded push that rolls it).
+ * Once the fruit moves, ordinary rigid-body contact takes over.
  */
 class TopCapSdf extends SdfBody {
-  cut = RY * Math.cos(1.45);
+  cut = -1;
   constructor() {
     super({ kind: 'ellipsoid', rx: RX, ry: RY, rz: RX });
     this.bound = RX + 0.002;
@@ -189,6 +190,7 @@ export class OrangeTask extends Task {
   private petals: PetalState[] = [];
   private peelMats!: THREE.Material[];
   private capSdf = new TopCapSdf();
+  private resting = false;
   private orangeM = new THREE.Matrix4();
   private orangeInv = new THREE.Matrix4();
   private squash = { axis: new THREE.Vector3(1, 0, 0), dent: 0 };
@@ -367,7 +369,7 @@ export class OrangeTask extends Task {
       const petal = new Petal(i, this.peelMats);
       this.vis.add(petal.group);
       // while pinched, the flap between the pads is a thin obstacle: the pads stop on it and squeeze
-      const shape = { kind: 'capsule' as const, a: new THREE.Vector3(0, 0, -0.002), b: new THREE.Vector3(0, 0, 0.002), r: 0.0017 };
+      const shape = { kind: 'capsule' as const, a: new THREE.Vector3(0, 0, -0.0025), b: new THREE.Vector3(0, 0, 0.0025), r: 0.0032 };
       const proxy = new Prop(pw, {
         name: `petal${i}`,
         mesh: new THREE.Group(),
@@ -465,13 +467,19 @@ export class OrangeTask extends Task {
 
     // the top of a resting, upright orange resists a press (it is supported by the plate)
     const v = o.body.linvel();
-    const capOn = !o.held && Math.hypot(v.x, v.y, v.z) < 0.2 && this.upright() > 0.75;
+    const w = o.body.angvel();
+    const capOn = !o.held && Math.hypot(v.x, v.y, v.z) < 0.2 && Math.hypot(w.x, w.y, w.z) < 3 && this.upright() > 0.75;
     const ci = hp.statics.indexOf(this.capSdf);
     if (capOn) {
       const t = o.body.translation();
       this.capSdf.setTransform(t, o.body.rotation());
       if (ci < 0) hp.statics.push(this.capSdf);
     } else if (ci >= 0) hp.statics.splice(ci, 1);
+    if (capOn !== this.resting) {
+      this.resting = capOn;
+      // hand links (collision group 2) only touch the fruit through the compliant model while it rests
+      for (const c of o.colliders) c.setCollisionGroups(capOn ? (0xffff << 16) | 0xfffd : 0xffffffff);
+    }
 
     this.pressStep(h, capOn);
 
@@ -530,7 +538,7 @@ export class OrangeTask extends Task {
       // a push on the flank (outside the friction cone) rolls the fruit instead
       if (n.y < 0.999 && raw > 0.05) {
         const side = _a.set(-n.x, 0, -n.z);
-        const k = Math.min(raw, 3) * side.length();
+        const k = Math.min(raw, hand.spec.id === "soft" ? 1.5 : 3) * side.length();
         if (k > 0.02) this.orange.body.applyImpulseAtPoint(side.normalize().multiplyScalar(k * h), point, true);
       }
     } else this.pressF = damp(this.pressF, 0, 30, h);
@@ -760,7 +768,7 @@ export class OrangeTask extends Task {
     const L2 = seg.lengthSq() || 1e-9;
     const t = _b.copy(p).sub(A.c).dot(seg) / L2;
     const perp = _b.copy(A.c).addScaledVector(seg, clamp(t, 0, 1)).distanceTo(p);
-    const inside = t > -0.15 && t < 1.15 && perp < Math.max(A.r, B.r) + 0.0055 && A.d < 0.013 && B.d < 0.013;
+    const inside = t > 0.08 && t < 0.92 && perp < Math.max(A.r, B.r) + 0.003 && A.d < 0.009 && B.d < 0.009;
     return { gap, inside, perp };
   }
 

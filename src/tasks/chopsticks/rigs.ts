@@ -395,7 +395,7 @@ export class PincerRig extends Rig {
   readonly gMax = 0.046;
   readonly tune: RigTuning = { fMax: 45, fSeat: 0.12, cAcc: 0.02, wob: { f: 30, zeta: 0.3, gain: 0 }, sway: null, slop: 0, backlash: 0 };
   /** N per metre of over-closure at the tips: two stiff lead-screw jaws, sticks taped tight */
-  readonly k = 2600;
+  readonly k = 2000;
   private jaw: number;
   constructor(hand: RobotHand) {
     super(hand);

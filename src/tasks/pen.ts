@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Task, type HudModel, type TaskEnv, type TaskMeta } from './Task';
+import { Task, type HudModel, type TaskEnv, type TaskMeta, type TaskResult } from './Task';
 import { RAP, Prop } from '../physics/world';
 import type { CameraShot } from '../render/stage';
 import { defaultWorkspace, type Workspace } from '../input/controller';
@@ -162,7 +162,6 @@ export class PenTask extends Task {
   private spinA0 = new THREE.Vector3(); // root-local
   private spinN = new THREE.Vector3(); // root-local
   private spinDc = 0;
-  private spinT = 0;
   private catchBlend = 1;
   // flick detection
   private flickChain = -1;
@@ -197,7 +196,6 @@ export class PenTask extends Task {
   private sagRate = 0;
   private sagPivot = new THREE.Vector3();
   private sagStart = new THREE.Matrix4();
-  private sagVel = new THREE.Vector3();
   // score
   private attempts = 0;
   private combo = 0;
@@ -603,6 +601,7 @@ export class PenTask extends Task {
     if (this.knockedByTable()) return;
     if (id === 'pincer') {
       // the "flick": jaws closing on a round pen. No force sensor, μ 0.35, 120 N.
+      this.armed = true;
       if (s.reach < PEN_D - 0.0006) this.squirt();
       return;
     }
@@ -664,7 +663,6 @@ export class PenTask extends Task {
       this.spinA0.copy(s.a0).applyQuaternion(_qi.copy(this.env.hp.rootQuat).invert());
       this.spinN.copy(s.n).applyQuaternion(_qi);
       this.spinDc = this.pushDc;
-      this.spinT = 0;
       this.phase = 'spin';
       if (this.omega0 > 10) audio.contact('pen', clamp(this.omega0 / 40, 0.3, 0.9));
     }
@@ -691,7 +689,6 @@ export class PenTask extends Task {
     const hand = this.hand();
     const s = this.seat;
     const id = hand.spec.id;
-    this.spinT += h;
     const { a0, n } = this.spinFrame();
     const dCom = this.spinDc + COM_SHIFT;
     const iom = this.iom(this.spinDc);
@@ -761,6 +758,7 @@ export class PenTask extends Task {
       audio.ui('tick');
       this.env.toast(`连转 ×${this.combo}`, 'good');
     }
+    this.shareable = this.result();
     if (this.combo >= 5) this.finishAt = this.time + 0.9;
   }
 
@@ -808,7 +806,6 @@ export class PenTask extends Task {
     // pivot: a few cm from the centre, on the side that is no longer supported
     this.sagPivot.copy(this.penMesh.position).addScaledVector(a, (this.rand() < 0.5 ? -1 : 1) * 0.03);
     this.sagRate = 0;
-    this.sagVel.set(0, 0, 0);
     this.toastFail(why);
   }
 
@@ -829,7 +826,7 @@ export class PenTask extends Task {
       const rr = _w.copy(this.penMesh.position).sub(this.sagPivot);
       const v = new THREE.Vector3().crossVectors(this.sagAxis, rr).multiplyScalar(this.sagRate);
       v.y -= 2.5 * this.sagT;
-      this.dropFree(this.lastFail ?? 'under', v, this.sagRate, this.sagAxis, true);
+      this.dropFree(this.lastFail ?? 'under', v, this.sagRate, this.sagAxis);
     }
   }
 
@@ -852,12 +849,11 @@ export class PenTask extends Task {
     this.env.stage.addShake(0.12);
     this.env.slowmo?.(0.35, 0.35);
     const axis = _x.set(1, 0, 0).applyQuaternion(hp.rootQuat);
-    this.dropFree('squirt', v, 22 + this.rand() * 14, axis, true);
+    this.dropFree('squirt', v, 22 + this.rand() * 14, axis);
   }
 
   /** make the pen a free rigid body */
-  private dropFree(why: Fail, vel: THREE.Vector3, spin: number, axis?: THREE.Vector3, keepPose = false) {
-    void keepPose;
+  private dropFree(why: Fail, vel: THREE.Vector3, spin: number, axis?: THREE.Vector3) {
     if (this.free) return;
     const hp = this.env.hp;
     const pos = this.penMesh.position.clone();
@@ -999,13 +995,17 @@ export class PenTask extends Task {
 
   private win() {
     this.done = true;
+    this.env.finish(this.result());
+  }
+
+  private result(): TaskResult {
     const hand = this.hand().spec;
     const best = Math.max(1, this.best);
-    const n = this.attempts;
-    const t = this.firstAt;
+    const n = Math.max(1, this.attempts);
+    const t = Math.max(0, this.firstAt);
     const grade: [string, string] =
       best >= 5 ? ['后排传奇', 'BACK-ROW LEGEND'] : best >= 3 ? ['课间高手', 'RECESS PRO'] : best === 2 ? ['转笔少年', 'PEN SPINNER'] : n <= 3 ? ['天赋型', 'NATURAL'] : n <= 10 ? ['练出来了', 'PRACTICED'] : ['锲而不舍', 'PERSISTENT'];
-    this.env.finish({
+    return {
       success: true,
       grade: grade[0],
       gradeEn: grade[1],
@@ -1021,7 +1021,7 @@ export class PenTask extends Task {
       shareLine: best >= 2 ? `我用 ${hand.code} 连续转笔 ${best} 圈，笔没掉。` : `我用 ${hand.code} 转笔成功了一圈，试了 ${n} 次。`,
       score: best * 300 + Math.max(0, 400 - n * 20) + Math.max(0, 300 - t * 3),
       record: `${best} 圈 / ${n} 次`,
-    });
+    };
   }
 
   /* ─────────────────────────── HUD ─────────────────────────── */
@@ -1134,6 +1134,7 @@ export class PenTask extends Task {
     this.lastFailAt = -10;
     this.maxRps = 0;
     this.finishAt = -1;
+    this.shareable = null;
     this.elapsed = 0;
     this.done = false;
     this.tipPrevOk = false;

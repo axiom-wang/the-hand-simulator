@@ -158,6 +158,8 @@ export class Game {
   private frame = (now: number) => {
     requestAnimationFrame(this.frame);
     let dt = Math.min(0.05, (now - this.last) / 1000);
+    if (!(dt >= 0)) dt = 1 / 60; // guard against odd timestamps (NaN / clock jumps)
+    if (!isFinite(this.time)) this.time = 0;
     this.last = now;
     if (document.hidden) return;
     this.time += dt;
@@ -240,8 +242,8 @@ export class Game {
     if (s.auto) {
       const t = this.time;
       const SEQ = ['xxxxx', 'cxccc', 'cxxcc', 'cxxxc', 'cxxxx', 'xxxxx', 'xcccc', 'ccccc'];
-      const slot = Math.floor(t / 1.9) % SEQ.length;
-      const pat = SEQ[slot];
+      const slot = ((Math.floor(t / 1.9) % SEQ.length) + SEQ.length) % SEQ.length || 0;
+      const pat = SEQ[slot] ?? SEQ[0];
       const breathe = 0.04 * Math.sin(t * 1.3);
       for (let f = 0; f < 5; f++) {
         const c = pat[f] === 'c';

@@ -18,6 +18,8 @@ await page.evaluate(([style]) => {
     careful: { speed: 0.12, force: 1.2, gripRate: 0.5 },
     rough: { speed: 0.6, force: 2.0, gripRate: 1.5 },
     squeeze: { speed: 0.15, force: 99, gripRate: 0.85 },
+    // no force feedback: close notch by notch until it holds, add one notch, never adjust
+    gentle: { speed: 0.12, force: -1, gripRate: 0.5, notch: 0.012 },
   }[style];
   S.cfg = cfg;
   const stepSim = () => {
@@ -82,6 +84,14 @@ await page.evaluate(([style]) => {
         wait += h;
         const lateral = Math.hypot(S.aim.x - (T.rig.symmetric ? tipMid() : T.pose.A.tip).x, S.aim.z - (T.rig.symmetric ? tipMid() : T.pose.A.tip).z);
         if ((lateral < 0.0025 && wait > 0.5) || wait > 2) { S.phase = 'close'; wait = 0; }
+      } else if (S.phase === 'close' && cfg.notch) {
+        wait += h;
+        if (wait > 0.12) {
+          wait = 0;
+          if (T.held) { S.grip = Math.min(1, S.grip + cfg.notch); S.phase = 'lift'; }
+          else S.grip = Math.min(1, S.grip + (S.grip < 0.5 ? 0.06 : cfg.notch));
+          if (S.grip >= 1 && !T.held) { S.phase = 'pick'; G.input.override.y += 0.03; }
+        }
       } else if (S.phase === 'close') {
         if (T.held) {
           if (T.force < cfg.force && S.grip < 1) S.grip = Math.min(1, S.grip + cfg.gripRate * h * 0.5);
@@ -99,7 +109,9 @@ await page.evaluate(([style]) => {
       } else if (S.phase === 'lift' || S.phase === 'carry' || S.phase === 'lower') {
         if (!T.held) { S.phase = 'pick'; S.events.push(`${S.t.toFixed(1)} dropped in ${S.phase}`); continue; }
         // keep the squeeze near the target force (a careful player watches the gauge)
-        if (cfg.force < 50) {
+        if (cfg.notch) {
+          // blind: keep the grip where it is
+        } else if (cfg.force < 50) {
           if (T.force < cfg.force * 0.85) S.grip = Math.min(1, S.grip + 0.3 * h);
           else if (T.force > cfg.force * 1.3) S.grip = Math.max(0, S.grip - 0.3 * h);
         } else S.grip = Math.min(1, S.grip + cfg.gripRate * h);

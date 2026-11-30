@@ -34,7 +34,7 @@ export const DPHI = (Math.PI * 2) / PETALS;
 const ROWS = 30;
 const COLS = 8;
 /** normalised arc position of the grab point (from the hinge) */
-export const GRAB_S = 0.925;
+export const GRAB_S = 0.955;
 /** fraction of the thickness that is coloured flavedo */
 const FLAVEDO = 0.16;
 
