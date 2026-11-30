@@ -80,19 +80,19 @@ export class BeatTrack {
     const ahead = opts.ahead ?? 4.6;
     // rail
     const railLen = ahead * spb + 0.06;
-    const rail = new THREE.Mesh(flat(0.0007, railLen), basic(INK, 0.28));
+    const rail = new THREE.Mesh(flat(0.0012, railLen), basic(INK, 0.4));
     rail.position.set(x, y, zNow - ahead * spb + railLen / 2);
     rail.renderOrder = 1;
     this.group.add(rail);
     // now line
     this.nowMat = basic(INK, 0.9);
-    this.now = new THREE.Mesh(flat(0.064, 0.0012), this.nowMat);
+    this.now = new THREE.Mesh(flat(0.078, 0.0026), this.nowMat);
     this.now.position.set(x, y + 0.0001, zNow);
     this.now.renderOrder = 2;
     this.group.add(this.now);
     // ticks & bar lines
-    const tickG = flat(0.011, 0.0006);
-    const barG = flat(0.026, 0.0008);
+    const tickG = flat(0.013, 0.0012);
+    const barG = flat(0.028, 0.0014);
     for (const b of opts.ticks) {
       const isBar = opts.bars.includes(b);
       const mat = basic(INK, 1);
@@ -103,7 +103,7 @@ export class BeatTrack {
     }
     // chord labels
     const texCache = new Map<string, THREE.Texture>();
-    const labelG = flat(0.026, 0.013);
+    const labelG = flat(0.034, 0.017);
     for (const l of opts.labels) {
       let tex = texCache.get(l.text);
       if (!tex) {
@@ -120,10 +120,10 @@ export class BeatTrack {
     }
     // targets: arrow heads pointing along the sweep
     const tri = new THREE.Shape();
-    tri.moveTo(-0.0042, -0.0036);
-    tri.lineTo(0.0046, 0);
-    tri.lineTo(-0.0042, 0.0036);
-    tri.lineTo(-0.0026, 0);
+    tri.moveTo(-0.0058, -0.005);
+    tri.lineTo(0.0064, 0);
+    tri.lineTo(-0.0058, 0.005);
+    tri.lineTo(-0.0034, 0);
     tri.closePath();
     const triG = new THREE.ShapeGeometry(tri);
     triG.rotateX(-Math.PI / 2);
@@ -137,7 +137,7 @@ export class BeatTrack {
       this.items.push({ beat: t.beat, obj: m, mat, alpha: 1, kind: 'target', target: t });
     }
     // flash rings (pool)
-    const ringG = new THREE.RingGeometry(0.0075, 0.0085, 48);
+    const ringG = new THREE.RingGeometry(0.0095, 0.0108, 48);
     ringG.rotateX(-Math.PI / 2);
     this.disposables.push(ringG);
     for (let i = 0; i < 4; i++) {
@@ -199,7 +199,7 @@ export class BeatTrack {
         it.obj.scale.setScalar(s);
         it.mat.opacity = a * fade;
       } else if (it.kind === 'label') {
-        it.obj.position.set(this.x - 0.03, 0.0006, z + 0.0005);
+        it.obj.position.set(this.x - 0.027, 0.0006, z - 0.0005);
         it.mat.opacity = it.alpha * fade;
       } else {
         it.obj.position.set(this.x, 0.0006, z);

@@ -38,9 +38,9 @@ export const GRAB_S = 0.925;
 /** fraction of the thickness that is coloured flavedo */
 const FLAVEDO = 0.16;
 
-const PEEL_COL = new THREE.Color('#F2780A');
-const PEEL_STEM = new THREE.Color('#EE9A1E');
-const PEEL_DEEP = new THREE.Color('#E9650A');
+const PEEL_COL = new THREE.Color('#F5850B');
+const PEEL_STEM = new THREE.Color('#F2A020');
+const PEEL_DEEP = new THREE.Color('#EE740A');
 const PITH_COL = new THREE.Color('#F8F1E2');
 const PITH_EDGE = new THREE.Color('#F6E2BE');
 

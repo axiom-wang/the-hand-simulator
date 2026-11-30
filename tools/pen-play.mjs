@@ -17,7 +17,7 @@ page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}\n${e.stack}`));
 let navs = 0;
 page.on('framenavigated', (f) => { if (f === page.mainFrame()) navs++; });
 async function run() {
-await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
+await page.goto(process.env.PEN_URL || 'http://127.0.0.1:5177/', { waitUntil: 'load' });
   await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
   await page.waitForTimeout(700);
   await page.evaluate((hand) => {
@@ -29,7 +29,7 @@ await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
     window.__st = () => {
       const t = g.task; const f = (x, n = 2) => (typeof x === 'number' ? +x.toFixed(n) : x);
       const p = t.penMesh.position;
-      return { armed: t.armed, ph: t.phase, th: f(t.theta * 57.3, 0), w: f(t.omega, 1), w0: f(t.omega0, 1), vTip: f(t.vTip), vPk: f(t.vPeak), c: f(t.cMid), cR: f(t.cRate, 1), reach: f(t.seat.reach, 3), dc: f(t.seat.dc, 3), valid: t.seat.valid, pen: [f(p.x, 3), f(p.y, 3), f(p.z, 3)], att: t.attempts, combo: t.combo, best: t.best, last: t.lastDeg, fail: t.lastFail, grip: f(g.input.mouse.grip), f3: f(g.input.mouse.fingers[2]), acc: f(g.hp.rootAcc.length(), 1), done: t.done };
+      return { armed: t.armed, ph: t.phase, th: f(t.theta * 57.3, 0), w: f(t.omega, 1), w0: f(t.omega0, 1), vTip: f(t.vTip), vPk: f(t.vPeak), c: f(t.cMid), cR: f(t.cRate, 1), reach: f(t.seat.reach, 3), dc: f(t.seat.dc, 3), valid: t.seat.valid, pen: [f(p.x, 3), f(p.y, 3), f(p.z, 3)], att: t.attempts, combo: t.combo, best: t.best, last: t.lastDeg, fail: t.lastFail, grip: f(g.input.mouse.grip), f3: f(g.input.mouse.fingers[2]), acc: f(t.pivAcc.length(), 1), accMax: f(t.pivAccMax, 1), done: t.done };
     };
   }, hand);
   for (const a of actions.split(',')) {
@@ -64,6 +64,11 @@ await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
     }
     console.log('STATS', v[0], JSON.stringify(stats));
   }
+  else if (k === 'resetmax') await page.evaluate(() => (window.__app.game.task.pivAccMax = 0));
+  else if (k === 'ready') await page.waitForFunction(() => { const t = window.__app.game.task; return t.phase === 'seated' && t.armed && t.catchBlend >= 1; }, null, { timeout: 8000 });
+  else if (k === 'keydown') await page.keyboard.down(v[0]);
+  else if (k === 'keyup') await page.keyboard.up(v[0]);
+  else if (k === 'eval') console.log('eval', await page.evaluate(v.join(':')));
   else if (k === 'cfg') await page.evaluate(([key, val]) => (window.__app.game.task.cfg[key] = val), [v[0], +v[1]]);
     else if (k === 'trace') {
       const end = Date.now() + +v[0];

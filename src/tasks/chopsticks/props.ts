@@ -172,6 +172,9 @@ export class LatheSdf {
   bound: number;
   private r: Float64Array;
   private y: Float64Array;
+  /** top envelope (r ascending) — what a stick coming from above can rest on */
+  private top: [number, number][];
+  readonly rTop: number;
   constructor(profile: [number, number][], center: THREE.Vector3) {
     this.center.copy(center);
     this.r = new Float64Array(profile.map((p) => p[0]));
@@ -179,6 +182,42 @@ export class LatheSdf {
     let b = 0;
     for (const [pr, py] of profile) b = Math.max(b, Math.hypot(pr, py));
     this.bound = b;
+    let apex = 0;
+    profile.forEach((p, i) => {
+      if (p[1] > profile[apex][1]) apex = i;
+    });
+    this.top = profile.slice(apex).reverse();
+    this.rTop = profile[apex][0];
+  }
+  private envelope(rr: number): [number, number] {
+    const t = this.top;
+    for (let i = 0; i < t.length - 1; i++) {
+      const [r0, y0] = t[i], [r1, y1] = t[i + 1];
+      if (rr >= r0 && rr <= r1) {
+        const k = r1 - r0 > 1e-9 ? (rr - r0) / (r1 - r0) : 0;
+        return [y0 + (y1 - y0) * k, r1 - r0 > 1e-9 ? (y1 - y0) / (r1 - r0) : 0];
+      }
+    }
+    return [t[t.length - 1][1], 0];
+  }
+  /**
+   * Penetration of a sphere (centre p, radius rad) coming from above: inside the rim it is measured
+   * against the top surface (so a stick can never be pushed out through the underside), outside
+   * against the exact solid. Returns depth (> 0 = penetrating) and the push direction.
+   */
+  fromAbove(p: THREE.Vector3, rad: number, nOut: THREE.Vector3): number {
+    const dx = p.x - this.center.x, dz = p.z - this.center.z;
+    const rr = Math.hypot(dx, dz);
+    if (rr > this.bound + rad) return -Infinity;
+    if (rr < this.rTop) {
+      const [ys, slope] = this.envelope(rr);
+      const ux = rr > 1e-6 ? dx / rr : 0, uz = rr > 1e-6 ? dz / rr : 0;
+      nOut.set(-slope * ux, 1, -slope * uz).normalize();
+      return (ys - (p.y - this.center.y)) * nOut.y + rad;
+    }
+    const d = this.distance(p);
+    this.normal(p, nOut);
+    return rad - d;
   }
   private d2(rr: number, yy: number) {
     const R = this.r, Y = this.y;
@@ -214,6 +253,34 @@ export class LatheSdf {
     if (out.lengthSq() < 1e-14) out.set(0, 1, 0);
     return out.normalize();
   }
+}
+
+/**
+ * Collision mesh for a lathe profile: shared seam vertices and a single vertex on the axis, so
+ * there are no zero-area triangles (they make small bodies sink through the surface).
+ */
+export function latheCollider(profile: [number, number][], segments = 64) {
+  const verts: number[] = [];
+  const ringIndex: number[] = [];
+  for (const [r, y] of profile) {
+    ringIndex.push(verts.length / 3);
+    if (r < 1e-6) verts.push(0, y, 0);
+    else for (let j = 0; j < segments; j++) {
+      const a = (j / segments) * Math.PI * 2;
+      verts.push(Math.sin(a) * r, y, Math.cos(a) * r);
+    }
+  }
+  const idx: number[] = [];
+  const at = (i: number, j: number) => (profile[i][0] < 1e-6 ? ringIndex[i] : ringIndex[i] + (j % segments));
+  for (let i = 0; i < profile.length - 1; i++) {
+    for (let j = 0; j < segments; j++) {
+      const a = at(i, j), b = at(i, j + 1), c = at(i + 1, j), d = at(i + 1, j + 1);
+      // outward-facing winding for a profile that runs out along the bottom and back in on top
+      if (a !== b) idx.push(a, b, c);
+      if (c !== d) idx.push(b, d, c);
+    }
+  }
+  return { vertices: new Float32Array(verts), indices: new Uint32Array(idx) };
 }
 
 function smooth(a: number, b: number, v: number) {
@@ -256,8 +323,8 @@ export function plateProfile(): [number, number][] {
   return pts;
 }
 
-/** Small spherical bowl (Ø 113 mm, 52 mm tall) on a foot ring. */
-export const BOWL = { foot: 0.0055, Ro: 0.0578, Ri: 0.0542, rimY: 0.052 };
+/** Small spherical bowl (Ø 118 mm, 43 mm tall) on a foot ring. */
+export const BOWL = { foot: 0.005, Ro: 0.066, Ri: 0.0625, rimY: 0.043 };
 export const BOWL_YC = BOWL.foot + BOWL.Ro;
 export function bowlProfile(): { outer: [number, number][]; inner: [number, number][]; all: [number, number][] } {
   const { Ro, Ri, rimY } = BOWL;
@@ -271,8 +338,8 @@ export function bowlProfile(): { outer: [number, number][]; inner: [number, numb
     const r = (0.0212 * i) / 6;
     outer.push([r, yOut(r)]);
   }
-  outer.push([0.0216, 0.0016], [0.0222, 0.0003], [0.0232, 0], [0.0258, 0], [0.0268, 0.0005], [0.0274, 0.0022]);
-  const a0 = Math.asin(0.0282 / Ro), a1 = Math.asin(rRimO / Ro);
+  outer.push([0.0216, 0.0014], [0.0222, 0.0003], [0.0232, 0], [0.0262, 0], [0.0272, 0.0005], [0.0278, 0.002]);
+  const a0 = Math.asin(0.0286 / Ro), a1 = Math.asin(rRimO / Ro);
   for (let i = 0; i <= 18; i++) {
     const a = a0 + ((a1 - a0) * i) / 18;
     outer.push([Math.sin(a) * Ro, yc - Math.cos(a) * Ro]);

@@ -10,7 +10,7 @@ export class Cable {
   private readonly rad = 10;
   private readonly radius: number;
   private pts: THREE.Vector3[] = [];
-  private curve = new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, 3, 0)], false, 'centripetal');
+  private curve = new THREE.CubicBezierCurve3(new THREE.Vector3(), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, 3, 0));
   private geo: THREE.BufferGeometry;
   private sag = new THREE.Vector3();
   private sagVel = new THREE.Vector3();
@@ -50,16 +50,16 @@ export class Cable {
     this.sagVel.multiplyScalar(Math.exp(-6 * dt));
     this.sag.addScaledVector(this.sagVel, dt);
     const len = start.distanceTo(anchor);
-    const p0 = start;
-    // leave the wrist along its axis, but never dive below the table
-    const p1 = start.clone().addScaledVector(dir, 0.07).add(new THREE.Vector3(0, 0.05, 0));
-    if (p1.y < start.y + 0.02) p1.y = start.y + 0.02;
-    const p3 = anchor;
-    const p2 = p1.clone().lerp(p3, 0.4).add(this.sag).add(new THREE.Vector3(0, -len * 0.025, 0));
-    this.curve.points[0].copy(p0);
-    this.curve.points[1].copy(p1);
-    this.curve.points[2].copy(p2);
-    this.curve.points[3].copy(p3);
+    // cubic Bézier: leaves the wrist along its axis (never diving under the table) and arrives
+    // at the anchor with a gentle sag — always smooth, no kinks
+    const c1 = start.clone().addScaledVector(dir, Math.min(0.18, len * 0.2)).add(new THREE.Vector3(0, 0.04, 0));
+    if (c1.y < start.y + 0.015) c1.y = start.y + 0.015;
+    const c2 = anchor.clone().lerp(start, 0.45).add(this.sag).add(new THREE.Vector3(0, -len * 0.04, 0));
+    if (c2.y < 0.01) c2.y = 0.01;
+    this.curve.v0.copy(start);
+    this.curve.v1.copy(c1);
+    this.curve.v2.copy(c2);
+    this.curve.v3.copy(anchor);
     const frames = this.curve.computeFrenetFrames(this.seg, false);
     const pos = this.geo.attributes.position as THREE.BufferAttribute;
     const nor = this.geo.attributes.normal as THREE.BufferAttribute;

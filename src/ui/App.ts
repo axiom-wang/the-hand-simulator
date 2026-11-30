@@ -273,7 +273,8 @@ export class App {
   /* ───────────────────────── menu ───────────────────────── */
   private buildMenu() {
     if (this.handId === 'tendon' && !localStorage.getItem('ths.hand')) this.handId = 'bionic';
-    this.handId = (localStorage.getItem('ths.hand') as HandId) || this.handId;
+    const stored = localStorage.getItem('ths.hand') as HandId | null;
+    if (stored && HAND_ORDER.includes(stored)) this.handId = stored;
     const wide = window.innerWidth > 860;
     this.showcase({ x: 0, y: wide ? 0.17 : 0.22 }, wide ? 0.8 : 1.05, 0);
     this.game.showcase.spin = 0.35;

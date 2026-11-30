@@ -18,7 +18,7 @@
 import type { HandId } from '../hands/types';
 import type { PropMaterial } from '../physics/world';
 
-type Tone = 'normal' | 'muted' | 'metal';
+export type Tone = 'normal' | 'muted' | 'metal';
 type UiKind = 'tick' | 'hover' | 'select' | 'confirm' | 'back' | 'swap' | 'shutter';
 
 /** master level before the compressor (its auto make-up gain adds ~+5 dB back) */
@@ -705,6 +705,7 @@ interface GtrVoice {
   src: AudioBufferSourceNode;
   gn: GainNode;
   q: number;
+  freq: number;
   dead: boolean;
 }
 
@@ -1119,7 +1120,7 @@ export class AudioEngine {
       gn.gain.value = (0.06 + 0.34 * Math.pow(v, 1.2)) * (tn === 'muted' ? 1.2 : 1);
       src.connect(gn);
       gn.connect(g.gtrIn);
-      const voice: GtrVoice = { src, gn, q, dead: false };
+      const voice: GtrVoice = { src, gn, q, freq: f, dead: false };
       this.gtr.push(voice);
       src.onended = () => {
         const i = this.gtr.indexOf(voice);
@@ -1132,6 +1133,19 @@ export class AudioEngine {
         }
       };
       src.start(t);
+    } catch {
+      /* never throw */
+    }
+  }
+
+  /** A fingertip resting on a string: choke any ringing voice at (about) this pitch. */
+  damp(freq: number): void {
+    try {
+      const g = this.live();
+      if (!g) return;
+      const f = fin(freq);
+      const t = g.ctx.currentTime + 0.002;
+      for (const o of this.gtr) if (!o.dead && Math.abs(o.freq / f - 1) < 0.03) this.choke(o, t, 0.05);
     } catch {
       /* never throw */
     }

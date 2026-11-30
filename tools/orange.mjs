@@ -64,7 +64,7 @@ const claw = hand === 'pincer' || hand === 'soft';
 const scenarios = {
   look: [['move', 0, 0.16], ['wait', 1500], ['shot', 'look'], ['state', 'look', 1]],
   press: [
-    ['move', 0, 0.14], ['wait', 1200], ['grip', claw ? 0.0 : 0.45], ['wait', 900],
+    ['move', 0, 0.14], ['wait', 1200], ['grip', claw ? 0.0 : +(process.env.GRIP || 0.6)], ['wait', 900],
     ['move', 0, 0.09], ['wait', 900], ['state', 'above'], ['shot', 'above'],
     ['glide', [0, 0.06, 0], 20, 60], ['wait', 400], ['state', 'touch'],
     ['glide', [0, 0.04, 0], 20, 60], ['wait', 600], ['state', 'press'], ['shot', 'press'],
@@ -72,6 +72,10 @@ const scenarios = {
     ['move', 0, 0.12], ['wait', 1200], ['state', 'after', 1], ['shot', 'after'],
   ],
 };
-for (const s of scenarios[scenario] ?? JSON.parse(scenario)) await step(s);
+try {
+  for (const s of scenarios[scenario] ?? JSON.parse(scenario)) await step(s);
+} catch (e) {
+  console.log('STEP ERROR', e.message.split('\n')[0]);
+}
 console.log(logs.slice(-30).join('\n'));
 await browser.close();

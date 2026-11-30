@@ -30,25 +30,25 @@ const CFG = {
   /** angle the pen turns while still being pushed (rad) */
   pushAngle: 0.3,
   /** lever arm of the fingertip contact about the thumb pivot (m): ω0 = v_tip / lever */
-  lever: 0.024,
+  lever: 0.018,
   /** share of a finger's rated force that acts tangentially on the pen during the push */
-  forceShare: 0.32,
+  forceShare: 0.4,
   /** pivot friction (rad/s² per unit μ) from the pen's weight on the thumb */
-  fric0: 24,
+  fric0: 20,
   /** centripetal friction: the faster it turns, the harder it presses on the thumb (1/rad per unit μ) */
   fric2: 0.105,
   /** air / rolling drag (1/s) */
   drag: 0.5,
   /** fastest arrival the fingers can absorb (rad/s) */
-  catchMax: 15,
+  catchMax: 14,
   /** a pen that stalls within this angle of a full turn falls into the fingers anyway */
-  catchSlack: 0.42,
+  catchSlack: 0.5,
   /** middle / index finger may be at most this much more curled than at the flick to catch */
   openTol: 0.14,
-  /** hand acceleration that knocks a spinning pen off (m/s²) */
-  jerk: 20,
+  /** pivot (thumb tip) acceleration that knocks a spinning pen off (m/s²) */
+  jerk: 28,
   /** maximum tilt of the spin plane from horizontal (rad) */
-  tilt: 0.95,
+  tilt: 0.75,
   /** seconds on the table before the next pen */
   respawn: 1.1,
 };
@@ -68,11 +68,12 @@ interface Seat {
   dc: number;
   /** pivot → rest contact distance */
   reach: number;
-  why: 'open' | 'fist' | 'gap' | null;
+  why: 'open' | 'fist' | 'gap' | 'shut' | null;
 }
 const newSeat = (): Seat => ({ valid: false, P: new THREE.Vector3(), a0: new THREE.Vector3(0, 1, 0), n: new THREE.Vector3(0, 0, 1), dc: 0, reach: 0, why: null });
 
-const READY_GRIP: Record<HandId, number> = { pincer: 0.9, soft: 0, bionic: 0.28, tendon: 0.28 };
+/** mouse grip that forms each hand's seat (PX-1: jaws ≈ 15 mm apart, its retarget adds a pinch term) */
+const READY_GRIP: Record<HandId, number> = { pincer: 0.79, soft: 0, bionic: 0.28, tendon: 0.28 };
 
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
@@ -183,6 +184,12 @@ export class PenTask extends Task {
   private armed = false;
   private stillFor = 0;
   private gapPrev = 0;
+  // pivot kinematics (the thumb tip carries the pen; its acceleration is what shakes it loose)
+  private pivPrev = new THREE.Vector3();
+  private pivVel = new THREE.Vector3();
+  private pivAcc = new THREE.Vector3();
+  private pivOk = 0;
+  pivAccMax = 0;
   private gapRate = 0;
   // sag (a slow, sad slide off the fingers)
   private sagT = 0;
@@ -207,7 +214,8 @@ export class PenTask extends Task {
 
   workspace(hand: HandId): Workspace {
     const ws = defaultWorkspace();
-    ws.bounds.set(new THREE.Vector3(-0.15, 0.05, -0.07), new THREE.Vector3(0.15, 0.2, 0.12));
+    // the trick needs little travel; keep hand + pen inside a close shot
+    ws.bounds.set(new THREE.Vector3(-0.1, 0.07, -0.06), new THREE.Vector3(0.06, 0.18, 0.07));
     ws.depth = 0.02;
     const claw = hand === 'pincer' || hand === 'soft';
     // anthro: palm down, fingers toward the viewer → the spin plane is nearly level.
@@ -218,7 +226,7 @@ export class PenTask extends Task {
   }
 
   shot(): CameraShot {
-    return { target: new THREE.Vector3(-0.04, 0.1, 0.03), distance: 0.74, yaw: -0.16, pitch: 0.8, fov: 30 };
+    return { target: new THREE.Vector3(-0.045, 0.125, -0.03), distance: 0.6, yaw: -0.12, pitch: 0.8, fov: 30 };
   }
 
   setup(env: TaskEnv) {
@@ -370,8 +378,9 @@ export class PenTask extends Task {
       s.n.set(0, 0, 1).applyQuaternion(rq);
       s.dc = 0;
       s.reach = gap;
-      s.valid = gap < PEN_D + 0.009;
-      if (!s.valid) s.why = 'gap';
+      // the pen only fits while the jaws are a little wider than it is
+      s.valid = gap < PEN_D + 0.014 && (this.phase !== 'empty' || gap > PEN_D + 0.0008);
+      if (!s.valid) s.why = gap < PEN_D + 0.0008 ? 'shut' : 'gap';
       return s.valid;
     }
     if (hand.spec.id === 'soft') {
@@ -516,6 +525,18 @@ export class PenTask extends Task {
       this.tipPrev.copy(tip);
       this.tipPrevOk = true;
     }
+    // pivot acceleration (lightly filtered)
+    if (this.pivOk >= 1) {
+      const vx = (this.seat.P.x - this.pivPrev.x) / h, vy = (this.seat.P.y - this.pivPrev.y) / h, vz = (this.seat.P.z - this.pivPrev.z) / h;
+      if (this.pivOk >= 2) {
+        _v.set((vx - this.pivVel.x) / h, (vy - this.pivVel.y) / h, (vz - this.pivVel.z) / h);
+        if (isFinite(_v.x + _v.y + _v.z)) this.pivAcc.lerp(_v, 0.3);
+      }
+      this.pivVel.set(vx, vy, vz);
+    }
+    this.pivPrev.copy(this.seat.P);
+    this.pivOk = Math.min(2, this.pivOk + 1);
+    this.pivAccMax = Math.max(this.pivAccMax, this.pivAcc.length());
     if (hand.spec.id === 'pincer') {
       const gr = (this.seat.reach - this.gapPrev) / h;
       this.gapRate += (gr - this.gapRate) * 0.5;
@@ -580,10 +601,6 @@ export class PenTask extends Task {
     if (this.catchBlend < 1) this.catchBlend = Math.min(1, this.catchBlend + h / 0.09);
     this.placeSeated(this.catchBlend < 1 ? (1 - this.catchBlend) * (1 - this.catchBlend) * 0.25 : 0);
     if (this.knockedByTable()) return;
-    if (this.env.hp.rootAcc.length() > CFG.jerk * 2.2) {
-      this.dropFree('jerk', new THREE.Vector3(), 0);
-      return;
-    }
     if (id === 'pincer') {
       // the "flick": jaws closing on a round pen. No force sensor, μ 0.35, 120 N.
       if (s.reach < PEN_D - 0.0006) this.squirt();
@@ -594,7 +611,7 @@ export class PenTask extends Task {
     this.cIdxBase += (this.indexClosure(hand) - this.cIdxBase) * Math.min(1, h * 2.5);
     this.stillFor = Math.abs(this.cRate) < 0.3 ? this.stillFor + h : 0;
     if (!this.armed) {
-      if (this.stillFor > 0.22) {
+      if (this.stillFor > 0.22 && this.finishAt < 0) {
         this.armed = true;
         this.cMidBase = this.cMid;
       }
@@ -638,7 +655,8 @@ export class PenTask extends Task {
       const wForce = Math.sqrt((2 * tau * Math.max(0.02, this.theta)) / (PEN_MASS * iom));
       const wSpeed = this.vPeak / CFG.lever;
       const partial = Math.sqrt(Math.max(0.15, u));
-      const luck = 0.9 + this.rand() * 0.16;
+      // where exactly the fingertip meets the barrel varies from flick to flick
+      const luck = 0.88 + this.rand() * 0.22;
       const soft = hand.spec.id === 'soft' ? 0.55 : 1; // silicone soaks up the push
       this.omega0 = Math.min(wSpeed, wForce) * partial * luck * soft;
       this.omega = this.omega0;
@@ -650,6 +668,11 @@ export class PenTask extends Task {
       this.phase = 'spin';
       if (this.omega0 > 10) audio.contact('pen', clamp(this.omega0 / 40, 0.3, 0.9));
     }
+  }
+
+  /** tilt of the current seat's spin plane from horizontal (rad) */
+  private seatTilt() {
+    return Math.acos(clamp(Math.abs(this.seat.n.dot(UP)), 0, 1));
   }
 
   private iom(dc: number) {
@@ -666,7 +689,6 @@ export class PenTask extends Task {
 
   private stepSpin(h: number) {
     const hand = this.hand();
-    const hp = this.env.hp;
     const s = this.seat;
     const id = hand.spec.id;
     this.spinT += h;
@@ -677,7 +699,7 @@ export class PenTask extends Task {
     const a = _y.copy(a0).multiplyScalar(Math.cos(this.theta)).addScaledVector(t0, Math.sin(this.theta));
     // torques per unit mass
     const r = _w.copy(a).multiplyScalar(dCom);
-    const gEff = _v.copy(G).sub(hp.rootAcc);
+    const gEff = _v.copy(G).sub(this.pivAcc);
     const alphaG = _u.crossVectors(r, gEff).dot(n) / iom;
     const mu = hand.spec.friction * (id === 'soft' ? 2.4 : 1);
     const w = this.omega;
@@ -686,7 +708,7 @@ export class PenTask extends Task {
     this.theta += this.omega * h;
     const deg = Math.round((this.theta * 180) / Math.PI);
     // disturbances
-    if (hp.rootAcc.length() > CFG.jerk) return this.flyOff('jerk', n, a0);
+    if (this.pivAcc.length() > CFG.jerk) return this.flyOff('jerk', n, a0);
     if (Math.acos(clamp(Math.abs(n.dot(UP)), 0, 1)) > CFG.tilt) return this.flyOff('tilt', n, a0);
     this.poseAt(s.P, a0, n, this.spinDc, this.theta, this.penMesh.position, this.penMesh.quaternion);
     if (this.knockedByTable()) return;
@@ -739,7 +761,7 @@ export class PenTask extends Task {
       audio.ui('tick');
       this.env.toast(`连转 ×${this.combo}`, 'good');
     }
-    if (this.combo >= 5) this.finishAt = this.time + 1.0;
+    if (this.combo >= 5) this.finishAt = this.time + 0.9;
   }
 
   private knockedByTable(why: Fail = 'table') {
@@ -818,13 +840,17 @@ export class PenTask extends Task {
     this.lastDeg = null;
     const up = _v.set(0, 1, 0).applyQuaternion(hp.rootQuat);
     if (up.y < 0) up.negate();
-    const closing = clamp(-this.gapRate, 0.02, 0.35); // m/s
-    const speed = clamp(1.7 + closing * 7, 1.7, 3.2);
-    const side = _w.set(1, 0, 0).applyQuaternion(hp.rootQuat).multiplyScalar((this.rand() - 0.5) * 0.5);
-    const v = new THREE.Vector3().copy(up).multiplyScalar(speed).add(side).add(_u.set(0, 0, 0.15 + this.rand() * 0.2));
+    up.x *= 0.4;
+    up.z *= 0.25;
+    up.normalize();
+    const closing = clamp(-this.gapRate, 0.02, 0.3); // m/s
+    const speed = clamp(1.35 + closing * 3, 1.35, 1.9);
+    const side = _w.set(1, 0, 0).applyQuaternion(hp.rootQuat).multiplyScalar((this.rand() < 0.5 ? -1 : 1) * (0.12 + this.rand() * 0.18));
+    const v = new THREE.Vector3().copy(up).multiplyScalar(speed).add(side).add(_u.set(0, 0, -0.04 + this.rand() * 0.08));
     // place it a hair above the jaws so it isn't born inside them
     audio.squirt();
     this.env.stage.addShake(0.12);
+    this.env.slowmo?.(0.35, 0.35);
     const axis = _x.set(1, 0, 0).applyQuaternion(hp.rootQuat);
     this.dropFree('squirt', v, 22 + this.rand() * 14, axis, true);
   }
@@ -864,6 +890,11 @@ export class PenTask extends Task {
     if (isFinite(w.x + w.y + w.z)) prop.body.setAngvel(w, true);
     prop.onImpact = (speed) => {
       audio.impact('pen', speed);
+      // once it's down, the clip stops it rolling away
+      if (!prop.userData.landed) {
+        prop.userData.landed = true;
+        prop.body.setAngularDamping(2.2);
+      }
     };
     prop.userData.born = this.time;
     this.free = prop;
@@ -986,7 +1017,7 @@ export class PenTask extends Task {
         ['最快弹出', `${this.maxRps.toFixed(1)} 圈/秒`],
         ['机械手', `${hand.code} · ${hand.dof} DOF`],
       ],
-      insight: '2023 年，NVIDIA 的 Eureka 项目让大语言模型编写奖励函数，在仿真中教会了 Shadow 机械手转笔。很多人，只是在无聊的课上自己学会的。',
+      insight: '2023 年，NVIDIA 的 Eureka 项目让大语言模型编写奖励函数，在仿真中教会了 Shadow 机械手转笔。很多人只是在无聊的课上，自己就学会了。',
       shareLine: best >= 2 ? `我用 ${hand.code} 连续转笔 ${best} 圈，笔没掉。` : `我用 ${hand.code} 转笔成功了一圈，试了 ${n} 次。`,
       score: best * 300 + Math.max(0, 400 - n * 20) + Math.max(0, 300 - t * 3),
       record: `${best} 圈 / ${n} 次`,
@@ -1008,6 +1039,7 @@ export class PenTask extends Task {
       objective = '下一支笔…';
       if (this.seat.why === 'open') hint = mouse ? '手张得太开，笔架不住——滚轮轻握一点。' : '手张得太开，笔架不住——稍微合拢一点。';
       if (this.seat.why === 'gap') hint = mouse ? '夹爪张得太开——滚轮合拢一点。' : '捏到笔的粗细，笔才放得进去。';
+      if (this.seat.why === 'shut') hint = mouse ? '夹爪合死了，笔放不进去——右键松开一点。' : '夹爪合死了，笔放不进去——松开一点。';
     } else if (id === 'pincer') objective = mouse ? 'PX-1 没有中指。按左键“弹”一下试试' : 'PX-1 没有中指。捏一下试试';
     else if (id === 'soft') objective = mouse ? '没有单独的中指。按左键充气，弹一下试试' : '没有单独的中指。握拳充气，弹一下试试';
     else objective = mouse ? '按一下 3：中指把笔弹出去，绕拇指转一圈' : '弹一下中指，让笔绕拇指转一圈';
@@ -1017,6 +1049,7 @@ export class PenTask extends Task {
       if (this.time - this.no3At < 2.5 && id === 'pincer') hint = '按 3 没用：它没有中指。';
       else if (this.time - this.no3At < 2.5 && id === 'soft') hint = '按 3 没用：三根手指共用一条气路。';
       else if (recent) hint = this.failHint(recent, id, mouse);
+      else if (this.phase === 'seated' && !this.isClaw() && this.seatTilt() > CFG.tilt) hint = '手掌朝下，笔才转得平。';
       else if (this.phase === 'seated' && this.attempts === 0) hint = this.idleHint(id, mouse);
     }
     const metrics = [

@@ -135,6 +135,31 @@ function rosewoodTex(seed: number, base: string, streak: string) {
   });
 }
 
+/** Tortoiseshell celluloid: warm amber clouds in near-black, stretched along the grain. */
+function tortoiseTex() {
+  return canvasTex(512, 512, (g) => {
+    g.fillStyle = '#2e170c';
+    g.fillRect(0, 0, 512, 512);
+    const r = rng(41);
+    for (let i = 0; i < 90; i++) {
+      const x = r() * 512;
+      const y = r() * 512;
+      const rad = 10 + r() * 46;
+      const amber = r() > 0.35;
+      const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+      grd.addColorStop(0, amber ? `rgba(168,82,30,${0.4 + r() * 0.35})` : `rgba(8,4,2,${0.45 + r() * 0.4})`);
+      grd.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grd;
+      g.save();
+      g.translate(x, y);
+      g.scale(0.55, 1.6);
+      g.translate(-x, -y);
+      g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+      g.restore();
+    }
+  });
+}
+
 export interface GuitarMats {
   top: THREE.MeshPhysicalMaterial;
   sides: THREE.MeshPhysicalMaterial;
@@ -169,6 +194,8 @@ function makeMats(aniso: number): GuitarMats {
   const rwSide = rosewoodTex(9, '#4a2a1b', 'rgba(24,10,5,A)');
   rwSide.repeat.set(6, 1);
   const decal = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+  const tort = tortoiseTex();
+  tort.repeat.set(1 / 0.12, 1 / 0.16);
   return {
     top: new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: spruce, roughness: 0.5, clearcoat: 0.85, clearcoatRoughness: 0.13 }),
     sides: new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: rwSide, roughness: 0.48, clearcoat: 0.8, clearcoatRoughness: 0.15 }),
@@ -181,7 +208,7 @@ function makeMats(aniso: number): GuitarMats {
     nickel: new THREE.MeshStandardMaterial({ color: '#D3D3CE', roughness: 0.24, metalness: 1 }),
     pearl: new THREE.MeshPhysicalMaterial({ color: '#EDE7DA', roughness: 0.25, sheen: 0.6, sheenColor: new THREE.Color('#dfe8ff'), ...decal }),
     ebony: new THREE.MeshPhysicalMaterial({ color: '#16110d', roughness: 0.3, clearcoat: 0.6 }),
-    guard: new THREE.MeshPhysicalMaterial({ color: '#2a1a12', roughness: 0.38, clearcoat: 0.9, clearcoatRoughness: 0.1, ...decal }),
+    guard: new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: tort, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, ...decal }),
     hole: new THREE.MeshStandardMaterial({ color: '#1e140e', roughness: 0.95 }),
     veneer: new THREE.MeshPhysicalMaterial({ color: '#1b1410', roughness: 0.4, clearcoat: 0.9, clearcoatRoughness: 0.1 }),
     bronze: new THREE.MeshStandardMaterial({ color: '#C4A06A', roughness: 0.34, metalness: 1 }),
@@ -193,7 +220,7 @@ function makeMats(aniso: number): GuitarMats {
     ],
     dot: new THREE.MeshBasicMaterial({ color: '#FF4F1A', toneMapped: false }),
     ghost: new THREE.MeshBasicMaterial({ color: '#FF4F1A', transparent: true, opacity: 0.32, depthWrite: false, toneMapped: false }),
-    textures: [spruce, rw, rwSide],
+    textures: [spruce, rw, rwSide, tort],
   };
 }
 
@@ -448,7 +475,8 @@ export class GString {
 
   excite(v: number, tone: StringTone) {
     if (this.broken) return;
-    const a = (tone === 'muted' ? 0.00035 : 0.0006) + (tone === 'muted' ? 0.0005 : 0.0019) * v;
+    // visual amplitude, exaggerated ~2× over a real strum so it reads at a metre's distance
+    const a = tone === 'muted' ? 0.0004 + 0.0009 * v : 0.0009 + 0.0028 * v;
     this.amp = Math.max(this.amp, a);
     this.tau = tone === 'muted' ? 0.07 : tone === 'metal' ? 0.95 : 0.75;
   }
@@ -658,7 +686,13 @@ export function buildGuitar(aniso = 8): Guitar {
     [0.093, -0.03],
     [0.069, -0.05],
   ];
-  const gc = new THREE.CatmullRomCurve3(gp.map(([x, z]) => new THREE.Vector3(x + g0.x, 0, z + g0.y)), true, 'centripetal', 0.4);
+  // shrink toward the rosette edge so the guard stays slim
+  const gsc = (x: number, z: number) => {
+    const rr = Math.hypot(x, z);
+    const k = rr > 0.068 ? 0.068 + (rr - 0.068) * 0.62 : rr;
+    return new THREE.Vector3((x / rr) * k + g0.x, 0, (z / rr) * k + g0.y);
+  };
+  const gc = new THREE.CatmullRomCurve3(gp.map(([x, z]) => gsc(x, z)), true, 'centripetal', 0.4);
   const gpts = gc.getSpacedPoints(120).slice(0, 120).map((p) => new THREE.Vector2(p.x, p.z));
   add(mesh(slab(toPath(gpts, new THREE.Shape()), TOP_Y, TOP_Y + 0.0005), m.guard, false, true));
 
@@ -812,7 +846,7 @@ export function buildGuitar(aniso = 8): Guitar {
   const strings: GString[] = [];
   for (let i = 0; i < 6; i++) {
     const mat = WOUND[i] ? m.bronze : m.steel;
-    const blurMat = new THREE.MeshBasicMaterial({ color: WOUND[i] ? '#8d7350' : '#9a9c9e', transparent: true, opacity: 0.28, depthWrite: false });
+    const blurMat = new THREE.MeshBasicMaterial({ color: WOUND[i] ? '#8d7350' : '#9a9c9e', transparent: true, opacity: 0.38, depthWrite: false });
     const s = new GString(i, mat, blurMat);
     group.add(s.mesh, s.blur);
     // saddle → bridge pin

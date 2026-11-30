@@ -42,9 +42,11 @@ const HYST = 0.0008;
 const TOUCH_TOL = 0.0012;
 const RETRIGGER = 0.045;
 /** string deflection (m) at which a hard, unsensed jaw snaps the string */
-const D_SNAP = 0.006;
+const D_SNAP = 0.009;
 /** transverse stiffness of a ~70 N string pressed near the sound hole (N/m) */
 const K_STRING = 600;
+/** a careless sweep costs one string, not six: time to read the hint and lift */
+const SNAP_COOLDOWN = 0.9;
 
 const chordAtBeat = (b: number): Chord => {
   if (!(b >= 0)) return CHORDS[SONG[0].chords[0]];
@@ -103,7 +105,9 @@ export class GuitarTask extends Task {
   private press = new Float32Array(6);
   private pressS = new Float32Array(6);
   private pressHold = new Float32Array(6);
-  private group: { t0: number; dir: number; strings: Set<number>; fired: boolean } | null = null;
+  private ringHz = new Float32Array(6);
+  private damped = [false, false, false, false, false, false];
+  private group: { t0: number; dir: number; times: Map<number, number> } | null = null;
   private lastStrum = { t: -9, dir: 0 };
   private lastSnap = -9;
   private lastAir = -9;
@@ -134,16 +138,16 @@ export class GuitarTask extends Task {
       // approach axis straight down, jaws / finger triad lined up along the strings
       ws.neutral.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(-1, 0, 0), V(0, -1, 0)));
       ws.neutral.premultiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -0.12));
-      // grasp point → lowest point of the gripper (measured): PX-1 19 mm, SF-3 47 mm
-      const reach = hand === 'pincer' ? 0.0195 : 0.047;
-      ws.bounds.set(V(-0.16, TOP_Y + reach - 0.009, -0.045), V(0.16, TOP_Y + reach + 0.17, 0.085));
+      // grasp point → lowest point of the gripper (measured): PX-1 25 mm, SF-3 41 mm
+      const reach = hand === 'pincer' ? 0.025 : 0.041;
+      ws.bounds.set(V(-0.16, TOP_Y + reach - 0.009, -0.045), V(0.16, TOP_Y + reach + 0.12, 0.085));
     } else {
-      // fingers point down at the strings, palm facing the bass side: the back of the fingers leads
-      // a downstroke, the pads lead an upstroke — the way a human strums, rotated onto a flat guitar
-      ws.neutral.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, -1), V(0, -1, 0), V(-1, 0, 0)));
-      ws.neutral.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -0.16));
-      const reach = 0.088;
-      ws.bounds.set(V(-0.2, TOP_Y + reach - 0.01, -0.045), V(0.12, TOP_Y + reach + 0.16, 0.085));
+      // fingers point down at the strings with the fingers lined up along them, so every finger
+      // crosses a string at the same moment; palm toward the treble side
+      ws.neutral.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)));
+      ws.neutral.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), 0.1));
+      const reach = 0.102; // grasp point → fingertips (measured, TX-20 and BX-6 alike)
+      ws.bounds.set(V(-0.12, TOP_Y + reach - 0.012, -0.045), V(0.2, TOP_Y + reach + 0.12, 0.085));
     }
     ws.depth = 0.02;
     ws.rotGain = 0.45;
@@ -152,7 +156,7 @@ export class GuitarTask extends Task {
   }
 
   shot(): CameraShot {
-    return { target: V(0.04, 0.07, -0.13), distance: 1.12, yaw: 0.2, pitch: 0.86, fov: 30 };
+    return { target: V(0.07, 0.05, -0.11), distance: 1.42, yaw: 0.3, pitch: 0.82, fov: 28 };
   }
 
   setup(env: TaskEnv) {
@@ -171,7 +175,7 @@ export class GuitarTask extends Task {
     const bars = SONG.map((_, i) => i * 4).concat([-COUNT_IN, SONG.length * 4]);
     const labels: { beat: number; text: string }[] = [];
     SONG.forEach((s, bi) => s.chords.forEach((c, k) => labels.push({ beat: bi * 4 + (k * 4) / s.chords.length, text: c })));
-    this.track = new BeatTrack(0.245, HOLE_Z, 0.062, { ticks, bars, labels, targets: this.targets });
+    this.track = new BeatTrack(0.218, HOLE_Z, 0.062, { ticks, bars, labels, targets: this.targets });
     env.group.add(this.track.group);
     this.applyChord(CHORDS.G, null, 0);
   }
@@ -212,7 +216,8 @@ export class GuitarTask extends Task {
       this.nextClick++;
     }
     if (this.phase === 'countin' && b >= 0) this.phase = 'play';
-    for (const t of this.targets) if (!t.judge && st > t.beat * BEAT + GOOD) this.judge(t, 'miss', 0);
+    // a strum is judged when its group closes (≤ STRUM_WIN later), so wait that long before a miss
+    for (const t of this.targets) if (!t.judge && st > t.beat * BEAT + GOOD + STRUM_WIN + 0.02) this.judge(t, 'miss', 0);
     if (this.phase === 'play' && this.targets.every((t) => t.judge)) {
       this.phase = 'outro';
       this.outroAt = this.clock;
@@ -278,6 +283,7 @@ export class GuitarTask extends Task {
     this.primed = true;
     crossings.sort((a, b) => a.t - b.t);
     for (const x of crossings) this.onCrossing(x, hand);
+    if (this.group && this.clock - this.group.t0 > STRUM_WIN) this.closeGroup();
 
     // pressing with a hard, unsensed jaw: a sustained deep press also snaps the string
     const pincer = hand.spec.id === 'pincer';
@@ -318,6 +324,8 @@ export class GuitarTask extends Task {
   }
 
   private chordNow(t = this.clock): Chord {
+    // after the song the last chord stays fretted, whatever happened
+    if (this.phase === 'done' || this.phase === 'outro') return CHORDS[SONG[SONG.length - 1].chords[0]];
     return chordAtBeat((t - this.songStart + CHORD_LEAD) / BEAT);
   }
 
@@ -345,6 +353,8 @@ export class GuitarTask extends Task {
         let v = clamp(0.16 + x.speed / 0.75, 0.12, 1) * gain;
         if (tone !== 'muted') v *= 0.85 + 0.15 * clamp01(x.depth / 0.005);
         audio.pluck(hz, v, tone);
+        this.ringHz[x.i] = hz;
+        this.damped[x.i] = false;
         s.excite(v, tone);
         this.plucks++;
       }
@@ -352,18 +362,32 @@ export class GuitarTask extends Task {
     this.strumDetect(x);
   }
 
+  /**
+   * Crossings in one direction within STRUM_WIN form a group; a group touching ≥ 3 strings is a
+   * strum, timed at the mean of its string crossings (a centred sweep lands on the beat).
+   */
   private strumDetect(x: Crossing) {
-    const alive = this.g.strings.filter((s) => !s.broken).length;
-    const need = Math.min(3, alive);
     const g = this.group;
-    if (g && g.dir === x.dir && x.t - g.t0 <= STRUM_WIN) g.strings.add(x.i);
-    else this.group = { t0: x.t, dir: x.dir, strings: new Set([x.i]), fired: false };
-    const gg = this.group!;
-    if (gg.fired || gg.strings.size < need) return;
-    gg.fired = true;
-    if (this.lastStrum.dir === gg.dir && gg.t0 - this.lastStrum.t < SAME_GESTURE) return;
-    this.lastStrum = { t: gg.t0, dir: gg.dir };
-    this.onStrum(gg.t0, gg.dir as 1 | -1);
+    if (g && g.dir === x.dir && x.t - g.t0 <= STRUM_WIN) {
+      if (!g.times.has(x.i)) g.times.set(x.i, x.t);
+      return;
+    }
+    this.closeGroup();
+    this.group = { t0: x.t, dir: x.dir, times: new Map([[x.i, x.t]]) };
+  }
+
+  private closeGroup() {
+    const g = this.group;
+    this.group = null;
+    if (!g) return;
+    const alive = this.g.strings.filter((s) => !s.broken).length;
+    if (!alive || g.times.size < Math.min(3, alive)) return;
+    let t = 0;
+    for (const v of g.times.values()) t += v;
+    t /= g.times.size;
+    if (this.lastStrum.dir === g.dir && t - this.lastStrum.t < SAME_GESTURE) return;
+    this.lastStrum = { t, dir: g.dir };
+    this.onStrum(t, g.dir as 1 | -1);
   }
 
   private onStrum(t: number, dir: 1 | -1) {
@@ -410,7 +434,7 @@ export class GuitarTask extends Task {
   /** returns true if the string snapped */
   private snap(i: number, sAt: number) {
     const s = this.g.strings[i];
-    if (s.broken || this.clock - this.lastSnap < 0.4) return false;
+    if (s.broken || this.clock - this.lastSnap < SNAP_COOLDOWN) return false;
     this.lastSnap = this.clock;
     s.setBroken(true);
     for (const e of s.ends) if (e !== s.ends[0]) e.visible = false;
@@ -456,7 +480,13 @@ export class GuitarTask extends Task {
       const s = g.strings[i];
       s.pressD = Math.min(0.012, Math.max(0, this.press[i]));
       s.pressS = this.pressS[i];
-      s.update(dt, this.pressHold[i] > 0.06);
+      const resting = this.pressHold[i] > 0.06;
+      s.update(dt, resting);
+      // a finger resting on a ringing string silences it
+      if (resting && !this.damped[i] && this.ringHz[i] > 0) {
+        audio.damp(this.ringHz[i]);
+        this.damped[i] = true;
+      }
     }
     this.settling = this.settling.filter((c) => c.update(dt));
     this.track.update(dt, this.phase === 'idle' ? -COUNT_IN - 0.35 : b);
@@ -523,7 +553,7 @@ export class GuitarTask extends Task {
       ],
       insight: '扫一下弦，指尖要同时管住两件事：碰得多深、什么时候碰。机器要把它们拆成两个控制问题，再一起解；你从来不用想。',
       shareLine: share,
-      score: Math.round(acc * 1000 + this.perfect * 4 - this.broken * 60),
+      score: Math.max(1, Math.round(acc * 1000 + this.perfect * 4 - this.broken * 60)),
       record: this.broken ? `${pct}% / 断${this.broken}` : `${pct}%`,
     });
   }
@@ -572,8 +602,8 @@ export class GuitarTask extends Task {
         max: 10,
         unit: 'N',
         zones: [
-          { from: 0.2, to: 2.4, kind: 'hold' },
-          { from: 2.4, to: K_STRING * D_SNAP, kind: 'warn' },
+          { from: 0.2, to: 3, kind: 'hold' },
+          { from: 3, to: K_STRING * D_SNAP, kind: 'warn' },
           { from: K_STRING * D_SNAP, to: 10, kind: 'break' },
         ],
         sensing: hand.spec.sensing,

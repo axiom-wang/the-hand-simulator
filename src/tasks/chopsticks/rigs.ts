@@ -99,12 +99,12 @@ function frame(out: THREE.Matrix4, o: THREE.Vector3, stickDir: THREE.Vector3, op
 interface AnthroCfg {
   /** a point on stick A where it sits in the thumb web (hand frame, m) */
   web: [number, number, number];
-  /** stick A direction (hand frame) */
-  aDir: [number, number, number];
-  /** distance web → tip of A */
-  aFront: number;
+  /** where the two tips meet when closed (hand frame) */
+  tip: [number, number, number];
   /** pivot of stick B (pinched by the thumb tip) */
   pivot: [number, number, number];
+  /** B sits this far out of A's plane at the pivot so the butts pass each other (m) */
+  bOff: number;
   gMax: number;
   /** tool-grip posture fed to the hand: thumb, ring & pinky */
   thumbOpp: number;
@@ -121,32 +121,32 @@ interface AnthroCfg {
 
 const ANTHRO: Record<'bionic' | 'tendon', AnthroCfg> = {
   bionic: {
-    web: [0.047, 0.09, 0.014],
-    aDir: [-0.05, 0.5, 0.86],
-    aFront: 0.172,
-    pivot: [0.045, 0.108, 0.034],
+    web: [0.05, 0.08, 0.008],
+    tip: [-0.022, 0.212, 0.14],
+    pivot: [0.044, 0.104, 0.026],
+    bOff: 0.007,
     gMax: 0.046,
-    thumbOpp: 0.52,
-    thumbCurl: 0.36,
+    thumbOpp: 0.2,
+    thumbCurl: 0.55,
     thumbFlex: [0.19, 0.29, 0.33],
     tuck: 0.74,
-    curlLo: 0.18,
-    curlHi: 0.56,
+    curlLo: 0.236,
+    curlHi: 0.5,
     midExtra: 0.03,
     tune: { fMax: 99, fSeat: 0.12, cAcc: 0.02, wob: { f: 14, zeta: 0.4, gain: 0 }, sway: null, slop: 0.05, backlash: 0.0012 },
   },
   tendon: {
-    web: [0.047, 0.09, 0.014],
-    aDir: [-0.05, 0.5, 0.86],
-    aFront: 0.172,
-    pivot: [0.045, 0.108, 0.034],
+    web: [0.05, 0.08, 0.008],
+    tip: [-0.022, 0.212, 0.14],
+    pivot: [0.044, 0.104, 0.026],
+    bOff: 0.007,
     gMax: 0.046,
-    thumbOpp: 0.52,
+    thumbOpp: 0.2,
     thumbCurl: 0.36,
-    thumbFlex: [0.19, 0.29, 0.33],
+    thumbFlex: [0.35, 0.59, 0.65],
     tuck: 0.74,
-    curlLo: 0.18,
-    curlHi: 0.58,
+    curlLo: 0.256,
+    curlHi: 0.557,
     midExtra: 0.03,
     tune: { fMax: 99, fSeat: 0.12, cAcc: 0.02, wob: { f: 16, zeta: 0.4, gain: 0 }, sway: null, slop: 0.0, backlash: 0 },
   },
@@ -198,9 +198,9 @@ export class AnthroRig extends Rig {
   private geometry() {
     const c = this.cfg;
     this.W.set(...c.web);
-    this.aDir.set(...c.aDir).normalize();
+    this.aTip.set(...c.tip);
+    this.aDir.copy(this.aTip).sub(this.W).normalize();
     this.P.set(...c.pivot);
-    this.aTip.copy(this.W).addScaledVector(this.aDir, c.aFront);
     const toP = _v.copy(this.P).sub(this.W);
     this.k.crossVectors(this.aDir, toP).normalize();
     // in-plane normal of A pointing toward the pivot side (where B lives)
@@ -209,13 +209,14 @@ export class AnthroRig extends Rig {
       n.negate();
       this.k.negate();
     }
+    // B pivots a little out of A's plane so the two butts never collide
+    this.P.addScaledVector(this.k, c.bOff);
     const tip0 = _v.copy(this.aTip).addScaledVector(n, STICK.rTip * 2 + 0.0002);
     this.d0.copy(tip0).sub(this.P);
     this.LPB = this.d0.length();
     this.d0.normalize();
-    // rotation that opens B away from A
-    this.e2.crossVectors(this.k, this.d0).normalize();
-    if (this.e2.dot(n) < 0) this.e2.negate();
+    // B opens along n (away from A), rotating about the pivot
+    this.e2.copy(n).addScaledVector(this.d0, -n.dot(this.d0)).normalize();
   }
 
   /** B direction (hand frame) for opening angle phi */
@@ -227,16 +228,18 @@ export class AnthroRig extends Rig {
   private padPhi(): number {
     const hand = this.hand;
     const link = hand.links[this.idx.link];
+    const col = link.collider;
+    if (col.type !== 'capsule') return 0;
     hand.mirror.updateWorldMatrix(true, false);
     link.node.updateWorldMatrix(true, false);
     _m.copy(hand.mirror.matrixWorld).invert();
-    const c = _v.copy(link.collider.b).applyMatrix4(link.node.matrixWorld).applyMatrix4(_m);
+    const c = _v.copy(col.b).applyMatrix4(link.node.matrixWorld).applyMatrix4(_m);
     c.sub(this.P);
     const cu = c.dot(this.d0), cv = c.dot(this.e2);
     const rho = Math.hypot(cu, cv);
     this.padRho = clamp(rho, 0.02, 0.15);
     const s = (STICK.L - this.LPB + cu) / STICK.L;
-    const R = link.collider.r + stickRadius(s);
+    const R = col.r + stickRadius(s);
     if (rho < R + 1e-4) return Math.atan2(cv, cu);
     return Math.atan2(cv, cu) - Math.asin(R / rho);
   }
@@ -280,16 +283,14 @@ export class AnthroRig extends Rig {
   private setFingers(t: number, q: number[]) {
     const hand = this.hand;
     const js = [...this.idx.joints, ...this.mid.joints];
-    for (let i = 0; i < js.length; i++) {
-      const extra = i >= this.idx.joints.length ? this.cfg.midExtra * (hand.joints[js[i]].max - hand.joints[js[i]].min) * 0.3 : 0;
-      hand.setJoint(js[i], lerp(this.tOpen[i], q[i], t) + extra * t);
-    }
+    for (let i = 0; i < js.length; i++) hand.setJoint(js[i], lerp(this.tOpen[i], q[i], t));
   }
 
   dress(gVis: number, _pose: SticksPose) {
     const hand = this.hand;
     const js = [...this.idx.joints, ...this.mid.joints];
     const q = js.map((j) => hand.joints[j].q);
+    this.qAct = q;
     const phiVis = gVis / this.LPB;
     // does the actual finger already sit beyond (more closed than) the visible stick?
     const phiAct = this.padPhi();
@@ -308,8 +309,6 @@ export class AnthroRig extends Rig {
     this.t = lo;
     this.setFingers(lo, q);
     hand.mirror.updateMatrixWorld(true);
-    // remember the actual closures for the force model
-    this.qAct = q;
   }
   private qAct: number[] = [];
 

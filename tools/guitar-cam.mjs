@@ -5,8 +5,8 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true, args:
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];
 page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}\n${e.stack}`));
-await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
-await page.waitForFunction(() => window.__app && window.__app.game, null, { timeout: 15000 });
+await page.goto(`http://127.0.0.1:${process.env.PORT || 5175}/`, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__app && window.__app.game && window.__app.screen === 'title', null, { timeout: 15000 });
 await page.waitForTimeout(1200);
 await page.evaluate(([hand, x, y, z]) => {
   const app = window.__app; app.startMouse(); app.taskId = 'guitar'; app.handId = hand; app.startTask();
