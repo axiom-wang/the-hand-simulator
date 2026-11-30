@@ -116,3 +116,107 @@ export async function makePoster(o: { stage: Stage; result: TaskResult; task: Ta
   void y;
   return await new Promise((res) => c.toBlob((b) => res(b ? URL.createObjectURL(b) : c.toDataURL('image/png')), 'image/png'));
 }
+
+/**
+ * Capability-matrix report: every hand × every task, with "you" as the control row.
+ * The point lands by itself — the only row that is full is the human one.
+ */
+export async function makeReportPoster(o: {
+  stage: Stage;
+  tasks: { index: string; title: string }[];
+  hands: { code: string; name: string; dof: number }[];
+  cell: (hand: number, task: number) => { done: boolean; text: string } | null;
+}): Promise<string> {
+  await document.fonts?.ready;
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#E6E2DB';
+  g.fillRect(0, 0, W, H);
+  const shot = o.stage.capture(W, 520);
+  g.drawImage(shot, 0, 0);
+  const m = 60;
+  g.fillStyle = '#141414';
+  g.font = `500 20px ${MONO}`;
+  g.fillText('THE HAND SIMULATOR', m, m + 6);
+  g.textAlign = 'right';
+  g.fillText('CAPABILITY MATRIX', W - m, m + 6);
+  g.textAlign = 'left';
+  g.font = `600 40px ${SANS}`;
+  g.fillText('我的能力矩阵', m, m + 58);
+  // table
+  let y = 600;
+  const col0 = 230;
+  const cw = (W - 2 * m - col0) / o.tasks.length;
+  g.font = `500 16px ${MONO}`;
+  g.fillStyle = '#8a867f';
+  o.tasks.forEach((t, i) => {
+    g.fillText(t.index, m + col0 + i * cw, y);
+    g.font = `500 22px ${SANS}`;
+    g.fillStyle = '#141414';
+    g.fillText(t.title, m + col0 + i * cw, y + 32);
+    g.font = `500 16px ${MONO}`;
+    g.fillStyle = '#8a867f';
+  });
+  y += 60;
+  const rows = [{ code: '你', name: '人手 · 27 DOF', dof: 27, human: true }, ...o.hands.map((h) => ({ ...h, name: `${h.name} · ${h.dof} DOF`, human: false }))];
+  rows.forEach((r, ri) => {
+    g.fillStyle = 'rgba(20,20,20,0.16)';
+    g.fillRect(m, y, W - 2 * m, 1);
+    const ry = y + 62;
+    g.fillStyle = '#141414';
+    g.font = `600 30px ${r.human ? SANS : MONO}`;
+    g.fillText(r.code, m, ry - 6);
+    g.font = `400 15px ${SANS}`;
+    g.fillStyle = '#8a867f';
+    g.fillText(r.name, m, ry + 18);
+    o.tasks.forEach((_, ti) => {
+      const x = m + col0 + ti * cw;
+      if (r.human) {
+        g.fillStyle = '#141414';
+        g.beginPath();
+        g.arc(x + 10, ry - 14, 9, 0, Math.PI * 2);
+        g.fill();
+        g.font = `400 14px ${MONO}`;
+        g.fillStyle = '#8a867f';
+        g.fillText('不假思索', x, ry + 18);
+        return;
+      }
+      const cell = o.cell(ri - 1, ti);
+      g.lineWidth = 2;
+      g.strokeStyle = '#141414';
+      g.beginPath();
+      g.arc(x + 10, ry - 14, 9, 0, Math.PI * 2);
+      if (cell?.done) {
+        g.fillStyle = '#FF4F1A';
+        g.fill();
+      } else if (cell) g.stroke();
+      else {
+        g.fillStyle = 'rgba(20,20,20,0.25)';
+        g.fillRect(x + 4, ry - 15, 12, 2);
+      }
+      if (cell) {
+        g.font = `400 14px ${MONO}`;
+        g.fillStyle = '#4f4c47';
+        g.fillText(cell.text.slice(0, 12), x, ry + 18);
+      }
+    });
+    y += 86;
+  });
+  g.fillStyle = '#141414';
+  g.fillRect(m, y, W - 2 * m, 2);
+  g.font = `500 26px ${SANS}`;
+  g.fillStyle = '#141414';
+  wrap(g, '只有一行是满的。', m, y + 60, W - 2 * m, 38);
+  g.font = `400 20px ${SANS}`;
+  g.fillStyle = '#4f4c47';
+  wrap(g, '对人类来说最简单的事，对机器最难——机器人学家称之为“莫拉维克悖论”。', m, y + 100, W - 2 * m, 32);
+  g.fillStyle = '#FF4F1A';
+  g.fillRect(m, H - m - 10, 14, 14);
+  g.fillStyle = '#141414';
+  g.font = `500 18px ${MONO}`;
+  g.fillText('给你一只机械手 · THE HAND SIMULATOR', m + 26, H - m + 3);
+  return await new Promise((res) => c.toBlob((b) => res(b ? URL.createObjectURL(b) : c.toDataURL('image/png')), 'image/png'));
+}

@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const base = process.env.BASE || 'http://127.0.0.1:4173/';
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const logs = [];
+page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
+await page.goto(base, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
+await page.evaluate(() => localStorage.setItem('ths.records.v1', JSON.stringify({ 'egg:tendon': { score: 900, record: '00:06', success: true }, 'egg:pincer': { score: 500, record: '00:21 / 碎7', success: true }, 'egg:soft': { score: 800, record: '00:09', success: true }, 'chopsticks:bionic': { score: 0, record: '2/5', success: false } })));
+await page.waitForTimeout(500);
+await page.evaluate(() => window.__app.startMouse());
+await page.waitForTimeout(1500);
+await page.evaluate(() => window.__app.openReport());
+await page.waitForTimeout(2500);
+await page.screenshot({ path: '/tmp/report.png' });
+console.log(logs.join('\n'));
+await browser.close();

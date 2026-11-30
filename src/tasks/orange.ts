@@ -48,11 +48,11 @@ const PRESS: Record<HandId, { k: number; cap: number }> = {
 
 /** top surface of the plate (r, y), centre → rim */
 const PLATE_TOP: [number, number][] = [
-  [0, 0.0025], [0.012, 0.0025], [0.016, 0.0029], [0.0188, 0.0045], [0.0205, 0.0075], [0.0214, 0.0103], [0.0222, 0.0116], [0.0236, 0.012],
+  [0, 0.008], [0.017, 0.008], [0.0193, 0.0084], [0.0206, 0.0095], [0.0213, 0.0108], [0.0219, 0.0116], [0.0229, 0.012],
   [0.08, 0.012], [0.086, 0.0124], [0.0905, 0.0138], [0.094, 0.016], [0.0962, 0.0184], [0.0975, 0.0199], [0.0986, 0.0204],
 ];
 const PLATE_PROFILE: [number, number][] = [
-  [0, 0.001], [0.01, 0.001], [0.018, 0.0012], [0.0225, 0.003], [0.03, 0.0035], [0.05, 0.003], [0.0505, 0.0], [0.0555, 0.0], [0.056, 0.0032], [0.058, 0.0055],
+  [0, 0.0045], [0.018, 0.0045], [0.0235, 0.0036], [0.03, 0.0035], [0.05, 0.003], [0.0505, 0.0], [0.0555, 0.0], [0.056, 0.0032], [0.058, 0.0055],
   [0.07, 0.006], [0.085, 0.0072], [0.092, 0.0092], [0.0965, 0.0128], [0.0992, 0.0165], [0.1, 0.0182], [0.0995, 0.0196],
   ...[...PLATE_TOP].reverse(),
 ];
@@ -69,8 +69,9 @@ function plateTopY(x: number, z: number) {
   return PLATE_TOP[PLATE_TOP.length - 1][1];
 }
 
-/** the orange sits on the seat lip: centre height */
-const SPAWN = new THREE.Vector3(0, FLAT_Y - RY * (1 - Math.sqrt(1 - (0.0226 / RX) ** 2)) + RY + 0.0006, 0);
+/** the orange rests on the floor of a shallow well; the well rim catches it when it rocks */
+const WELL_Y = 0.008;
+const SPAWN = new THREE.Vector3(0, WELL_Y + RY + 0.0004, 0);
 
 /* ───────────────────────────── helpers ───────────────────────────── */
 
@@ -210,7 +211,7 @@ export class OrangeTask extends Task {
   }
 
   shot(): CameraShot {
-    return { target: new THREE.Vector3(0, 0.04, 0.0), distance: 0.5, yaw: 0.36, pitch: 0.6, fov: 30 };
+    return { target: new THREE.Vector3(0, 0.066, 0.0), distance: 0.56, yaw: 0.34, pitch: 0.52, fov: 30 };
   }
 
   /* ───────────────────────────── setup ───────────────────────────── */
@@ -234,7 +235,7 @@ export class OrangeTask extends Task {
     if (plate.sdf) env.hp.statics.push(plate.sdf);
     // the seat lip as a ring of primitives: a trimesh edge is a poor support for a rolling fruit
     const seat: InstanceType<typeof RAP.ColliderDesc>[] = [];
-    const SEG = 24, SR = 0.0227, sr = 0.0016;
+    const SEG = 24, SR = 0.0222, sr = 0.0016;
     for (let i = 0; i < SEG; i++) {
       const a = (i / SEG) * Math.PI * 2;
       const half = Math.PI * SR / SEG;
@@ -255,11 +256,9 @@ export class OrangeTask extends Task {
       normalScale: new THREE.Vector2(0.55, 0.55),
       roughnessMap: tx.peelRough,
       roughness: 1.0,
-      clearcoat: 0.32,
-      clearcoatRoughness: 0.38,
-      sheen: 0.25,
-      sheenRoughness: 0.5,
-      sheenColor: new THREE.Color('#ffb36b'),
+      clearcoat: 0.18,
+      clearcoatRoughness: 0.42,
+      specularIntensity: 0.6,
     });
     const pith = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, map: tx.pith, bumpMap: tx.pithBump, bumpScale: 0.6, roughness: 0.93 });
     const rim = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.82 });

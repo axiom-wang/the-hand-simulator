@@ -11,7 +11,7 @@ import { TASKS, loadRecords, saveRecord, taskById } from '../tasks/registry';
 import type { GaugeModel, HudModel, TaskId, TaskResult } from '../tasks/Task';
 import { audio } from '../audio/audio';
 import { clamp } from '../core/math';
-import { makePoster } from './poster';
+import { makePoster, makeReportPoster } from './poster';
 import { Recorder } from './recorder';
 
 type Screen = 'title' | 'calibrate' | 'menu' | 'play' | 'result';
@@ -348,16 +348,19 @@ export class App {
         ),
       );
       const t = taskById(this.taskId);
+      const anyRecord = Object.keys(loadRecords()).length > 0;
       go.replaceChildren(
         h('button.btn.ghost.small', { onclick: () => this.go('title') }, '← 返回'),
+        ...(anyRecord ? [h('button.btn.ghost.small', { onclick: () => this.openReport() }, '能力矩阵海报')] : []),
         h('button.btn.primary', { onclick: () => this.startTask() }, h('span', `开始 ${t.meta.index} ${t.meta.title}`), h('span.k', s.code), h('span.arrow', '→')),
       );
       // capability matrix
       const recs = loadRecords();
+      const scored = TASKS.filter((t) => t.meta.id !== 'free');
       matrix.replaceChildren(
-        h('tr', h('th', '能力矩阵'), ...TASKS.map((t) => h('th', t.meta.index))),
+        h('tr', h('th', '能力矩阵'), ...scored.map((t) => h('th', t.meta.index))),
         ...HAND_ORDER.map((id) =>
-          h('tr', h('th', HAND_SPECS[id].code), ...TASKS.map((t) => {
+          h('tr', h('th', HAND_SPECS[id].code), ...scored.map((t) => {
             const r = recs[`${t.meta.id}:${id}`];
             return h(`td${r?.success ? '.has' : ''}${id === this.handId && t.meta.id === this.taskId ? '.cur' : ''}`, r ? (r.success ? '●' : '○') : '·');
           })),
@@ -709,6 +712,39 @@ export class App {
             h('p', '保存这张图，发给那个觉得“这有什么难的”的朋友。'),
             h('a.btn', { href: url, download: `hand-simulator-${g.task.meta.id}-${g.hand.spec.code}.png` }, '保存图片', h('span.arrow', '↓')),
             h('button.btn', { onclick: back }, '关闭', h('span.k', 'ESC')),
+          ),
+        ),
+      ),
+    );
+  }
+
+  private async openReport() {
+    audio.ui('shutter');
+    const scored = TASKS.filter((t) => t.meta.id !== 'free');
+    const recs = loadRecords();
+    const url = await makeReportPoster({
+      stage: this.game.stage,
+      tasks: scored.map((t) => ({ index: t.meta.index, title: t.meta.title })),
+      hands: HAND_ORDER.map((id) => ({ code: HAND_SPECS[id].code, name: HAND_SPECS[id].kind, dof: HAND_SPECS[id].dof })),
+      cell: (hi, ti) => {
+        const r = recs[`${scored[ti].meta.id}:${HAND_ORDER[hi]}`];
+        return r ? { done: r.success, text: r.record } : null;
+      },
+    });
+    const el = mount(
+      this.root,
+      h(
+        'div.screen.poster.hit',
+        { onclick: (e: Event) => e.target === el && unmount(el, 300) },
+        h(
+          'div.box',
+          h('img', { src: url, alt: 'report' }),
+          h(
+            'div.side',
+            h('div.label', '能力矩阵 REPORT'),
+            h('p', '四只机械手，五件小事。只有一行是满的。'),
+            h('a.btn', { href: url, download: 'hand-simulator-matrix.png' }, '保存图片', h('span.arrow', '↓')),
+            h('button.btn', { onclick: () => unmount(el, 300) }, '关闭', h('span.k', 'ESC')),
           ),
         ),
       ),

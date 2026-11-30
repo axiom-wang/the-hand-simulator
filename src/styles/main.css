@@ -1150,7 +1150,7 @@ button {
 
 /* poster modal */
 .poster {
-  background: rgba(20, 20, 20, 0.72);
+  background: rgba(24, 24, 23, 0.9);
   display: grid;
   place-items: center;
   z-index: 20;

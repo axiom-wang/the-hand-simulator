@@ -14,6 +14,8 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`[${m.type()}] ${m.text()}`); });
 page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}\n${e.stack}`));
+let navs = 0;
+page.on('framenavigated', (f) => { if (f === page.mainFrame()) navs++; });
 async function run() {
 await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
   await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
@@ -78,11 +80,13 @@ await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
   
 }
 for (let attempt = 0; attempt < 4; attempt++) {
+  const n0 = navs;
   try {
     await run();
     break;
   } catch (e) {
-    if (!/__st|__app|Execution context|navigation/i.test(String(e))) throw e;
+    if (navs === n0 + 1 && attempt === 0) throw e;
+    if (!/__st|__app|Execution context|navigation|null/i.test(String(e)) && navs === n0 + 1) throw e;
     console.log('-- page reloaded (HMR), retrying --');
   }
 }

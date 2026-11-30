@@ -38,9 +38,9 @@ export const GRAB_S = 0.925;
 /** fraction of the thickness that is coloured flavedo */
 const FLAVEDO = 0.16;
 
-const PEEL_COL = new THREE.Color('#EE6E10');
-const PEEL_STEM = new THREE.Color('#E58A1C');
-const PEEL_DEEP = new THREE.Color('#E35F0C');
+const PEEL_COL = new THREE.Color('#F2780A');
+const PEEL_STEM = new THREE.Color('#EE9A1E');
+const PEEL_DEEP = new THREE.Color('#E9650A');
 const PITH_COL = new THREE.Color('#F8F1E2');
 const PITH_EDGE = new THREE.Color('#F6E2BE');
 
@@ -74,7 +74,8 @@ export function meridianArc(theta: number) {
 }
 
 /** outer peel colour: a touch yellower toward the stem, deeper toward the blossom end */
-export function peelTint(theta: number, phi: number, seed = 0, out = new THREE.Color()) {
+export function peelTint(theta: number, phi: number, out = new THREE.Color()) {
+  const seed = 1.3;
   out.copy(PEEL_COL);
   const top = clamp(1 - theta / 0.7, 0, 1);
   out.lerp(PEEL_STEM, top * 0.55);
@@ -96,7 +97,8 @@ interface PatchOpts {
   rimStart?: boolean;
   rimEnd?: boolean;
   rimSides?: boolean;
-  seed?: number;
+  /** azimuth of this patch's δ = 0 in fruit coordinates (for seamless colour) */
+  phi0?: number;
 }
 
 /** Built geometry plus per-vertex row index (for re-skinning onto a bent centreline). */
@@ -145,7 +147,7 @@ function buildPatch(o: PatchOpts): Patch {
     if (fn.dot(vn) >= 0) groups[g].push(a, b, c, a, c, d);
     else groups[g].push(a, c, b, a, d, c);
   };
-  const seed = o.seed ?? 0;
+  const phi0 = o.phi0 ?? 0;
   const vArc = (t: number) => meridianArc(t) / PEEL_TILE;
   // outer & inner surfaces
   for (const layer of [0, 1]) {
@@ -158,11 +160,11 @@ function buildPatch(o: PatchOpts): Patch {
         if (layer === 0) {
           ellipsoidPoint(t, d, RX, RY, P);
           ellipsoidNormal(P, RX, RY, N);
-          peelTint(t, d, seed, C);
+          peelTint(t, phi0 + d, C);
         } else {
           ellipsoidPoint(t, d, rxi, ryi, P);
           ellipsoidNormal(P, rxi, ryi, N).negate();
-          C.copy(PITH_COL).offsetHSL(0, 0, Math.sin(t * 9 + d * 5 + seed) * 0.01);
+          C.copy(PITH_COL).offsetHSL(0, 0, Math.sin(t * 9 + (phi0 + d) * 5) * 0.01);
         }
         const u = (RX * Math.sin(t) * d) / PEEL_TILE;
         idx[i].push(push(P, N, u, vArc(t), C, i));
@@ -227,12 +229,12 @@ function buildPatch(o: PatchOpts): Patch {
 
 /** Bottom cap: everything below the hinge ring; stays on the fruit. */
 export function bottomCapGeometry() {
-  return buildPatch({ th0: THETA_HINGE, th1: Math.PI, rows: 14, d0: 0, d1: Math.PI * 2, cols: 64, rimStart: true, seed: 3 }).geo;
+  return buildPatch({ th0: THETA_HINGE, th1: Math.PI, rows: 14, d0: 0, d1: Math.PI * 2, cols: 64, rimStart: true }).geo;
 }
 
 /** Top cap around the stem (pops off when pierced). */
 export function topCapGeometry() {
-  return buildPatch({ th0: 0, th1: THETA_TOP, rows: 4, d0: 0, d1: Math.PI * 2, cols: 40, rimEnd: true, seed: 5 }).geo;
+  return buildPatch({ th0: 0, th1: THETA_TOP, rows: 4, d0: 0, d1: Math.PI * 2, cols: 40, rimEnd: true }).geo;
 }
 
 /** Calyx & stem nub, sitting on the top pole. */
@@ -334,7 +336,7 @@ export class Petal {
   constructor(index: number, materials: THREE.Material[]) {
     this.index = index;
     this.group.rotation.y = index * DPHI;
-    const patch = buildPatch({ th0: THETA_HINGE, th1: THETA_TOP, rows: ROWS, d0: -DPHI / 2, d1: DPHI / 2, cols: COLS, rimStart: true, rimEnd: true, rimSides: true, seed: index * 1.7 + 0.4 });
+    const patch = buildPatch({ th0: THETA_HINGE, th1: THETA_TOP, rows: ROWS, d0: -DPHI / 2, d1: DPHI / 2, cols: COLS, rimStart: true, rimEnd: true, rimSides: true, phi0: -index * DPHI });
     const geo = patch.geo;
     this.vRow = patch.row;
     // centre meridian
