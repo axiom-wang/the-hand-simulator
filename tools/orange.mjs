@@ -6,7 +6,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];
 page.on('console', (m) => { if (!/vite|Download the React/.test(m.text())) logs.push(`[${m.type()}] ${m.text()}`); });
 page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}\n${e.stack}`));
-await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
+await page.goto(`http://127.0.0.1:${process.env.PORT || 5174}/`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
 await page.waitForTimeout(800);
 await page.evaluate(([hand]) => {

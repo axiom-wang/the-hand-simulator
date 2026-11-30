@@ -232,6 +232,19 @@ export class OrangeTask extends Task {
     const plate = fixedMeshProp(pw, 'plate', plateMesh, new THREE.Vector3(0, 0, 0), plateShape, { material: 'ceramic' });
     group.add(plate.mesh);
     if (plate.sdf) env.hp.statics.push(plate.sdf);
+    // the seat lip as a ring of primitives: a trimesh edge is a poor support for a rolling fruit
+    const seat: InstanceType<typeof RAP.ColliderDesc>[] = [];
+    const SEG = 24, SR = 0.0227, sr = 0.0016;
+    for (let i = 0; i < SEG; i++) {
+      const a = (i / SEG) * Math.PI * 2;
+      const half = Math.PI * SR / SEG;
+      seat.push(
+        RAP.ColliderDesc.capsule(half, sr)
+          .setTranslation(Math.cos(a) * SR, FLAT_Y - sr, Math.sin(a) * SR)
+          .setRotation(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)))),
+      );
+    }
+    new Prop(pw, { name: 'seat', mesh: new THREE.Group(), collider: seat, shape: null, position: new THREE.Vector3(), mass: 1, fixed: true, graspable: false, material: 'ceramic', friction: 0.9 });
 
     // materials
     const outer = new THREE.MeshPhysicalMaterial({

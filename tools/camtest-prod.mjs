@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['camera'] });
+const page = await ctx.newPage();
+const logs = [];
+page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') logs.push(`[${m.type()}] ${m.text()}`); });
+page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
+await page.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
+await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
+await page.waitForTimeout(800);
+await page.evaluate(() => window.__app.startCamera());
+await page.waitForTimeout(8000);
+console.log(await page.evaluate(() => { const c = window.__app.game.input.camera; return JSON.stringify({ state: c.state, backend: c.backend, err: c.error, fps: c.fps.toFixed(1), detectMs: c.detectMs.toFixed(1), present: c.present }); }));
+await page.screenshot({ path: '/tmp/cam.png' });
+console.log(logs.slice(0, 20).join('\n'));
+await browser.close();

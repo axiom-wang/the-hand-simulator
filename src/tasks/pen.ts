@@ -173,6 +173,7 @@ export class PenTask extends Task {
   private cPeakRate = 0;
   private cMax = 0;
   private pushStart = 0;
+  private pushDc = 0;
   private pushT = 0;
   private vTip = 0;
   private vPeak = 0;
@@ -603,6 +604,7 @@ export class PenTask extends Task {
       this.armed = false;
       this.phase = 'push';
       this.pushStart = this.cMidBase;
+      this.pushDc = this.seat.dc;
       this.pushT = 0;
       this.vPeak = this.vTip;
       this.cPeakRate = this.cRate;
@@ -625,13 +627,13 @@ export class PenTask extends Task {
       this.dropFree('open', new THREE.Vector3(), 0);
       return;
     }
-    this.placeSeated(this.theta);
+    this.poseAt(s.P, s.a0, s.n, this.pushDc, this.theta, this.penMesh.position, this.penMesh.quaternion);
     const slowed = this.pushT > 0.03 && this.cRate < this.cPeakRate * 0.3;
     const reversed = this.cMid < this.cMax - 0.02;
     if (u >= 1 || slowed || reversed || this.pushT > 0.7) {
       // launch. Speed-limited by the fingertip, force-limited by the finger's rating.
       const chain = hand.chains[this.flickChain];
-      const iom = this.iom(s.dc);
+      const iom = this.iom(this.pushDc);
       const tau = CFG.forceShare * chain.maxForce * CFG.lever;
       const wForce = Math.sqrt((2 * tau * Math.max(0.02, this.theta)) / (PEN_MASS * iom));
       const wSpeed = this.vPeak / CFG.lever;
@@ -643,7 +645,7 @@ export class PenTask extends Task {
       this.maxRps = Math.max(this.maxRps, this.omega0 / (2 * Math.PI));
       this.spinA0.copy(s.a0).applyQuaternion(_qi.copy(this.env.hp.rootQuat).invert());
       this.spinN.copy(s.n).applyQuaternion(_qi);
-      this.spinDc = s.dc;
+      this.spinDc = this.pushDc;
       this.spinT = 0;
       this.phase = 'spin';
       if (this.omega0 > 10) audio.contact('pen', clamp(this.omega0 / 40, 0.3, 0.9));
