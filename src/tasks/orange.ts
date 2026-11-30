@@ -29,7 +29,7 @@ const K_STRETCH = 170;
 const TEAR_GAIN = 5;
 const TEAR_VMAX = 1.0;
 /** pulling an opened petal this hard rips it off (N) */
-const RIP_N = 1.7;
+const RIP_N = 1.35;
 const FRONT_POP = 0.82;
 const GAMMA_POP = 1.25;
 const GAMMA_OPEN = 1.95;
@@ -81,8 +81,8 @@ const _c = new THREE.Vector3();
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _one = new THREE.Vector3(1, 1, 1);
-/** fingertip on peel: no sliding on slopes up to ~40° */
-const STICK_COS = Math.cos(0.7);
+/** fingers on a supported fruit's upper dome stick (friction + support); flanks get pushed */
+const STICK_COS = Math.cos(1.05);
 /** piercing only counts on the top of the fruit (fruit-local y) */
 const PIERCE_Y = RY * Math.cos(1.0);
 
@@ -132,6 +132,8 @@ interface Pinch {
   b: number;
   /** pinched point in the hand-root frame */
   local: THREE.Vector3;
+  /** where the pads meet (hand frame): the caught flap is drawn into the pinch */
+  target: THREE.Vector3;
   loose: number;
   age: number;
   /** squeeze the pads have established (they keep squeezing while closed) */
@@ -216,6 +218,7 @@ export class OrangeTask extends Task {
   private drags = 0;
   private ripCount = 0;
   private respawns = 0;
+  private reseats = 0;
   private dragging = false;
   private flippedFor = 0;
   private outFor = 0;
@@ -238,8 +241,8 @@ export class OrangeTask extends Task {
     ws.bounds.set(new THREE.Vector3(-0.17, 0.0, -0.11), new THREE.Vector3(0.17, 0.2, 0.11));
     ws.depth = 0.0;
     if (hand === 'pincer' || hand === 'soft') ws.neutral.setFromEuler(new THREE.Euler(1.5, 0, 0));
-    // fingers down, palm toward the viewer: thumb and index meet in a horizontal pinch
-    else ws.neutral.setFromEuler(new THREE.Euler(-0.3, 0, Math.PI));
+    // palm down over the fruit: curled fingertips press the top, thumb and index meet beside it
+    else ws.neutral.setFromEuler(new THREE.Euler(1.2, 0, 0));
     return ws;
   }
 
@@ -540,7 +543,7 @@ export class OrangeTask extends Task {
       // a push on the flank (outside the friction cone) rolls the fruit instead
       if (n.y < 0.999 && raw > 0.05) {
         const side = _a.set(-n.x, 0, -n.z);
-        const k = Math.min(raw, hand.spec.id === "soft" ? 1.5 : 3) * side.length();
+        const k = Math.min(raw, hand.spec.id === 'soft' ? 1 : 2) * side.length();
         if (k > 0.02) this.orange.body.applyImpulseAtPoint(side.normalize().multiplyScalar(k * h), point, true);
       }
     } else this.pressF = damp(this.pressF, 0, 30, h);
@@ -650,14 +653,16 @@ export class OrangeTask extends Task {
     p.gamma = r.gamma;
     p.shear = r.shear;
     st.gVel = 0;
-    const T = r.tension;
+    // the peel cannot carry more than it takes to rip it: beyond that it tears through quickly
+    const T = Math.min(r.tension, RIP_N + 0.15);
     st.tension = T;
     // tearing: the separation line runs down toward the hinge while the pull exceeds adhesion
     st.tearing = 0;
     if (p.front > 0) {
       const adh = PEEL_STRENGTH * p.widthAt(p.front);
       if (T > adh) {
-        const ds = Math.min(TEAR_VMAX * h, TEAR_GAIN * (T - adh) * h);
+        const fast = r.tension > RIP_N ? 2.5 : 1;
+        const ds = Math.min(TEAR_VMAX * fast * h, TEAR_GAIN * (T - adh) * h);
         p.front = Math.max(0, p.front - ds);
         st.tearing = ds / (TEAR_VMAX * h);
       }
@@ -675,7 +680,7 @@ export class OrangeTask extends Task {
     const dl = dir.length();
     if (dl > 1e-5 && T > 0.01 && !this.orange.held) {
       dir.multiplyScalar(1 / dl);
-      this.orange.body.applyImpulseAtPoint(dir.multiplyScalar(Math.min(T, 6) * h), F, true);
+      this.orange.body.applyImpulseAtPoint(dir.multiplyScalar(T * h), F, true);
     }
     // grip check: friction capacity of the pinch vs the pull
     const cap = this.pinchCapacity(st);
@@ -771,7 +776,9 @@ export class OrangeTask extends Task {
     const t = _b.copy(p).sub(A.c).dot(seg) / L2;
     const perp = _b.copy(A.c).addScaledVector(seg, clamp(t, 0, 1)).distanceTo(p);
     const inside = t > 0.08 && t < 0.92 && perp < Math.max(A.r, B.r) + 0.003 && A.d < 0.009 && B.d < 0.009;
-    return { gap, inside, perp };
+    // midpoint between the pad surfaces
+    const mid = _b.copy(A.c).addScaledVector(seg, (A.r + Math.max(0, gap) / 2) / Math.sqrt(L2));
+    return { gap, inside, perp, mid: mid.clone(), reach: mid.distanceTo(p) };
   }
 
   private pinchStep(h: number) {
@@ -782,6 +789,7 @@ export class OrangeTask extends Task {
       const pn = st.pinch;
       if (!pn) continue;
       pn.age += h;
+      pn.local.lerp(pn.target, 1 - Math.exp(-h * 14));
       const G = this.pinchPoint(st, _c);
       const { gap } = this.between(pn.a, pn.b, G);
       const squeeze = Math.min(hand.chains[pn.a].force, hand.chains[pn.b].force);
@@ -790,10 +798,12 @@ export class OrangeTask extends Task {
       // opening the hand (pads apart, or no squeeze for a while) lets go
       if (o.held || gap > 0.014 || (pn.age > 0.25 && pn.loose > 0.35)) this.releasePetal(st, 'open');
     }
-    if (!this.pierced || o.held || this.petals.some((s) => s.held)) return;
+    if (!this.pierced || o.held || this.petals.some((s) => s.held) || this.time - this.popT < 0.7) return;
     // new pinch: pads closing (gap shrinking, small, not through each other) with a flap tip between them
-    let best: { st: PetalState; a: number; b: number; score: number } | null = null;
+    let best: { st: PetalState; a: number; b: number; score: number; mid: THREE.Vector3 } | null = null;
     const gaps = new Map<string, number>();
+    // a robot hand is large next to a 1 cm flap: how far from the meeting pads a flap still gets caught
+    const reach = hand.spec.form === 'anthro' ? 0.028 : hand.spec.id === 'soft' ? 0.016 : 0.012;
     for (const st of this.petals) {
       if (st.ripped || st.held || st.petal.front >= 0.99) continue;
       for (const [a, b] of this.padPairs()) {
@@ -802,23 +812,26 @@ export class OrangeTask extends Task {
         gaps.set(key, r.gap);
         const prev = this.lastGaps.get(key);
         const closing = prev !== undefined && prev - r.gap > 0.004 * h;
-        if (!closing || !r.inside || r.gap > 0.009 || r.gap < -0.004) continue;
-        const score = r.perp + Math.max(0, r.gap) * 0.5;
-        if (!best || score < best.score) best = { st, a, b, score };
+        if (!closing || r.gap > 0.01 || r.gap < -0.004) continue;
+        if (!r.inside && r.reach > reach) continue;
+        const score = (r.inside ? r.perp : r.reach) + Math.max(0, r.gap) * 0.5;
+        if (!best || score < best.score) best = { st, a, b, score, mid: r.mid };
       }
     }
     this.lastGaps = gaps;
-    if (best) this.grabPetal(best.st, best.a, best.b);
+    if (best) this.grabPetal(best.st, best.a, best.b, best.mid);
   }
 
   private lastGaps = new Map<string, number>();
 
-  private grabPetal(st: PetalState, a: number, b: number) {
+  private grabPetal(st: PetalState, a: number, b: number, mid: THREE.Vector3) {
     const { hp } = this.env;
     const root = this.env.getHand().root;
     root.updateMatrixWorld(true);
-    const local = st.gw.clone().applyMatrix4(_m.copy(root.matrixWorld).invert());
-    st.pinch = { a, b, local, loose: 0, age: 0, peak: 0 };
+    const inv = _m.copy(root.matrixWorld).invert();
+    const local = st.gw.clone().applyMatrix4(inv);
+    const target = mid.clone().applyMatrix4(inv);
+    st.pinch = { a, b, local, target, loose: 0, age: 0, peak: 0 };
     st.held = true;
     st.slipping = false;
     st.proxy.sdf = st.sdf;
@@ -843,7 +856,12 @@ export class OrangeTask extends Task {
     const pn = st.pinch;
     if (!pn) return 0;
     const hand = this.env.getHand();
-    const sq = Math.max(Math.min(hand.chains[pn.a].force, hand.chains[pn.b].force), pn.peak * 0.85);
+    // pads squeezing the flap: measured chain force, or (when the pads close beside it) the
+    // closure-limited share of each chain's rating
+    const A = hand.chains[pn.a], B = hand.chains[pn.b];
+    const { gap } = this.between(pn.a, pn.b, this.pinchPoint(st, _c));
+    const est = Math.min(A.maxForce, B.maxForce) * clamp(1 - gap / 0.01, 0.3, 1);
+    const sq = Math.max(Math.min(A.force, B.force), pn.peak * 0.85, est);
     return hand.spec.friction * 0.8 * 2 * sq;
   }
 
@@ -986,7 +1004,7 @@ export class OrangeTask extends Task {
       const s = rr() < 0.5 ? 1 : -1;
       const dir = side.clone().multiplyScalar(s).add(new THREE.Vector3((rr() - 0.5) * 0.9, 0.35 + rr() * 0.9, (rr() - 0.5) * 0.9)).normalize();
       const p = center.clone().addScaledVector(dir, RX * 0.9);
-      this.drops.push({ p, v: dir.multiplyScalar(0.35 + rr() * 1.1), size: 0.0008 + rr() * 0.0016, life: 2.5, stain: true });
+      this.drops.push({ p, v: dir.multiplyScalar(0.22 + rr() * 0.6), size: 0.0008 + rr() * 0.0016, life: 2.5, stain: true });
     }
     // puddle at the base
     this.addStain(new THREE.Vector3(t.x + (rr() - 0.5) * 0.01, 0, t.z + (rr() - 0.5) * 0.01), 0.026 + this.juiceCount * 0.004, true);
@@ -1094,9 +1112,17 @@ export class OrangeTask extends Task {
       this.say('拉得太快，整只橘子跟着走——慢一点，往外往下拉');
     } else if (!held) this.dragging = false;
     if (o.held && this.pierced && !this.done) this.say('你抓住的是整只橘子——只捏住果皮尖', 1);
-    if (!o.held && this.upright() < 0.3) {
+    const v = o.body.linvel();
+    if (!o.held && !held && (this.upright() < 0.5 || moved > 0.03) && Math.hypot(v.x, v.y, v.z) < 0.05) {
       this.flippedFor += dt;
-      if (this.flippedFor > 1.6) this.say('橘子翻倒了——把它扶正', 1);
+      if (this.flippedFor > 1.2) this.say(moved > 0.03 ? '橘子离开了托座' : '橘子被拽倒了', 1);
+      // a fallen fruit is set back on its plate (the task is the peeling, not the righting)
+      if (this.flippedFor > 2.5) {
+        this.flippedFor = 0;
+        this.reseats++;
+        this.resetOrangePose();
+        this.env.toast('把它扶正了。', 'neutral');
+      }
     } else this.flippedFor = 0;
   }
 
@@ -1172,7 +1198,7 @@ export class OrangeTask extends Task {
       ],
       insight: '人剥橘子，先用指甲刺破果皮，再靠指尖的触觉感受果皮从果肉上分开的方向。机械手没有指甲，也很少有能感觉到这种撕裂的皮肤。',
       shareLine: j === 0 ? `我用 ${hand.code} 把一只橘子剥成了一朵花。` : `我用 ${hand.code} 剥开了一只橘子，挤出了 ${j} 次果汁。`,
-      score: Math.max(1, Math.round(1000 - t * 5 - j * 90 - this.slips * 15 - this.ripCount * 20 - this.drags * 10)),
+      score: Math.max(1, Math.round(1000 - t * 5 - j * 90 - this.slips * 15 - this.ripCount * 20 - this.drags * 10 - this.reseats * 20)),
       record: j ? `${formatTime(t).slice(0, 5)} / 汁${j}` : formatTime(t).slice(0, 5),
     });
   }
@@ -1302,7 +1328,7 @@ export class OrangeTask extends Task {
     this.resetOrange();
     Object.assign(this, {
       pierced: false, pressF: 0, pressRaw: 0, pressHold: 0, bluntHold: 0, softHold: 0, peakPress: 0, popT: -1,
-      juiceCount: 0, juiceCool: 0, maxSqueeze: 0, slips: 0, drags: 0, ripCount: 0, respawns: 0, dragging: false, flippedFor: 0, outFor: 0,
+      juiceCount: 0, juiceCool: 0, maxSqueeze: 0, slips: 0, drags: 0, ripCount: 0, respawns: 0, reseats: 0, dragging: false, flippedFor: 0, outFor: 0,
       peelLevel: 0, hintText: null, hintUntil: 0, winAt: -1, finished: false,
     });
     this.told.clear();
