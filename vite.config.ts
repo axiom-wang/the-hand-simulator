@@ -5,6 +5,7 @@ export default defineConfig({
   server: { host: true, port: 5173 },
   build: {
     target: 'es2022',
+    rolldownOptions: { input: { game: 'index.html', xynova: 'xynova.html' } },
     chunkSizeWarningLimit: 4000,
     assetsInlineLimit: 0,
   },

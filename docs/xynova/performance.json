@@ -1,0 +1,50 @@
+{
+  "headed": true,
+  "viewport": [
+    1360,
+    850
+  ],
+  "deviceScaleFactor": 1,
+  "device": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "results": {
+    "flex2-right": {
+      "hudFps": 60,
+      "renderedTriangles": "202.9k",
+      "drawCalls": 29,
+      "sampleFrames": 120,
+      "meanFps": 60,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 18.5
+    },
+    "flex2-left": {
+      "hudFps": 60,
+      "renderedTriangles": "215.9k",
+      "drawCalls": 29,
+      "sampleFrames": 120,
+      "meanFps": 60,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 18.1
+    },
+    "prima1-right": {
+      "hudFps": 60,
+      "renderedTriangles": "54.2k",
+      "drawCalls": 25,
+      "sampleFrames": 120,
+      "meanFps": 60,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 18.6
+    },
+    "prima1-left": {
+      "hudFps": 60,
+      "renderedTriangles": "55.5k",
+      "drawCalls": 25,
+      "sampleFrames": 120,
+      "meanFps": 60,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 18.4
+    }
+  }
+}

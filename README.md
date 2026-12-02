@@ -10,6 +10,10 @@ your hand sign?), **01 鸡蛋 Egg**, **02 筷子 Chopsticks**, **03 转笔 Pen s
 to do the small things a three-year-old can do — pick up an egg, use chopsticks, spin a pen, peel an
 orange, strum a guitar — with four very different robot hands.
 
+## 曦诺灵巧手资产库
+
+从首页进入「灵巧手资产库」，或打开开发服务器的 `/xynova.html`。可检查 Flex 2、Prima 1 的左右手网格、关节限位与联动，并下载 GLB、Blender 工程、URDF 包及控制配置。[资产清单、使用方法与验证结果](docs/xynova/README.md)
+
 ## Run it
 
 ```bash

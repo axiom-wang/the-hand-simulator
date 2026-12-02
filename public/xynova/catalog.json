@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "validation": "validation.json",
+  "models": {
+    "flex2": {
+      "release": "https://github.com/xynova-tech/Flex2/releases/tag/Urdf-V1.1.0",
+      "urdfPackage": "flex2/urdf.zip",
+      "provenance": "flex2/PROVENANCE.json",
+      "sides": {
+        "left": {
+          "urdf": "flex2/xynova_flex2_left.urdf",
+          "glb": "flex2/flex2-left.glb",
+          "fullResolution": "flex2/flex2-left.reference.glb",
+          "blender": "flex2/flex2-left.blend",
+          "control": "flex2/flex2-left.json",
+          "triangles": 215859
+        },
+        "right": {
+          "urdf": "flex2/xynova_flex2_right.urdf",
+          "glb": "flex2/flex2-right.glb",
+          "fullResolution": "flex2/flex2-right.reference.glb",
+          "blender": "flex2/flex2-right.blend",
+          "control": "flex2/flex2-right.json",
+          "triangles": 202889
+        }
+      },
+      "files": {
+        "LICENSE": {
+          "bytes": 10971,
+          "sha256": "a5ff6a32a86b9e5931a1d1f7515728423e0309572fac3b74ae92b511569b60d1"
+        },
+        "NOTICE": {
+          "bytes": 263,
+          "sha256": "47dd639710c44d4f1c8226f1b1a7f7ab770186278b807189168759d754b5b2d5"
+        },
+        "PROVENANCE.json": {
+          "bytes": 931,
+          "sha256": "a5395d4615a67e3962da299ce0e20a41f3d96c1e46fd8f22f4a84f28994992a7"
+        },
+        "flex2-left.blend": {
+          "bytes": 8554562,
+          "sha256": "0b8b4a8e429c950c0c5bf24737525396c6ff7b71e4b7bafc530860d9bcec8cfa"
+        },
+        "flex2-left.glb": {
+          "bytes": 4861864,
+          "sha256": "02f845cee6a46be16be0c452b6e998e8475930a8fd2e7d1d914ef15c100e27e8"
+        },
+        "flex2-left.json": {
+          "bytes": 17559,
+          "sha256": "fec95f78f0eecbd2a1ca336af9fa03c6e4cab3b7160cacfa93cd534212abd01d"
+        },
+        "flex2-left.reference.glb": {
+          "bytes": 8718156,
+          "sha256": "8cda3203d649876469daaa9256216b8267a9422db3ba467f90dfe7d9538a8a1b"
+        },
+        "flex2-right.blend": {
+          "bytes": 8507772,
+          "sha256": "f8f1b9f22513c82bf72f9bcf2da521d569ccff92351900581638073148f5217b"
+        },
+        "flex2-right.glb": {
+          "bytes": 4472800,
+          "sha256": "bd5eebaf8ab28d03425171600a5145fa636ea632268ebc343cdab2395d546b18"
+        },
+        "flex2-right.json": {
+          "bytes": 17434,
+          "sha256": "8eb3ca4a9f8686eee24bf37408898030750af45486458413f193446218b59aca"
+        },
+        "flex2-right.reference.glb": {
+          "bytes": 8444792,
+          "sha256": "db0f4b3acb1d30cba99db544c95831f0a369380f20122a97a42138c45c726774"
+        },
+        "urdf.zip": {
+          "bytes": 18567781,
+          "sha256": "47c5d0f8fe697d0fe5dd74d0841897e38c61255ba20dba257be5a06e7e0eb8ed"
+        },
+        "xynova_flex2_left.urdf": {
+          "bytes": 37714,
+          "sha256": "aef5e20196f4b835111818fa6030b17fd1e9bfa47c709db85357fd63df7b8824"
+        },
+        "xynova_flex2_right.urdf": {
+          "bytes": 37656,
+          "sha256": "67addb13bdbd7a64a07d00be71c4e00ad4cbe5be0221c76e82a27ff8791e0cdb"
+        }
+      }
+    },
+    "prima1": {
+      "release": "https://github.com/xynova-tech/Prima1/releases/tag/URDF-V1.0.2",
+      "urdfPackage": "prima1/urdf.zip",
+      "provenance": "prima1/PROVENANCE.json",
+      "sides": {
+        "left": {
+          "urdf": "prima1/xynova_prima1_left.urdf",
+          "glb": "prima1/prima1-left.glb",
+          "fullResolution": "prima1/prima1-left.reference.glb",
+          "blender": "prima1/prima1-left.blend",
+          "control": "prima1/prima1-left.json",
+          "triangles": 55547
+        },
+        "right": {
+          "urdf": "prima1/xynova_prima1_right.urdf",
+          "glb": "prima1/prima1-right.glb",
+          "fullResolution": "prima1/prima1-right.reference.glb",
+          "blender": "prima1/prima1-right.blend",
+          "control": "prima1/prima1-right.json",
+          "triangles": 54210
+        }
+      },
+      "files": {
+        "LICENSE": {
+          "bytes": 10971,
+          "sha256": "a5ff6a32a86b9e5931a1d1f7515728423e0309572fac3b74ae92b511569b60d1"
+        },
+        "NOTICE": {
+          "bytes": 264,
+          "sha256": "d4e5c281ee5d2be34ea0bb61334945a94cb8fe055aac637cf2393b2874a942b3"
+        },
+        "PROVENANCE.json": {
+          "bytes": 1382,
+          "sha256": "8c3fb6b5671925dba817f1c9b7cd15c9b732abd61d4cae4300da05db783a9d30"
+        },
+        "prima1-left.blend": {
+          "bytes": 1536005,
+          "sha256": "43347f711440af7088c47e7c98a5d587a0344b4f314b3364aec82f36f5bf4230"
+        },
+        "prima1-left.glb": {
+          "bytes": 1102808,
+          "sha256": "3e20ac3594c0fd51d9bc1a3f3a4537eb349e1f2d0ed496941168a60cc64eb93a"
+        },
+        "prima1-left.json": {
+          "bytes": 15938,
+          "sha256": "fe87c83c38cd45baacde5a7c0b248a340348d95e1c7695ce5a069992582918ff"
+        },
+        "prima1-left.reference.glb": {
+          "bytes": 1588304,
+          "sha256": "4fd57970311c0c51058870825bbdd85b9604167d97685d6b61570ee615fe38c5"
+        },
+        "prima1-right.blend": {
+          "bytes": 1519710,
+          "sha256": "9e935a1347a6bea50367738433226c617cbf0fcac850d8b949d7424814789d11"
+        },
+        "prima1-right.glb": {
+          "bytes": 1070204,
+          "sha256": "f5bc7cd0afd724ac5af9974a5ee4f916d9460a5614731314c2e9e8b38957dfe8"
+        },
+        "prima1-right.json": {
+          "bytes": 15938,
+          "sha256": "55e2a25911cf73cfe7a5ed10b67a576b5925d55c9b9db0dac3b4229dc78210f9"
+        },
+        "prima1-right.reference.glb": {
+          "bytes": 1541736,
+          "sha256": "345597bd963dda5eb929cf12b87785b466673c79dfaad296a582d3b4694787b9"
+        },
+        "urdf.zip": {
+          "bytes": 6195010,
+          "sha256": "ec1f3bd892a2ca3337f880a154908de896c73102c9f5b1ea8e6eddf5a7348cb2"
+        },
+        "xynova_prima1_left.urdf": {
+          "bytes": 33957,
+          "sha256": "ab54ee86a1a0e02a7841f77d2638d7ac153a4726aed2ad17fd901ea23e933725"
+        },
+        "xynova_prima1_right.urdf": {
+          "bytes": 34057,
+          "sha256": "4015ab3ec6947ba7bc47c3b9533fda98c41de32ea0012f0a62a15a3baed4e8d8"
+        }
+      }
+    }
+  }
+}

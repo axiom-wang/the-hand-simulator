@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><meta name="theme-color" content="#202422"><title>灵巧手资产库 · Hand Atlas</title>
+</head><body>
+<header class="mast"><a class="brand" href="./xynova.html"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i> Hand Atlas</a><span class="division">灵巧手资产库</span>
+<nav aria-label="型号"><button data-model="flex2" class="selected">Flex 2</button><button data-model="prima1">Prima 1</button></nav><a class="back" href="./">返回模拟器 ↗</a></header>
+<main>
+<section class="stage" aria-label="三维模型视口"><canvas aria-label="拖动旋转，滚轮缩放"></canvas>
+<div class="heading"><p><span class="bar"></span> XYNOVA <span>/</span> 曦诺未来</p><h1>Flex 2</h1><div id="edition">URDF V1.1.0</div></div>
+<div class="side-switch" aria-label="手别"><button data-side="right" class="selected">右手 R</button><button data-side="left">左手 L</button></div>
+<div id="loading" role="status">正在载入网格…</div>
+<div class="viewport-bottom"><span class="instruction">拖动旋转　·　滚轮缩放</span><div class="tools"><button id="reference" aria-pressed="false" title="以相同视角和姿态查看源网格"><span>源网格</span></button><button id="home" title="复位视角">⌖ <span>复位</span></button><button id="turn" aria-pressed="false">⟳ <span>转台</span></button><button id="axis" aria-pressed="false">⊕ <span>关节轴</span></button></div></div>
+</section>
+<aside><div class="panel-head"><span class="led"></span> 检查台 <small>INSPECTOR</small></div>
+<div class="scroll">
+<section class="block"><div class="label">表面显示</div><div class="finishes"><button data-finish="studio" class="selected"><i class="swatch silver"></i>棚拍</button><button data-finish="urdf"><i class="swatch white"></i>原色</button><button data-finish="wire"><i class="swatch wire"></i>线框</button></div></section>
+<section class="block"><div class="label">姿态预设 <small>POSE</small></div><div class="poses"><button data-pose="neutral" class="selected">零位</button><button data-pose="curl">半握</button><button data-pose="point">指向</button></div></section>
+<section class="block joints"><div class="label"><label for="joint">关节检查</label><small id="counts"></small></div>
+<select id="joint" aria-label="选择关节"></select><div class="angle"><strong id="value">—</strong><span>rad</span></div>
+<input type="range" id="angle" aria-label="目标关节角度" step="any"><div class="limits"><span id="min"></span><span id="max"></span></div>
+<dl id="joint-data"></dl></section>
+<section class="block"><div class="label">实时性能 <small>LIVE</small></div><div class="metrics"><div><b id="fps">—</b><small>FPS</small></div><div><b id="tri">—</b><small>三角面</small></div><div><b id="calls">—</b><small>绘制调用</small></div></div></section>
+<details class="block" id="assets"><summary>下载资产与来源</summary><div id="downloads"></div></details>
+</div></aside></main>
+<script type="module" src="/src/xynova/viewer.ts"></script></body></html>

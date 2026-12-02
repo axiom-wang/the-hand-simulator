@@ -1,0 +1,1047 @@
+{
+  "schemaVersion": 1,
+  "model": "flex2",
+  "side": "left",
+  "release": "https://github.com/xynova-tech/Flex2/releases/tag/Urdf-V1.1.0",
+  "urdf": "xynova_flex2_left.urdf",
+  "units": {
+    "length": "m",
+    "angle": "rad"
+  },
+  "root": "base_link",
+  "joints": [
+    {
+      "name": "WR1",
+      "type": "revolute",
+      "parent": "base_link",
+      "child": "WR1_Link",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.1875
+        ],
+        "rpy": [
+          1.5707963267949,
+          -1.5707963267949,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -1.22,
+        "upper": 0.87,
+        "effort": 5.7,
+        "velocity": 1.03
+      }
+    },
+    {
+      "name": "WR2",
+      "type": "revolute",
+      "parent": "WR1_Link",
+      "child": "WR2_Link",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          1.5707963267949,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -0.7,
+        "upper": 0.7,
+        "effort": 3.4,
+        "velocity": 0.87
+      }
+    },
+    {
+      "name": "TH4",
+      "type": "revolute",
+      "parent": "WR2_Link",
+      "child": "TH4_Link",
+      "origin": {
+        "xyz": [
+          0.049263,
+          0.032252,
+          0.0035548
+        ],
+        "rpy": [
+          1.6748,
+          0.23369,
+          1.3332
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.745,
+        "effort": 0.98,
+        "velocity": 14.78
+      }
+    },
+    {
+      "name": "TH3",
+      "type": "revolute",
+      "parent": "TH4_Link",
+      "child": "TH3_Link",
+      "origin": {
+        "xyz": [
+          0.0147256410688029,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          1.09644519657446,
+          -0.0161070688807897,
+          0.00826965911280978
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.047,
+        "effort": 0.63,
+        "velocity": 7.52
+      }
+    },
+    {
+      "name": "TH2",
+      "type": "revolute",
+      "parent": "TH3_Link",
+      "child": "TH2_Link",
+      "origin": {
+        "xyz": [
+          0.0195000000000039,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.19198621771874
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.396,
+        "effort": 0.63,
+        "velocity": 7.52
+      }
+    },
+    {
+      "name": "TH1",
+      "type": "revolute",
+      "parent": "TH2_Link",
+      "child": "TH1_Link",
+      "origin": {
+        "xyz": [
+          0.0340000000000018,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.63,
+        "velocity": 7.52
+      }
+    },
+    {
+      "name": "FF4",
+      "type": "revolute",
+      "parent": "WR2_Link",
+      "child": "FF4_Link",
+      "origin": {
+        "xyz": [
+          0.119119388526289,
+          0.030668406951199,
+          -0.00905151076361814
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -0.35,
+        "upper": 0.35,
+        "effort": 0.6,
+        "velocity": 4.92
+      }
+    },
+    {
+      "name": "FF3",
+      "type": "revolute",
+      "parent": "FF4_Link",
+      "child": "FF3_Link",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          1.5707963267949,
+          -0.0872664625995472,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.87,
+        "velocity": 5.4
+      }
+    },
+    {
+      "name": "FF2",
+      "type": "revolute",
+      "parent": "FF3_Link",
+      "child": "FF2_Link",
+      "origin": {
+        "xyz": [
+          0.033,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.0872664625997708
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.57,
+        "velocity": 8.25
+      }
+    },
+    {
+      "name": "FF1",
+      "type": "revolute",
+      "parent": "FF2_Link",
+      "child": "FF1_Link",
+      "origin": {
+        "xyz": [
+          0.0269999999999985,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.57,
+        "velocity": 8.25
+      },
+      "mimic": {
+        "joint": "FF2",
+        "multiplier": 1.0,
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "MF4",
+      "type": "revolute",
+      "parent": "WR2_Link",
+      "child": "MF4_Link",
+      "origin": {
+        "xyz": [
+          0.125619388526289,
+          0.00816840695320034,
+          -0.012051510763624
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -0.35,
+        "upper": 0.35,
+        "effort": 0.6,
+        "velocity": 4.92
+      }
+    },
+    {
+      "name": "MF3",
+      "type": "revolute",
+      "parent": "MF4_Link",
+      "child": "MF3_Link",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          1.5707963267949,
+          -0.139626340159389,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.87,
+        "velocity": 5.4
+      }
+    },
+    {
+      "name": "MF2",
+      "type": "revolute",
+      "parent": "MF3_Link",
+      "child": "MF2_Link",
+      "origin": {
+        "xyz": [
+          0.0330000000000001,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.139626340159559
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.57,
+        "velocity": 8.25
+      }
+    },
+    {
+      "name": "MF1",
+      "type": "revolute",
+      "parent": "MF2_Link",
+      "child": "MF1_Link",
+      "origin": {
+        "xyz": [
+          0.027,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.57,
+        "velocity": 8.25
+      },
+      "mimic": {
+        "joint": "MF2",
+        "multiplier": 1.0,
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "RF4",
+      "type": "revolute",
+      "parent": "WR2_Link",
+      "child": "RF4_Link",
+      "origin": {
+        "xyz": [
+          0.119119388526308,
+          -0.0128315930448932,
+          -0.00955151076362479
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -0.35,
+        "upper": 0.35,
+        "effort": 0.6,
+        "velocity": 4.92
+      }
+    },
+    {
+      "name": "RF3",
+      "type": "revolute",
+      "parent": "RF4_Link",
+      "child": "RF3_Link",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          1.5707963267949,
+          -0.0872664625995117,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.87,
+        "velocity": 5.4
+      }
+    },
+    {
+      "name": "RF2",
+      "type": "revolute",
+      "parent": "RF3_Link",
+      "child": "RF2_Link",
+      "origin": {
+        "xyz": [
+          0.0329999999999998,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.0872664625996817
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.57,
+        "velocity": 8.25
+      }
+    },
+    {
+      "name": "RF1",
+      "type": "revolute",
+      "parent": "RF2_Link",
+      "child": "RF1_Link",
+      "origin": {
+        "xyz": [
+          0.027,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.57,
+        "velocity": 8.25
+      },
+      "mimic": {
+        "joint": "RF2",
+        "multiplier": 1.0,
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "LF5",
+      "type": "revolute",
+      "parent": "WR2_Link",
+      "child": "LF5_Link",
+      "origin": {
+        "xyz": [
+          0.0829683463059167,
+          -0.00799819795384056,
+          -0.000751510763608353
+        ],
+        "rpy": [
+          1.57079632679484,
+          -0.0435029998356938,
+          -0.89884456477662
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 0.52,
+        "effort": 0.63,
+        "velocity": 31.36
+      }
+    },
+    {
+      "name": "LF4",
+      "type": "revolute",
+      "parent": "LF5_Link",
+      "child": "LF4_Link",
+      "origin": {
+        "xyz": [
+          0.0307384411487224,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          -1.57079632679463,
+          0.898844564776622,
+          -0.0435029998356215
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -0.35,
+        "upper": 0.35,
+        "effort": 0.6,
+        "velocity": 4.92
+      }
+    },
+    {
+      "name": "LF3",
+      "type": "revolute",
+      "parent": "LF4_Link",
+      "child": "LF3_Link",
+      "origin": {
+        "xyz": [
+          0.000533986875760908,
+          0.0,
+          -0.00763679345645383
+        ],
+        "rpy": [
+          1.57079632679486,
+          -0.000333659774866261,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.89,
+        "velocity": 5.28
+      }
+    },
+    {
+      "name": "LF2",
+      "type": "revolute",
+      "parent": "LF3_Link",
+      "child": "LF2_Link",
+      "origin": {
+        "xyz": [
+          0.0312200296885503,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0714757132595939
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.39,
+        "velocity": 12.21
+      }
+    },
+    {
+      "name": "LF1",
+      "type": "revolute",
+      "parent": "LF2_Link",
+      "child": "LF1_Link",
+      "origin": {
+        "xyz": [
+          0.025,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "gltfAxis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": 0.0,
+        "upper": 1.57,
+        "effort": 0.39,
+        "velocity": 12.21
+      },
+      "mimic": {
+        "joint": "LF2",
+        "multiplier": 1.0,
+        "offset": 0.0
+      }
+    },
+    {
+      "name": "TCP",
+      "type": "fixed",
+      "parent": "WR2_Link",
+      "child": "TCP_Link",
+      "origin": {
+        "xyz": [
+          0.109919388526302,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "TH1_tip_joint",
+      "type": "fixed",
+      "parent": "TH1_Link",
+      "child": "TH1_tip",
+      "origin": {
+        "xyz": [
+          0.017,
+          -0.007,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "FF1_tip_joint",
+      "type": "fixed",
+      "parent": "FF1_Link",
+      "child": "FF1_tip",
+      "origin": {
+        "xyz": [
+          0.015,
+          -0.003,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "MF1_tip_joint",
+      "type": "fixed",
+      "parent": "MF1_Link",
+      "child": "MF1_tip",
+      "origin": {
+        "xyz": [
+          0.015,
+          -0.003,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "RF1_tip_joint",
+      "type": "fixed",
+      "parent": "RF1_Link",
+      "child": "RF1_tip",
+      "origin": {
+        "xyz": [
+          0.015,
+          -0.003,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "LF1_tip_joint",
+      "type": "fixed",
+      "parent": "LF1_Link",
+      "child": "LF1_tip",
+      "origin": {
+        "xyz": [
+          0.02,
+          -0.003,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "Wrist_Camera",
+      "type": "fixed",
+      "parent": "base_link",
+      "child": "Wrist_Camera_Link",
+      "origin": {
+        "xyz": [
+          0.03515193,
+          -0.00748841,
+          0.14946748
+        ],
+        "rpy": [
+          0.7854,
+          0.0,
+          1.5708
+        ]
+      }
+    },
+    {
+      "name": "Proximity_Sensor",
+      "type": "fixed",
+      "parent": "WR2_Link",
+      "child": "Proximity_Sensor_Link",
+      "origin": {
+        "xyz": [
+          0.07402,
+          0.0008,
+          0.00887
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.226
+        ]
+      }
+    }
+  ],
+  "tips": {
+    "TH": "TH1_tip",
+    "FF": "FF1_tip",
+    "MF": "MF1_tip",
+    "RF": "RF1_tip",
+    "LF": "LF1_tip"
+  },
+  "presets": {
+    "neutral": {
+      "WR1": 0,
+      "WR2": 0,
+      "TH4": 0,
+      "TH3": 0,
+      "TH2": 0,
+      "TH1": 0,
+      "FF4": 0,
+      "FF3": 0,
+      "FF2": 0,
+      "MF4": 0,
+      "MF3": 0,
+      "MF2": 0,
+      "RF4": 0,
+      "RF3": 0,
+      "RF2": 0,
+      "LF5": 0,
+      "LF4": 0,
+      "LF3": 0,
+      "LF2": 0
+    },
+    "curl": {
+      "WR1": 0.0,
+      "WR2": 0.0,
+      "TH4": 0.4886,
+      "TH3": 0.0,
+      "TH2": 0.39088,
+      "TH1": 0.4396,
+      "FF4": 0.0,
+      "FF3": 0.8478,
+      "FF2": 0.8478,
+      "MF4": 0.0,
+      "MF3": 0.8478,
+      "MF2": 0.8478,
+      "RF4": 0.0,
+      "RF3": 0.8478,
+      "RF2": 0.8478,
+      "LF5": 0.0,
+      "LF4": 0.0,
+      "LF3": 0.8478,
+      "LF2": 0.8478
+    },
+    "point": {
+      "WR1": 0.0,
+      "WR2": 0.0,
+      "TH4": 0.4886,
+      "TH3": 0.0,
+      "TH2": 0.39088,
+      "TH1": 0.4396,
+      "FF4": 0,
+      "FF3": 0,
+      "FF2": 0,
+      "MF4": 0.0,
+      "MF3": 0.8478,
+      "MF2": 0.8478,
+      "RF4": 0.0,
+      "RF3": 0.8478,
+      "RF2": 0.8478,
+      "LF5": 0.0,
+      "LF4": 0.0,
+      "LF3": 0.8478,
+      "LF2": 0.8478
+    }
+  },
+  "presetOrigin": "authored for visualization",
+  "sourceTriangles": 382449,
+  "view": {
+    "center": [
+      0.0438571535050869,
+      0.2008984386920929,
+      0.04967843368649483
+    ],
+    "direction": [
+      -0.9367566704750061,
+      0.22158318758010864,
+      0.2709020972251892
+    ],
+    "height": 0.40379686455707997
+  }
+}

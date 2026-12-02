@@ -1,0 +1,1376 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot
+  name="xynova_prima1_left">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.000809383012317137 -0.00422305453982473 0.0435881266450825"
+        rpy="0 0 0" />
+      <mass
+        value="0.0363878365127398" />
+      <inertia
+        ixx="2.6141031410902E-05"
+        ixy="-8.61120969362765E-07"
+        ixz="8.21277180892083E-07"
+        iyy="1.38065748164711E-05"
+        iyz="4.45542592039795E-06"
+        izz="1.45989179597889E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/base_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/base_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="TH5_Link">
+    <inertial>
+      <origin
+        xyz="0.000320400502133982 3.46944695195361E-18 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.00355146802510703" />
+      <inertia
+        ixx="1.24626775166603E-07"
+        ixy="-1.65436122507945E-23"
+        ixz="-1.27071659123625E-23"
+        iyy="1.31067282424676E-07"
+        iyz="8.23779306320736E-24"
+        izz="1.89030129658675E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH5_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <!-- <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH5_Link_collision.STL" />
+      </geometry>
+    </collision> -->
+  </link>
+  <joint
+    name="TH5"
+    type="revolute">
+      <origin
+        xyz="0.0055439 -0.024276 0.01398"
+        rpy="0 0 -1.3963" />
+      <parent
+        link="base_link" />
+      <child
+        link="TH5_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.34907"
+        upper="1.7453"
+        effort="0.301796673"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="TH4_Link">
+    <inertial>
+      <origin
+        xyz="0.0311447965530251 0.0257600519837637 0.0234132596938676"
+        rpy="0 0 0" />
+      <mass
+        value="0.0737358900347119" />
+      <inertia
+        ixx="9.20539803637323E-06"
+        ixy="-1.66333448139178E-06"
+        ixz="1.68705599298922E-06"
+        iyy="1.87585653604289E-05"
+        iyz="1.34913019660325E-06"
+        izz="1.85520392747064E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH4_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <!-- <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH4_Link_collision.STL" />
+      </geometry>
+    </collision> -->
+  </link>
+  <joint
+    name="TH4"
+    type="revolute">
+      <origin
+        xyz="0 -0.026914 0"
+        rpy="-1.5708 -1.1015 0" />
+      <parent
+        link="TH5_Link" />
+      <child
+        link="TH4_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.34907"
+        upper="0.34907"
+        effort="0.271579701"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="TH3_Link">
+    <inertial>
+      <origin
+        xyz="0.000320400502133993 0 3.46944695195361E-18"
+        rpy="0 0 0" />
+      <mass
+        value="0.00355146802510703" />
+      <inertia
+        ixx="1.24626775166603E-07"
+        ixy="-2.9778502051909E-23"
+        ixz="5.62482816536059E-23"
+        iyy="1.31067282424675E-07"
+        iyz="1.32348898008484E-23"
+        izz="1.89030129658675E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH3_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH3_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="TH3"
+    type="revolute">
+      <origin
+        xyz="0.050703 0.029077 0.019728"
+        rpy="2.1786 0.18396 0.12658" />
+      <parent
+        link="TH4_Link" />
+      <child
+        link="TH3_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.17453"
+        upper="1.3083"
+        effort="0.301796673"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="TH2_Link">
+    <inertial>
+      <origin
+        xyz="0.0244465236261139 -6.29523730105302E-05 -0.00240958088979442"
+        rpy="0 0 0" />
+      <mass
+        value="0.015258665888617" />
+      <inertia
+        ixx="7.76014245227312E-07"
+        ixy="2.11571787872394E-09"
+        ixz="1.65656202973501E-08"
+        iyy="1.2559790540244E-06"
+        iyz="3.38747478248351E-10"
+        izz="1.20238400114494E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH2_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH2_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="TH2"
+    type="revolute">
+      <origin
+        xyz="0 0.0025023 0"
+        rpy="-1.5708 0 0" />
+      <parent
+        link="TH3_Link" />
+      <child
+        link="TH2_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.34907"
+        upper="0.34907"
+        effort="0.271579701"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="TH1_Link">
+    <inertial>
+      <origin
+        xyz="0.0113626386579315 -0.00127178315079634 3.23149352901564E-07"
+        rpy="0 0 0" />
+      <mass
+        value="0.00824097301549682" />
+      <inertia
+        ixx="2.82313995321495E-07"
+        ixy="6.51541777993842E-08"
+        ixz="8.75400897153933E-12"
+        iyy="5.55897739448659E-07"
+        iyz="3.19763766273126E-12"
+        izz="4.6509559524356E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH1_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/TH1_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="TH1"
+    type="revolute">
+      <origin
+        xyz="0.038 0 0"
+        rpy="1.5708 0 0" />
+      <parent
+        link="TH2_Link" />
+      <child
+        link="TH1_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.17453"
+        upper="1.5708"
+        effort="0.188502028"
+        velocity="33.856347324" />
+  </joint>
+  <link
+    name="FF4_Link">
+    <inertial>
+      <origin
+        xyz="0.000320400502133986 6.93889390390723E-18 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.00355146802510703" />
+      <inertia
+        ixx="1.24626775166603E-07"
+        ixy="-1.84459428907231E-23"
+        ixz="-1.20330825823749E-23"
+        iyy="1.31067282424676E-07"
+        iyz="1.78606399375028E-24"
+        izz="1.89030129658675E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/FF4_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/FF4_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="FF4"
+    type="revolute">
+      <origin
+        xyz="-0.0031548 -0.028293 0.08833"
+        rpy="-1.5708 -1.5708 0" />
+      <parent
+        link="base_link" />
+      <child
+        link="FF4_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.5236"
+        upper="1.5708"
+        effort="0.301796673"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="FF3_Link">
+    <inertial>
+      <origin
+        xyz="0.0263001662528082 -8.9353203965848E-05 -0.00242681397412401"
+        rpy="0 0 0" />
+      <mass
+        value="0.0156842407275182" />
+      <inertia
+        ixx="7.73086662181659E-07"
+        ixy="3.20239067755778E-09"
+        ixz="9.92235325252773E-09"
+        iyy="1.35685149809327E-06"
+        iyz="4.91183310263878E-11"
+        izz="1.28211646218354E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/FF3_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/FF3_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="FF3"
+    type="revolute">
+      <origin
+        xyz="0 0.0025023 0"
+        rpy="-1.5708 0 0" />
+      <parent
+        link="FF4_Link" />
+      <child
+        link="FF3_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.17453"
+        upper="0.5236"
+        effort="0.271579701"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="FF2_Link">
+    <inertial>
+      <origin
+        xyz="0.0131038552100103 -0.00190678923044574 3.13038040470268E-05"
+        rpy="0 0 0" />
+      <mass
+        value="0.00915805140046089" />
+      <inertia
+        ixx="3.94677247361652E-07"
+        ixy="3.09634506574159E-08"
+        ixz="-1.51979860479108E-11"
+        iyy="6.81693380916965E-07"
+        iyz="2.43862956398867E-12"
+        izz="6.71837877758837E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/FF2_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/FF2_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="FF2"
+    type="revolute">
+      <origin
+        xyz="0.041 0 0"
+        rpy="1.5708 -0.044458 0" />
+      <parent
+        link="FF3_Link" />
+      <child
+        link="FF2_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.34907"
+        upper="1.8326"
+        effort="0.188502028"
+        velocity="21.750533303" />
+  </joint>
+  <link
+    name="FF1_Link">
+    <inertial>
+      <origin
+        xyz="0.00957495745647469 -0.00239878670303972 5.14967621809137E-08"
+        rpy="0 0 0" />
+      <mass
+        value="0.00536744413654376" />
+      <inertia
+        ixx="1.48272889073844E-07"
+        ixy="3.68059977476142E-08"
+        ixz="-4.61355646383784E-12"
+        iyy="2.53447513579908E-07"
+        iyz="5.86689037812101E-12"
+        izz="2.14198723387984E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/FF1_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/FF1_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="FF1"
+    type="revolute">
+      <origin
+        xyz="0.027001 0 0"
+        rpy="0 0 0" />
+      <parent
+        link="FF2_Link" />
+      <child
+        link="FF1_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.17453"
+        upper="1.5708"
+        effort="0.097680754"
+        velocity="33.856347324" />
+  </joint>
+  <link
+    name="MF4_Link">
+    <inertial>
+      <origin
+        xyz="0.000320400502133986 -6.93889390390723E-18 -1.51788304147971E-18"
+        rpy="0 0 0" />
+      <mass
+        value="0.00355146802510703" />
+      <inertia
+        ixx="1.24626775166603E-07"
+        ixy="-1.45354770728504E-24"
+        ixz="-3.58507310590536E-24"
+        iyy="1.31067282424676E-07"
+        iyz="1.63002785803498E-24"
+        izz="1.89030129658675E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/MF4_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/MF4_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="MF4"
+    type="revolute">
+      <origin
+        xyz="-0.0044548 -0.0082928 0.09133"
+        rpy="-1.5708 -1.5708 0" />
+      <parent
+        link="base_link" />
+      <child
+        link="MF4_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.5236"
+        upper="1.5708"
+        effort="0.301796673"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="MF3_Link">
+    <inertial>
+      <origin
+        xyz="0.0286536268208414 -6.75506763500252E-05 -0.00244949620597825"
+        rpy="0 0 0" />
+      <mass
+        value="0.0172913348085896" />
+      <inertia
+        ixx="8.73657528567194E-07"
+        ixy="-1.64154844333589E-10"
+        ixz="1.23152882045536E-08"
+        iyy="1.69846679159659E-06"
+        iyz="7.51434754470102E-11"
+        izz="1.60636635166975E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/MF3_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/MF3_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="MF3"
+    type="revolute">
+      <origin
+        xyz="0 0.0025023 0"
+        rpy="-1.5708 0 0" />
+      <parent
+        link="MF4_Link" />
+      <child
+        link="MF3_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.34907"
+        upper="0.34907"
+        effort="0.271579701"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="MF2_Link">
+    <inertial>
+      <origin
+        xyz="0.0131038552100087 -0.00190678923045666 3.13038040470072E-05"
+        rpy="0 0 0" />
+      <mass
+        value="0.00915805140046088" />
+      <inertia
+        ixx="3.94677247361702E-07"
+        ixy="3.09634506576555E-08"
+        ixz="-1.51979860482431E-11"
+        iyy="6.81693380916913E-07"
+        iyz="2.43862956376618E-12"
+        izz="6.71837877758836E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/MF2_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/MF2_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="MF2"
+    type="revolute">
+      <origin
+        xyz="0.045 0 0"
+        rpy="1.5708 -0.044458 0" />
+      <parent
+        link="MF3_Link" />
+      <child
+        link="MF2_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.34907"
+        upper="1.8326"
+        effort="0.188502028"
+        velocity="21.750533303" />
+  </joint>
+  <link
+    name="MF1_Link">
+    <inertial>
+      <origin
+        xyz="0.00957495729544497 -0.00239878675846626 5.16070434305408E-08"
+        rpy="0 0 0" />
+      <mass
+        value="0.00536744403492024" />
+      <inertia
+        ixx="1.48272884876599E-07"
+        ixy="3.68060032700256E-08"
+        ixz="-4.62133146963546E-12"
+        iyy="2.53447493598515E-07"
+        iyz="5.86362676055473E-12"
+        izz="2.14198704045808E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/MF1_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/MF1_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="MF1"
+    type="revolute">
+      <origin
+        xyz="0.027001 0 0"
+        rpy="0 0 0" />
+      <parent
+        link="MF2_Link" />
+      <child
+        link="MF1_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.17453"
+        upper="1.5708"
+        effort="0.097680754"
+        velocity="33.856347324" />
+  </joint>
+  <link
+    name="RF4_Link">
+    <inertial>
+      <origin
+        xyz="0.000320400502133986 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.00355146802510703" />
+      <inertia
+        ixx="1.24626775166603E-07"
+        ixy="-1.0103422830942E-23"
+        ixz="6.17637149049905E-24"
+        iyy="1.31067282424676E-07"
+        iyz="7.99464448517565E-24"
+        izz="1.89030129658675E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/RF4_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/RF4_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="RF4"
+    type="revolute">
+      <origin
+        xyz="-0.0024548 0.011707 0.08833"
+        rpy="-1.5708 -1.5708 0" />
+      <parent
+        link="base_link" />
+      <child
+        link="RF4_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.5236"
+        upper="1.5708"
+        effort="0.301796673"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="RF3_Link">
+    <inertial>
+      <origin
+        xyz="0.0263411226869151 -7.4283104597641E-05 -0.00242740614258917"
+        rpy="0 0 0" />
+      <mass
+        value="0.0156343468107594" />
+      <inertia
+        ixx="7.72387040150999E-07"
+        ixy="-9.19629395779721E-11"
+        ixz="9.95826875708188E-09"
+        iyy="1.35100147625271E-06"
+        iyz="4.70095293306512E-11"
+        izz="1.27578639920506E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/RF3_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/RF3_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="RF3"
+    type="revolute">
+      <origin
+        xyz="0 0.0025023 0"
+        rpy="-1.5708 0 0" />
+      <parent
+        link="RF4_Link" />
+      <child
+        link="RF3_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.34907"
+        upper="0.34907"
+        effort="0.271579701"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="RF2_Link">
+    <inertial>
+      <origin
+        xyz="0.0131038552100102 -0.00190678923044646 3.13038040470962E-05"
+        rpy="0 0 0" />
+      <mass
+        value="0.00915805140046086" />
+      <inertia
+        ixx="3.94677247361653E-07"
+        ixy="3.09634506574313E-08"
+        ixz="-1.51979860477698E-11"
+        iyy="6.81693380916959E-07"
+        iyz="2.43862956358084E-12"
+        izz="6.71837877758834E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/RF2_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/RF2_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="RF2"
+    type="revolute">
+      <origin
+        xyz="0.041 0 0"
+        rpy="1.5708 -0.044458 0" />
+      <parent
+        link="RF3_Link" />
+      <child
+        link="RF2_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.34907"
+        upper="1.8326"
+        effort="0.188502028"
+        velocity="21.750533303" />
+  </joint>
+  <link
+    name="RF1_Link">
+    <inertial>
+      <origin
+        xyz="0.00957495729596611 -0.00239878675953161 5.16068969988459E-08"
+        rpy="0 0 0" />
+      <mass
+        value="0.00536744403518231" />
+      <inertia
+        ixx="1.48272884881575E-07"
+        ixy="3.68060032822665E-08"
+        ixz="-4.62131892620455E-12"
+        iyy="2.53447493664095E-07"
+        iyz="5.86362428863033E-12"
+        izz="2.14198704111325E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/RF1_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/RF1_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="RF1"
+    type="revolute">
+      <origin
+        xyz="0.027001 0 0"
+        rpy="0 0 0" />
+      <parent
+        link="RF2_Link" />
+      <child
+        link="RF1_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.17453"
+        upper="1.5708"
+        effort="0.097680754"
+        velocity="33.856347324" />
+  </joint>
+  <link
+    name="LF5_Link">
+    <inertial>
+      <origin
+        xyz="0.00962116182694737 0.0263245409789593 0.0314133237856776"
+        rpy="0 0 0" />
+      <mass
+        value="0.00811097690344734" />
+      <inertia
+        ixx="1.45124011849732E-06"
+        ixy="-7.40690686188348E-08"
+        ixz="2.69110778548745E-07"
+        iyy="2.15677011463863E-06"
+        iyz="2.88118694326679E-07"
+        izz="1.42901087056505E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF5_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF5_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LF5"
+    type="revolute">
+      <origin
+        xyz="0.0092702 -0.00042513 0.07833"
+        rpy="2.7391 0 -3.1416" />
+      <parent
+        link="base_link" />
+      <child
+        link="LF5_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="0"
+        upper="0.5236"
+        effort="0.082139541"
+        velocity="41.976996076" />
+  </joint>
+  <link
+    name="LF4_Link">
+    <inertial>
+      <origin
+        xyz="0.000320400502133986 0 6.93889390390723E-18"
+        rpy="0 0 0" />
+      <mass
+        value="0.00355146802510703" />
+      <inertia
+        ixx="1.24626775166603E-07"
+        ixy="-1.95348196998234E-23"
+        ixz="3.02168862422772E-22"
+        iyy="1.31067282424676E-07"
+        iyz="2.49548407432069E-23"
+        izz="1.89030129658675E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF4_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF4_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LF4"
+    type="revolute">
+      <origin
+        xyz="0.009425 0.030485 0.012977"
+        rpy="0 1.1683 1.5708" />
+      <parent
+        link="LF5_Link" />
+      <child
+        link="LF4_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.5236"
+        upper="1.5708"
+        effort="0.301796673"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="LF3_Link">
+    <inertial>
+      <origin
+        xyz="0.0229202560682005 -1.4397241110374E-05 -0.00352033447923465"
+        rpy="0 0 0" />
+      <mass
+        value="0.00931479059198978" />
+      <inertia
+        ixx="4.80517397374417E-07"
+        ixy="-2.48795588546199E-09"
+        ixz="3.07421283010475E-08"
+        iyy="5.57839394543261E-07"
+        iyz="8.24502699222299E-12"
+        izz="5.03099756767417E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF3_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF3_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LF3"
+    type="revolute">
+      <origin
+        xyz="0 0.0033523 0"
+        rpy="-1.5708 0 0" />
+      <parent
+        link="LF4_Link" />
+      <child
+        link="LF3_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.5236"
+        upper="0.17453"
+        effort="0.271579701"
+        velocity="21.827232010" />
+  </joint>
+  <link
+    name="LF2_Link">
+    <inertial>
+      <origin
+        xyz="0.0132499963842958 -0.00239776756243404 3.27001629931642E-05"
+        rpy="0 0 0" />
+      <mass
+        value="0.00867912963161017" />
+      <inertia
+        ixx="3.80757301350797E-07"
+        ixy="3.01047295215516E-08"
+        ixz="5.02944707341022E-12"
+        iyy="5.7085536510394E-07"
+        iyz="-3.16171956936721E-12"
+        izz="5.69591242892261E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF2_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF2_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LF2"
+    type="revolute">
+      <origin
+        xyz="0.035 0 0"
+        rpy="1.5708 0 0" />
+      <parent
+        link="LF3_Link" />
+      <child
+        link="LF2_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.34907"
+        upper="1.8326"
+        effort="0.188502028"
+        velocity="21.750533303" />
+  </joint>
+  <link
+    name="LF1_Link">
+    <inertial>
+      <origin
+        xyz="0.00967210552367161 -0.00197087794275237 5.16089775429163E-08"
+        rpy="0 0 0" />
+      <mass
+        value="0.00536744403492026" />
+      <inertia
+        ixx="1.4521232575085E-07"
+        ixy="3.19909635058072E-08"
+        ixz="-4.87736169514209E-12"
+        iyy="2.56508052724267E-07"
+        iyz="5.65244780824766E-12"
+        izz="2.14198704045809E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF1_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://xynova_prima1/meshes/left/LF1_Link_collision.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LF1"
+    type="revolute">
+      <origin
+        xyz="0.025999 0 0"
+        rpy="0 0 0" />
+      <parent
+        link="LF2_Link" />
+      <child
+        link="LF1_Link" />
+      <axis
+        xyz="0 0 1" />
+      <limit
+        lower="-0.17453"
+        upper="1.5708"
+        effort="0.097680754"
+        velocity="33.856347324" />
+  </joint>
+<!-- Fingertip links for DexPilot retargeting -->
+  <link name="TH1_tip">
+    <inertial>
+      <mass value="0.0001" />
+      <inertia ixx="1e-9" ixy="0.0" ixz="0.0" iyy="1e-9" iyz="0.0" izz="1e-9" />
+    </inertial>
+  </link>
+  <joint name="TH1_tip_joint" type="fixed">
+    <parent link="TH1_Link" />
+    <child link="TH1_tip" />
+    <origin xyz="0.017 0.0 0.0" rpy="0 0 0" />
+  </joint>
+  <link name="FF1_tip">
+    <inertial>
+      <mass value="0.0001" />
+      <inertia ixx="1e-9" ixy="0.0" ixz="0.0" iyy="1e-9" iyz="0.0" izz="1e-9" />
+    </inertial>
+  </link>
+  <joint name="FF1_tip_joint" type="fixed">
+    <parent link="FF1_Link" />
+    <child link="FF1_tip" />
+    <origin xyz="0.018 0.004 0.0" rpy="0 0 0" />
+  </joint>
+  <link name="MF1_tip">
+    <inertial>
+      <mass value="0.0001" />
+      <inertia ixx="1e-9" ixy="0.0" ixz="0.0" iyy="1e-9" iyz="0.0" izz="1e-9" />
+    </inertial>
+  </link>
+  <joint name="MF1_tip_joint" type="fixed">
+    <parent link="MF1_Link" />
+    <child link="MF1_tip" />
+    <origin xyz="0.018 0.004 0.0" rpy="0 0 0" />
+  </joint>
+  <link name="RF1_tip">
+    <inertial>
+      <mass value="0.0001" />
+      <inertia ixx="1e-9" ixy="0.0" ixz="0.0" iyy="1e-9" iyz="0.0" izz="1e-9" />
+    </inertial>
+  </link>
+  <joint name="RF1_tip_joint" type="fixed">
+    <parent link="RF1_Link" />
+    <child link="RF1_tip" />
+    <origin xyz="0.018 0.004 0.0" rpy="0 0 0" />
+  </joint>
+  <link name="LF1_tip">
+    <inertial>
+      <mass value="0.0001" />
+      <inertia ixx="1e-9" ixy="0.0" ixz="0.0" iyy="1e-9" iyz="0.0" izz="1e-9" />
+    </inertial>
+  </link>
+  <joint name="LF1_tip_joint" type="fixed">
+    <parent link="LF1_Link" />
+    <child link="LF1_tip" />
+    <origin xyz="0.018 0.004 0.0" rpy="0 0 0" />
+  </joint>
+</robot>

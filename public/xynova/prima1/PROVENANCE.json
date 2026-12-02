@@ -1,0 +1,32 @@
+{
+  "model": "Prima1",
+  "tag": "URDF-V1.0.2",
+  "release": "https://github.com/xynova-tech/Prima1/releases/tag/URDF-V1.0.2",
+  "archive": "Prima1_Urdf-V1.0.2.zip",
+  "sha256": "b631906a27713a71cfd1e9bbaf40b663f7c198c602aca2775e7e2d66333f55ed",
+  "repairs": [
+    {
+      "file": "meshes/right/RF3_Link.STL",
+      "source": "usd/xynova_prima1_right/payloads/geometries.usd",
+      "prim": "/Geometries/RF3_Link/RF3_Link",
+      "totalFaces": 1612,
+      "replacedFaces": 83,
+      "firstFace": 653,
+      "lastFace": 735,
+      "originalSHA256": "492bd84cf0e1491f131e8873c9fc5f410aaec6b913022344bdf3c0491150b02e",
+      "repairedSHA256": "f9f231b5beecebbbffac615c7e03684f14bd28e98b99253fa68143b3e6ae704b"
+    },
+    {
+      "file": "meshes/left/LF1_Link_collision.STL",
+      "source": "usd/xynova_prima1_left/payloads/geometries.usd",
+      "prim": "/Geometries/LF1_Link/LF1_Link",
+      "totalFaces": 5318,
+      "replacedFaces": 82,
+      "firstFace": 4340,
+      "lastFace": 4421,
+      "originalSHA256": "7374602cf42eb51f994997eba8d1d2a4b05a0e9a7b0ccdb5804e0a02cc65c826",
+      "repairedSHA256": "5996ed16b1ae24406a504f25279ce59634bcb697426d5ff7f83130814dbdb0d2"
+    }
+  ],
+  "changes": "URDF unchanged. Three damaged STL blocks across the two packages restored from the matching release USD. Blender/GLB use indexed meshes, authored studio finishes and joint controllers."
+}

@@ -1,0 +1,21 @@
+{
+  "model": "Flex2",
+  "tag": "Urdf-V1.1.0",
+  "release": "https://github.com/xynova-tech/Flex2/releases/tag/Urdf-V1.1.0",
+  "archive": "Xynova_Hand_Flex2_Urdf-V1.1.0.zip",
+  "sha256": "ae9c7f8a48d0df083197ec94c2d9de71326d6214287bca1ada3c9aab47a242d3",
+  "repairs": [
+    {
+      "file": "meshes/left/base_Link.STL",
+      "source": "usd/xynova_flex2_left/payloads/geometries.usd",
+      "prim": "/Geometries/base_Link/base_Link",
+      "totalFaces": 47196,
+      "replacedFaces": 83,
+      "firstFace": 9828,
+      "lastFace": 9910,
+      "originalSHA256": "0872efd08483bfaa2569bf430156338be3c4597f217cf46e4e0521b82e082410",
+      "repairedSHA256": "8feac4e088f7cc2d0cc4a29d59411454b0ea34832188bada3b05a8f175d73588"
+    }
+  ],
+  "changes": "URDF unchanged. Three damaged STL blocks across the two packages restored from the matching release USD. Blender/GLB use indexed meshes, authored studio finishes and joint controllers."
+}

@@ -1,0 +1,42 @@
+{
+  "flex2-left": {
+    "poses": 49,
+    "links": 32,
+    "sourceTriangles": 382449,
+    "triangles": 215859,
+    "bytes": 4861864,
+    "maxLinkPositionErrorM": 1.1262843965038494e-07,
+    "maxRotationMatrixElementError": 6.556510925292969e-07,
+    "maxVertexToSurfaceDistanceM": 8.919209358282387e-05
+  },
+  "flex2-right": {
+    "poses": 49,
+    "links": 32,
+    "sourceTriangles": 379963,
+    "triangles": 202889,
+    "bytes": 4472800,
+    "maxLinkPositionErrorM": 1.3333208984265686e-07,
+    "maxRotationMatrixElementError": 5.960464477539062e-07,
+    "maxVertexToSurfaceDistanceM": 9.770980977918953e-05
+  },
+  "prima1-left": {
+    "poses": 55,
+    "links": 28,
+    "sourceTriangles": 79372,
+    "triangles": 55547,
+    "bytes": 1102808,
+    "maxLinkPositionErrorM": 6.150255717746562e-08,
+    "maxRotationMatrixElementError": 7.152557373046875e-07,
+    "maxVertexToSurfaceDistanceM": 4.218770482111722e-05
+  },
+  "prima1-right": {
+    "poses": 55,
+    "links": 28,
+    "sourceTriangles": 77475,
+    "triangles": 54210,
+    "bytes": 1070204,
+    "maxLinkPositionErrorM": 1.1506263324231283e-07,
+    "maxRotationMatrixElementError": 1.4603137969970703e-06,
+    "maxVertexToSurfaceDistanceM": 4.087180786882527e-05
+  }
+}

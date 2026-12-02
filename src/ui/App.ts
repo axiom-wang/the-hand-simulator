@@ -140,7 +140,7 @@ export class App {
     return h(
       'div.screen.title',
       h('div.corner.tl', h('span', h('b', 'THE HAND SIMULATOR')), h('span', '一个关于手的实验')),
-      h('div.corner.tr.hit', h('button.chip', { onclick: () => this.showAbout() }, '关于 ABOUT'), this.soundChip()),
+      h('div.corner.tr.hit', h('a.chip', { href: './xynova.html' }, '灵巧手资产库 ↗'), h('button.chip', { onclick: () => this.showAbout() }, '关于 ABOUT'), this.soundChip()),
       h(
         'div.left',
         h('div.label.rv', 'N°00 — 给人类的灵巧手测验'),
