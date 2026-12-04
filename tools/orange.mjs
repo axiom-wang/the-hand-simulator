@@ -1,6 +1,6 @@
 // Orange task play-tests: node tools/orange.mjs <hand> <scenario> [outprefix]
 import { chromium } from 'playwright-core';
-const [hand = 'tendon', scenario = 'look', prefix = '/tmp/orange/o'] = process.argv.slice(2);
+const [hand = 'flex2', scenario = 'look', prefix = '/tmp/orange/o'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];

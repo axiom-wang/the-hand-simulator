@@ -119,34 +119,34 @@ interface AnthroCfg {
   tune: RigTuning;
 }
 
-const ANTHRO: Record<'bionic' | 'tendon', AnthroCfg> = {
-  bionic: {
-    web: [0.05, 0.08, 0.008],
-    tip: [-0.022, 0.212, 0.14],
-    pivot: [0.044, 0.104, 0.026],
+const ANTHRO: Record<'prima1' | 'flex2', AnthroCfg> = {
+  prima1: {
+    web: [0.041, 0.081, 0.010],
+    tip: [-0.023, 0.210, 0.133],
+    pivot: [0.042, 0.100, 0.024],
     bOff: 0.007,
     gMax: 0.046,
     thumbOpp: 0.2,
     thumbCurl: 0.55,
     thumbFlex: [0.19, 0.29, 0.33],
     tuck: 0.74,
-    curlLo: 0.236,
-    curlHi: 0.5,
+    curlLo: 0.01,
+    curlHi: 0.40,
     midExtra: 0.03,
     tune: { fMax: 99, fSeat: 0.12, cAcc: 0.02, wob: { f: 14, zeta: 0.4, gain: 0 }, sway: null, slop: 0.05, backlash: 0.0012 },
   },
-  tendon: {
-    web: [0.05, 0.08, 0.008],
-    tip: [-0.022, 0.212, 0.14],
-    pivot: [0.044, 0.104, 0.026],
+  flex2: {
+    web: [0.044, 0.102, 0.010],
+    tip: [-0.023, 0.231, 0.141],
+    pivot: [0.045, 0.124, 0.026],
     bOff: 0.007,
     gMax: 0.046,
     thumbOpp: 0.2,
     thumbCurl: 0.36,
     thumbFlex: [0.35, 0.59, 0.65],
     tuck: 0.74,
-    curlLo: 0.256,
-    curlHi: 0.557,
+    curlLo: 0.02,
+    curlHi: 0.33,
     midExtra: 0.03,
     tune: { fMax: 99, fSeat: 0.12, cAcc: 0.02, wob: { f: 16, zeta: 0.4, gain: 0 }, sway: null, slop: 0.0, backlash: 0 },
   },
@@ -184,7 +184,7 @@ export class AnthroRig extends Rig {
   constructor(hand: RobotHand) {
     super(hand);
     this.id = hand.spec.id;
-    this.cfg = ANTHRO[this.id === 'tendon' ? 'tendon' : 'bionic'];
+    this.cfg = ANTHRO[this.id === 'flex2' ? 'flex2' : 'prima1'];
     const ci = hand.chains.findIndex((c) => c.name === 'index');
     const cm = hand.chains.findIndex((c) => c.name === 'middle');
     const flexJ = (ch: number) => hand.chains[ch].joints.filter((_, k) => hand.chains[ch].weights[k] > 0);
@@ -367,7 +367,7 @@ export class AnthroRig extends Rig {
     for (const f of [1, 2]) {
       const raw = p.curl[f];
       const cc = remap(raw);
-      // keep a little of the player's own joint-by-joint shape (TX-20 copies every joint)
+      // keep a little of the player's own joint-by-joint shape
       const dev = [p.flex[f * 3] - raw * 1.3, p.flex[f * 3 + 1] - raw * 1.45, p.flex[f * 3 + 2] - raw * 1.0];
       p.curl[f] = cc;
       p.flex[f * 3] = cc * 1.3 + dev[0] * 0.25;

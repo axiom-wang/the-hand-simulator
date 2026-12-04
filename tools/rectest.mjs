@@ -7,7 +7,7 @@ await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
 await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
 await page.waitForTimeout(800);
 const r = await page.evaluate(async () => {
-  const a = window.__app; a.startMouse(); a.taskId = 'egg'; a.handId = 'bionic'; a.startTask();
+  const a = window.__app; a.startMouse(); a.taskId = 'egg'; a.handId = 'prima1'; a.startTask();
   await new Promise((r) => setTimeout(r, 800));
   const ok = a.recorder.start(null, 'test');
   await new Promise((r) => setTimeout(r, 2000));

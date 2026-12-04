@@ -309,30 +309,6 @@ function renderFiber(sr: number) {
   return out;
 }
 
-/** Tendon creak: stick–slip impulse train (rate wobbling 25–85 Hz) through two wooden resonances. */
-function renderCreak(sr: number) {
-  const len = 0.5;
-  const n = Math.floor(len * sr);
-  const exc = new Float32Array(n);
-  for (let t = 0.01; t < len - 0.01; t += 1 / (55 + 30 * Math.sin(TAU * 2.5 * t) + rnd(-10, 10))) {
-    const a = Math.pow(Math.sin((Math.PI * t) / len), 1.5) * rnd(0.6, 1);
-    const i = Math.floor(t * sr);
-    exc[i] += a;
-    exc[i + 1] -= a * 0.6;
-  }
-  const d = new Float32Array(n);
-  const r1 = new Bq(sr).set('bp', 720, 9);
-  const r2 = new Bq(sr).set('bp', 1650, 7);
-  const hp = new Bq(sr).set('hp', 300, 0.7);
-  for (let i = 0; i < n; i++) {
-    const x = exc[i];
-    d[i] = hp.run(r1.run(x) + r2.run(x) * 0.6);
-  }
-  fadeTail(d, Math.floor(0.02 * sr));
-  norm(d, 0.9);
-  return d;
-}
-
 /**
  * Egg breaking: a front-loaded cluster of shell fractures + crumble noise, a soft membrane thump,
  * then the wet splat (noise through a band-pass collapsing 1.8 kHz → 320 Hz) and a few sticky bubbles.
@@ -821,7 +797,6 @@ export class AudioEngine {
         this.ensureJanitor();
       }
       const t = g.ctx.currentTime;
-      const dt = clamp(t - v.tPrev, 0, 0.1);
       v.tPrev = t;
       const sn = Math.min(s, 3) / 1.5;
       const lvl = s < 0.015 ? 0 : Math.pow(Math.min(1, s / 1.2), 0.75) * (0.85 + 0.3 * ld);
@@ -838,16 +813,6 @@ export class AudioEngine {
           }
         } else if (v.moving && s < 0.04) {
           v.moving = false;
-        }
-      } else if (hand === 'tendon' && ld > 0.5 && s > 0.03) {
-        // very faint, occasional tendon creak under load (Poisson, ≥350 ms apart)
-        const rate = (ld - 0.5) * 2 * (0.25 + Math.min(s, 1)) * 0.9;
-        if (Math.random() < rate * dt && this.gate('creak', 350)) {
-          const buf = this.lazy(g, 'creak', 2, renderCreak);
-          const dur = rnd(0.12, 0.3);
-          this.play(g, buf, g.servo, t + 0.003, rnd(0.015, 0.035) * (0.5 + ld), {
-            rate: rnd(0.75, 1.3), offset: rnd(0, Math.max(0, buf.duration - dur * 1.3)), dur,
-          });
         }
       }
     } catch {
@@ -1472,7 +1437,6 @@ export class AudioEngine {
     const jobs: (() => void)[] = [
       () => this.lazy(g, 'crackle', 1, renderCrackle),
       () => this.lazy(g, 'fiber', 1, renderFiber),
-      () => this.lazy(g, 'creak', 2, renderCreak),
     ];
     for (const m of Object.keys(MAT) as PropMaterial[]) jobs.push(() => this.bank(g, m));
     jobs.push(
@@ -1831,7 +1795,7 @@ export class AudioEngine {
         };
         break;
       }
-      case 'bionic': {
+      case 'prima1': {
         // Micro brushed DC motors + linkages: sawtooth commutation buzz through two narrow formants
         // (≈1.25 k / 2.7 kHz → nasal) over a little low body, plus brush noise amplitude-modulated
         // by the rotation itself. Mid pitch.
@@ -1855,10 +1819,8 @@ export class AudioEngine {
         };
         break;
       }
-      default: {
-        // Tendon (many motors + tendons): smooth, low, refined whirr — two slightly detuned sines
-        // (several motors → slow beating), a soft 2nd-harmonic triangle, gently low-passed, and a
-        // low-passed slide of air/tendon. (Occasional creak under load: see servo()).
+      case 'flex2': {
+        // Slightly detuned tones distinguish the Flex 2 servo voice.
         const a = osc('sine', 120);
         const b = osc('sine', 121.4);
         const h = osc('triangle', 240);

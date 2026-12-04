@@ -1,7 +1,7 @@
 // Shared headless-Chrome harness for the chopsticks task tests.
 import { chromium } from 'playwright-core';
 
-export async function open({ task = 'chopsticks', hand = 'bionic', w = 1440, h = 900 } = {}) {
+export async function open({ task = 'chopsticks', hand = 'prima1', w = 1440, h = 900 } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   const logs = [];

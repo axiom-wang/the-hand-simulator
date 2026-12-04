@@ -4,7 +4,7 @@
 // The game loop is paused and the bot steps the simulation itself (same order as Game.updateTask),
 // steering the *tips* of the chopsticks.
 import { open } from './harness.mjs';
-const [hand = 'bionic', style = 'careful', out = '/tmp/cs/bot', maxT = '150', shots = '1'] = process.argv.slice(2);
+const [hand = 'prima1', style = 'careful', out = '/tmp/cs/bot', maxT = '150', shots = '1'] = process.argv.slice(2);
 const { browser, page, logs } = await open({ hand });
 await page.waitForTimeout(600);
 await page.evaluate(([style]) => {

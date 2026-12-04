@@ -43,11 +43,10 @@ third-party CDNs and **camera frames never leave the browser**.
 |---|---|---|---|
 | **PX-1** 钳 | parallel gripper | 1 | strong, precise, blind: no force sensing, so the egg is a gamble |
 | **SF-3** 软 | pneumatic soft gripper | 1 | gentle by construction, but slow and weak; no fingernails, no thumb |
-| **BX-6** 仿 | linkage bionic hand | 6 | looks like a hand, but each finger has one motor and no sideways joint |
-| **TX-20** 腱 | tendon-driven dexterous hand | 20 | copies every joint — including your tremor; springy, fast, weak |
+| **[Prima 1](docs/xynova/README.md)** | Xynova anthropomorphic hand | 22 | independent finger flexion and sideways motion |
+| **[Flex 2](docs/xynova/README.md)** | Xynova anthropomorphic hand | 19 | 17 active hand joints, four coupled distal joints and two wrists held at zero |
 
-The differences are mechanical, not cosmetic: joint coupling, actuator dynamics (rate / pneumatic lag /
-tendon spring), force limits, stiffness, friction and the sensing available to the HUD all differ.
+The differences are mechanical, not cosmetic: joint coupling, actuator dynamics (rate / pneumatic lag), force limits, stiffness, friction and the sensing available to the HUD all differ.
 
 ## How it works
 

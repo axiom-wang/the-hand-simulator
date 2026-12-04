@@ -352,7 +352,8 @@ export class HandPhysics {
   /** minimum clearance of chain links at depth ≥ fromDepth against obstacles */
   private clearance(chain: Chain, fromDepth: number, obstacles: Obstacle[]): number {
     const hand = this.hand!;
-    hand.joints[chain.joints[fromDepth]].node.updateWorldMatrix(false, true);
+    const root = fromDepth === 0 ? chain.root : hand.joints[chain.joints[fromDepth]].node;
+    root.updateWorldMatrix(true, true);
     let min = Infinity;
     for (const li of chain.links) {
       const link = hand.links[li];

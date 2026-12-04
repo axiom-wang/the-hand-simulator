@@ -1,3 +1,4 @@
+import { loadXynovaHands } from '../hands/xynova';
 import * as THREE from 'three';
 import { Stage } from '../render/stage';
 import { getMaterials } from '../render/materials';
@@ -11,13 +12,14 @@ const params = new URLSearchParams(location.search);
 const only = params.get('hand');
 const view = params.get('view') ?? 'front';
 const hands: RobotHand[] = [];
-const ids = only ? [only as any] : HAND_ORDER;
+await loadXynovaHands();
+const ids = only ? HAND_ORDER.filter(id => id === only) : HAND_ORDER;
 ids.forEach((id, i) => {
-  const h = new RobotHand(HAND_SPECS[id as keyof typeof HAND_SPECS], mats);
+  const h = new RobotHand(HAND_SPECS[id], mats);
   h.setChirality(params.get('left') ? -1 : 1);
   const x = (i - (ids.length - 1) / 2) * 0.17;
   h.root.position.set(x, 0.09, 0);
-  if (HAND_SPECS[id as keyof typeof HAND_SPECS].form === 'claw') h.root.rotation.set(-Math.PI / 2, 0, 0), h.root.position.y = 0.16;
+  if (HAND_SPECS[id].form === 'claw') h.root.rotation.set(-Math.PI / 2, 0, 0), h.root.position.y = 0.16;
   stage.scene.add(h.root);
   hands.push(h);
 });

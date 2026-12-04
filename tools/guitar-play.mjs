@@ -3,7 +3,7 @@
 //   mode: clean | sloppy | high | deep | idle
 //   depthMm: how far the hand's lowest point goes below the top of the strings
 import { chromium } from 'playwright-core';
-const [hand = 'tendon', mode = 'clean', depthMm = '5', prefix = '/tmp/gtr/play'] = process.argv.slice(2);
+const [hand = 'flex2', mode = 'clean', depthMm = '5', prefix = '/tmp/gtr/play'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];

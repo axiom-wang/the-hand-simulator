@@ -11,7 +11,7 @@ await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
 await page.waitForTimeout(800);
 await page.evaluate(() => window.__app.startMouse());
 await page.waitForTimeout(4000);
-for (const id of ['pincer', 'bionic', 'tendon', 'soft']) { await page.evaluate((id) => { const a = window.__app; a.handId = id; a.game.setHand(id, false); }, id); await page.waitForTimeout(1200); }
+for (const id of ['pincer', 'prima1', 'flex2', 'soft']) { await page.evaluate((id) => { const a = window.__app; a.handId = id; a.game.setHand(id, false); }, id); await page.waitForTimeout(1200); }
 await page.screenshot({ path: '/tmp/menu-soft.png' });
 console.log(logs.slice(0, 3).join('\n') || 'no errors');
 await browser.close();

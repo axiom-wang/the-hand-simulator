@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import type { HandBuilder } from './RobotHand';
 import type { Actuator, HandId, HandSpec, HumanPose } from './types';
-import { anthroStyles, buildFinger, buildThumb, FINGERS, wristFlange } from './anthro';
+import { buildXynovaHand, handMetrics, retargetXynova, type Model } from './xynova';
 import { bellowsGeo, cylGeo, decal, mesh, rboxGeo, roundedCylGeo, sphereGeo } from './geom';
-import { clamp01, invLerp, smoothstep } from '../core/math';
+import { invLerp, smoothstep } from '../core/math';
 
 const pinchClose = (p: HumanPose) => 1 - invLerp(0.022, 0.1, p.pinchDist);
 
@@ -14,8 +14,8 @@ const pinchClose = (p: HumanPose) => 1 - invLerp(0.022, 0.1, p.pinchDist);
  * Configurations found by numerical search (tools/pinch-search.mjs).
  */
 const PINCH_POSE: Record<string, Record<string, number>> = {
-  bionic: { index: 0.61, 'thumb-rot': 0.887, 'thumb-bend': 0.315 },
-  tendon: { 'thumb-opp': 0.867, 'thumb-0': 0.409, 'thumb-1': 0.54, 'thumb-2': 0.434, 'index-0': 0.372, 'index-1': 0.967, 'index-2': 0.175 },
+  prima1: { TH5: 0.468, TH4: 0.291, TH3: 0.471, TH2: 0.406, TH1: 0.836, FF4: 0.604, FF3: 0.625, FF2: 0.643, FF1: 0.990 },
+  flex2: { TH4: 0.140, TH3: 0.829, TH2: 0.862, TH1: 0.154, FF4: 0.579, FF3: 0.414, FF2: 0.998 },
 };
 function pinchAssist(id: string, pose: HumanPose, act: Actuator[]) {
   const w = 1 - smoothstep(0.018, 0.048, pose.pinchDist);
@@ -184,149 +184,24 @@ const soft: HandSpec = {
   },
 };
 
-/* ───────────────────────────── BX-6 · linkage bionic hand ───────────────────────────── */
-const bionic: HandSpec = {
-  id: 'bionic',
-  code: 'BX-6',
-  name: '仿',
-  nameEn: 'BIONIC',
-  kind: '连杆仿生手',
-  kindEn: 'LINKAGE BIONIC HAND',
-  dof: 6,
-  actuatorCount: 6,
-  drive: '微型电机 · 连杆',
-  driveEn: 'MICRO MOTORS · LINKAGES',
-  gripN: 10,
-  responseMs: 620,
-  sensing: 'current',
-  sensingLabel: '电流估算',
-  friction: 0.72,
-  quote: '它长得像手，可每根手指只有一个念头。',
-  quoteEn: 'It looks like a hand — but each finger has only one idea.',
-  form: 'anthro',
-  graspCenter: [0.01, 0.1, 0.05],
-  pressStiffness: 2200,
-  pressMax: 60,
-  build(b: HandBuilder) {
-    const m = b.mat;
-    const base = b.base;
-    wristFlange(b, base, m);
-    const palm = b.group(base, [0, 0, 0]);
-    palm.add(mesh(rboxGeo(0.09, 0.086, 0.032, 0.012), m.shell, { pos: [0, 0.053, -0.001] }));
-    palm.add(mesh(rboxGeo(0.07, 0.06, 0.004, 0.005), m.shellDark, { pos: [-0.003, 0.052, -0.0158] }));
-    palm.add(mesh(rboxGeo(0.07, 0.05, 0.004, 0.006), m.softTouch, { pos: [-0.004, 0.06, 0.0146] }));
-    palm.add(mesh(rboxGeo(0.03, 0.026, 0.004, 0.007), m.softTouch, { pos: [0.026, 0.026, 0.0136] }));
-    const lab = decal('BX-6', 0.03, 0.009, '#efede7');
-    lab.position.set(-0.012, 0.074, -0.0196);
-    lab.rotation.set(0, Math.PI, 0);
-    palm.add(lab);
-    const led = mesh(rboxGeo(0.006, 0.0025, 0.003, 0.001), m.led, { pos: [0.022, 0.074, -0.0192] });
-    palm.add(led);
-    b.link(palm, 'palm', { type: 'box', center: new THREE.Vector3(0, 0.054, 0), half: new THREE.Vector3(0.044, 0.042, 0.0155) }, { palm: true, sphereR: 0.0125 });
-    const style = anthroStyles.bionic(m);
-    const thumb = buildThumb(b, palm, style);
-    const fingerJoints = FINGERS.map((_, i) => buildFinger(b, palm, i, style, false));
-    b.chain({ name: 'thumb', joints: [thumb.opp, ...thumb.joints], weights: [0, 1, 1, 1], mode: 'coupled', stiffness: 42, maxForce: 10, finger: 0 });
-    fingerJoints.forEach((f, i) => b.chain({ name: FINGERS[i].name, joints: f.joints, mode: 'coupled', stiffness: 42, maxForce: 10, finger: i + 1 }));
-    const dyn = { type: 'rate', speed: 1.65 } as const;
-    fingerJoints.forEach((f, i) =>
-      b.actuator(FINGERS[i].name, dyn, [
-        { joint: f.joints[0], offset: 0.072, ratio: 0.86 },
-        { joint: f.joints[1], ratio: 0.88 },
-        { joint: f.joints[2], ratio: 0.8 },
-      ]),
-    );
-    b.actuator('thumb-rot', { type: 'rate', speed: 1.2 }, [{ joint: thumb.opp, ratio: 1 }], 0.2);
-    b.actuator('thumb-bend', dyn, [
-      { joint: thumb.joints[0], offset: 0.2, ratio: 0.65 },
-      { joint: thumb.joints[1], offset: 0.08, ratio: 0.8 },
-      { joint: thumb.joints[2], ratio: 0.85 },
-    ]);
-    b.hand.anchor('grasp', base, [0.01, 0.1, 0.05]);
-    b.hand.anchor('cable', base, [0, -0.028, 0]);
-  },
-  retarget(pose, act) {
-    for (let i = 0; i < 4; i++) act[i].cmd = pose.curl[i + 1];
-    act[4].cmd = pose.thumbOpp;
-    act[5].cmd = pose.curl[0];
-    pinchAssist('bionic', pose, act);
-  },
-};
+function xynovaSpec(id: Model, code: string): HandSpec {
+  const prima = id === 'prima1';
+  return {
+    id, code, name: code, nameEn: 'XYNOVA', kind: '曦诺拟人手', kindEn: 'ANTHROPOMORPHIC HAND',
+    get dof() { return handMetrics(id).count; },
+    get actuatorCount() { return handMetrics(id).count; },
+    drive: prima ? '独立关节' : '四指末节随动', driveEn: prima ? 'INDEPENDENT JOINTS' : 'COUPLED DISTAL JOINTS',
+    get gripN() { return handMetrics(id).grip; },
+    get responseMs() { return handMetrics(id).ms; },
+    sensing: 'current', sensingLabel: '电流估算', friction: prima ? 0.72 : 0.85,
+    quote: prima ? '四指可以侧摆，三个屈曲关节可以独立转动。' : '四指的末节跟随中节一起弯曲。',
+    quoteEn: prima ? 'Each finger can spread and flex independently.' : 'Each distal finger joint follows its middle joint.',
+    form: 'anthro', graspCenter: [0,0,0], pressStiffness: prima ? 2200 : 1400, pressMax: prima ? 60 : 40,
+    build: b => buildXynovaHand(b, id),
+    retarget(pose, act) { retargetXynova(id, pose, act); pinchAssist(id, pose, act); },
+  };
+}
 
-/* ───────────────────────────── TX-20 · tendon dexterous hand ───────────────────────────── */
-const tendon: HandSpec = {
-  id: 'tendon',
-  code: 'TX-20',
-  name: '腱',
-  nameEn: 'TENDON',
-  kind: '腱驱灵巧手',
-  kindEn: 'TENDON-DRIVEN DEXTEROUS HAND',
-  dof: 20,
-  actuatorCount: 20,
-  drive: '电机 · 腱绳',
-  driveEn: 'MOTORS · TENDONS',
-  gripN: 6,
-  responseMs: 150,
-  sensing: 'tactile',
-  sensingLabel: '指尖触觉',
-  friction: 0.85,
-  quote: '最接近你的那只手，也最难伺候。',
-  quoteEn: 'The closest thing to yours. And the hardest to please.',
-  form: 'anthro',
-  graspCenter: [0.01, 0.1, 0.05],
-  pressStiffness: 1400,
-  pressMax: 40,
-  build(b: HandBuilder) {
-    const m = b.mat;
-    const base = b.base;
-    wristFlange(b, base, m, true);
-    const palm = b.group(base, [0, 0, 0]);
-    palm.add(mesh(rboxGeo(0.088, 0.086, 0.028, 0.01), m.metalDark, { pos: [0, 0.053, -0.002] }));
-    palm.add(mesh(rboxGeo(0.07, 0.05, 0.004, 0.006), m.sensor, { pos: [-0.004, 0.06, 0.0122] }));
-    palm.add(mesh(rboxGeo(0.03, 0.026, 0.004, 0.007), m.sensor, { pos: [0.026, 0.025, 0.0112] }));
-    // tendon bundle running into the wrist on the back
-    for (let i = 0; i < 5; i++) {
-      const x = -0.03 + i * 0.015;
-      palm.add(mesh(cylGeo(0.0011, 0.09, 6), m.tendon, { pos: [x * 0.8, 0.045, -0.0168] }));
-    }
-    palm.add(mesh(rboxGeo(0.07, 0.018, 0.006, 0.003), m.metal, { pos: [0, 0.014, -0.0165] }));
-    const lab = decal('TX-20', 0.034, 0.009, '#d9d6cf');
-    lab.position.set(-0.012, 0.078, -0.0164);
-    lab.rotation.set(0, Math.PI, 0);
-    palm.add(lab);
-    b.link(palm, 'palm', { type: 'box', center: new THREE.Vector3(0, 0.054, -0.001), half: new THREE.Vector3(0.043, 0.042, 0.0135) }, { palm: true, sphereR: 0.0115 });
-    const style = anthroStyles.tendon(m);
-    const thumb = buildThumb(b, palm, style);
-    const fingerJoints = FINGERS.map((_, i) => buildFinger(b, palm, i, style, true));
-    b.chain({ name: 'thumb', joints: [thumb.opp, ...thumb.joints], weights: [0, 1, 1, 1], mode: 'sequential', stiffness: 30, maxForce: 6, finger: 0 });
-    fingerJoints.forEach((f, i) => b.chain({ name: FINGERS[i].name, joints: [f.abd!, ...f.joints], weights: [0, 1, 1, 1], mode: 'sequential', stiffness: 30, maxForce: 6, finger: i + 1 }));
-    const dyn = { type: 'spring', freq: 4.2, zeta: 0.42, speed: 9 } as const;
-    // thumb: opposition + 3 flex
-    b.actuator('thumb-opp', dyn, [{ joint: thumb.opp }], 0.2);
-    thumb.joints.forEach((j, k) => b.actuator(`thumb-${k}`, dyn, [{ joint: j }], 0.1));
-    fingerJoints.forEach((f, i) => {
-      b.actuator(`${FINGERS[i].name}-abd`, dyn, [{ joint: f.abd! }], 0.5);
-      f.joints.forEach((j, k) => b.actuator(`${FINGERS[i].name}-${k}`, dyn, [{ joint: j }], 0.07));
-    });
-    b.hand.anchor('grasp', base, [0.01, 0.1, 0.05]);
-    b.hand.anchor('cable', base, [0, -0.028, 0]);
-  },
-  retarget(pose, act) {
-    // actuator order: thumb-opp, thumb0..2, then per finger: abd, j0, j1, j2
-    const lim = (q: number, lo: number, hi: number) => clamp01((q - lo) / (hi - lo));
-    act[0].cmd = pose.thumbOpp;
-    act[1].cmd = lim(pose.flex[0], -0.25, 0.95);
-    act[2].cmd = lim(pose.flex[1], -0.1, 1.0);
-    act[3].cmd = lim(pose.flex[2], 0, 1.3);
-    for (let f = 1; f <= 4; f++) {
-      const o = 4 + (f - 1) * 4;
-      act[o].cmd = lim(pose.abd[f], -0.32, 0.32);
-      act[o + 1].cmd = lim(pose.flex[f * 3], -0.12, 1.55);
-      act[o + 2].cmd = lim(pose.flex[f * 3 + 1], 0, 1.75);
-      act[o + 3].cmd = lim(pose.flex[f * 3 + 2], 0, 1.35);
-    }
-    pinchAssist('tendon', pose, act);
-  },
+export const HAND_SPECS: Record<HandId, HandSpec> = {
+  pincer, soft, prima1: xynovaSpec('prima1', 'Prima 1'), flex2: xynovaSpec('flex2', 'Flex 2'),
 };
-
-export const HAND_SPECS: Record<HandId, HandSpec> = { pincer, soft, bionic, tendon };

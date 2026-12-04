@@ -1,7 +1,7 @@
 // Anthro grip tuning: node tools/chop/tune.mjs <hand> <grip> <out> '<json cfg overrides>'
 // Renders hand-frame views (thumb side, palm side, back) and dumps hand-local points (mm).
 import { open } from './harness.mjs';
-const [hand = 'bionic', grip = '0.3', out = '/tmp/cs/tune', cfg = '{}'] = process.argv.slice(2);
+const [hand = 'prima1', grip = '0.3', out = '/tmp/cs/tune', cfg = '{}'] = process.argv.slice(2);
 const { browser, page, logs } = await open({ hand });
 await page.evaluate(([g, cfg]) => {
   const G = window.__app.game;

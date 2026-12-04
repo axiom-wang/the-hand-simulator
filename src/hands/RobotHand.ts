@@ -37,6 +37,10 @@ export class HandBuilder {
     if (o.quat) node.quaternion.copy(o.quat);
     else if (o.rot) node.rotation.set(...o.rot);
     parent.add(node);
+    const index = this.adoptJoint(node, o, o.initial ?? o.min);
+    return { index, node };
+  }
+  adoptJoint(node: THREE.Object3D, o: Pick<JointOpts, "name" | "axis" | "min" | "max" | "kind">, initial = 0) {
     const j: Joint = {
       name: o.name,
       node,
@@ -44,14 +48,14 @@ export class HandBuilder {
       axis: new THREE.Vector3(...o.axis).normalize(),
       min: o.min,
       max: o.max,
-      q: o.initial ?? o.min,
+      q: initial,
       baseQuat: node.quaternion.clone(),
       basePos: node.position.clone(),
     };
     this.hand.joints.push(j);
     const index = this.hand.joints.length - 1;
     this.hand.setJoint(index, j.q);
-    return { index, node };
+    return index;
   }
   link(node: THREE.Object3D, name: string, collider: ColliderSpec, opts: { tip?: boolean; palm?: boolean; sphereR?: number } = {}) {
     const spheres = makeSpheres(collider, opts.sphereR);
@@ -70,7 +74,9 @@ export class HandBuilder {
     return this.hand.links.length - 1;
   }
   chain(o: { name: string; joints: number[]; weights?: number[]; mode: ChainMode; adaptive?: boolean; stiffness: number; maxForce: number; finger: number }) {
+    const nodes = o.joints.map(i => this.hand.joints[i].node);
     const c: Chain = {
+      root: nodes.find(n => nodes.every(child => isAncestor(n, child))) ?? nodes[0],
       name: o.name,
       joints: o.joints,
       weights: o.weights ?? o.joints.map(() => 1),

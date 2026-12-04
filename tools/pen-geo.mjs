@@ -1,7 +1,7 @@
 // Geometry probe for the pen task: prints anchor/tip positions (root-local + world) per hand.
 // node tools/pen-geo.mjs [hand] [outprefix]
 import { chromium } from 'playwright-core';
-const [hand = 'tendon', prefix = '/tmp/pengeo'] = process.argv.slice(2);
+const [hand = 'flex2', prefix = '/tmp/pengeo'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];

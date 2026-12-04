@@ -6,6 +6,7 @@ import { GROUP_HAND, GROUP_PROP } from '../physics/handPhysics';
 import type { CameraShot } from '../render/stage';
 import { defaultWorkspace, type Workspace } from '../input/controller';
 import type { HandId, HumanPose } from '../hands/types';
+import { HAND_SPECS } from '../hands/specs';
 import type { RobotHand } from '../hands/RobotHand';
 import { latheGeometry, mats } from './kit';
 import { audio } from '../audio/audio';
@@ -61,7 +62,7 @@ function tipLocal(hand: HandId) {
   if (hand === 'pincer') return new THREE.Vector3(0, 0.016, 0.05 + STICK.L - 0.098);
   if (hand === 'soft') return new THREE.Vector3(0, 0.006, 0.018 + STICK.L - 0.074);
   const c = ANTHRO_CFG[hand];
-  return new THREE.Vector3(...c.tip).sub(new THREE.Vector3(0.01, 0.1, 0.05));
+  return new THREE.Vector3(...c.tip).sub(new THREE.Vector3(...HAND_SPECS[hand].graspCenter));
 }
 
 /** robot neutral pose: sticks point down (slightly toward the camera) and open left–right on screen */
@@ -947,7 +948,7 @@ export class ChopsticksTask extends Task {
     else if (!this.held && !this.everHeld) {
       if (id === 'pincer') hint = mouse ? '让两根筷子尖分在花生两侧，再用 Shift + 滚轮一格一格收紧' : '捏合手指收紧夹爪——它没有力觉，只认开口宽度';
       else if (id === 'soft') hint = '让筷子尖分在花生两侧，再充气收紧';
-      else if (id === 'bionic') hint = '食指和中指推动上面那根筷子：让两根筷子尖分在花生两侧，再收紧';
+      else if (id === 'prima1') hint = '食指和中指推动上面那根筷子：让两根筷子尖分在花生两侧，再收紧';
       else hint = '指尖隔着筷子也能感到花生：让筷子尖分在花生两侧，再收紧';
     }
     return {

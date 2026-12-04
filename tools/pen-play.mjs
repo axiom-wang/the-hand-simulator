@@ -8,7 +8,7 @@
 //   move:x:y:z  steer grasp point;  wait:<ms>;  shot:<name>;  trace:<ms> (sample state every ~40 ms)
 //   cfg:key:val set a model constant
 import { chromium } from 'playwright-core';
-const [hand = 'tendon', actions = 'wait:1500,shot:seat', prefix = '/tmp/pen'] = process.argv.slice(2);
+const [hand = 'flex2', actions = 'wait:1500,shot:seat', prefix = '/tmp/pen'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];

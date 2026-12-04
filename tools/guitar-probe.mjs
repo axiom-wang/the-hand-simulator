@@ -1,6 +1,6 @@
 // node tools/guitar-probe.mjs <hand> <out.png> [x y z grip wait]
 import { chromium } from 'playwright-core';
-const [hand = 'bionic', out = '/tmp/gtr/p.png', x = '0', y = '0.2', z = '0.02', grip = '0', wait = '2500'] = process.argv.slice(2);
+const [hand = 'prima1', out = '/tmp/gtr/p.png', x = '0', y = '0.2', z = '0.02', grip = '0', wait = '2500'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];

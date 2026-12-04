@@ -78,7 +78,6 @@ export function getMaterials(): Materials {
     pin: new THREE.MeshStandardMaterial({ color: '#9EA2A6', roughness: 0.22, metalness: 1.0 }),
     sensor: new THREE.MeshStandardMaterial({ color: '#A29E97', roughness: 0.8, metalness: 0 }),
     softTouch: new THREE.MeshStandardMaterial({ color: '#D3CEC6', roughness: 0.82, metalness: 0 }),
-    tendon: new THREE.MeshStandardMaterial({ color: PALETTE.accent, roughness: 0.55, metalness: 0.1 }),
     glass: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 1, thickness: 0.004, ior: 1.5 }),
     led: new THREE.MeshStandardMaterial({ color: '#2a2a2a', emissive: new THREE.Color(PALETTE.accent), emissiveIntensity: 1.6, roughness: 0.4 }),
   };

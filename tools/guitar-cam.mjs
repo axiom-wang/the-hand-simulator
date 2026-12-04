@@ -1,6 +1,6 @@
 // node tools/guitar-cam.mjs <hand> <outprefix> '<json array of shots>' [x y z]
 import { chromium } from 'playwright-core';
-const [hand = 'tendon', prefix = '/tmp/gtr/cam', shots = '[]', x = '-0.03', y = '0.2', z = '0.02'] = process.argv.slice(2);
+const [hand = 'flex2', prefix = '/tmp/gtr/cam', shots = '[]', x = '-0.03', y = '0.2', z = '0.02'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];

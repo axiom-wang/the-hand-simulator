@@ -73,7 +73,7 @@ interface Seat {
 const newSeat = (): Seat => ({ valid: false, P: new THREE.Vector3(), a0: new THREE.Vector3(0, 1, 0), n: new THREE.Vector3(0, 0, 1), dc: 0, reach: 0, why: null });
 
 /** mouse grip that forms each hand's seat (PX-1: jaws ≈ 15 mm apart, its retarget adds a pinch term) */
-const READY_GRIP: Record<HandId, number> = { pincer: 0.79, soft: 0, bionic: 0.28, tendon: 0.28 };
+const READY_GRIP: Record<HandId, number> = { pincer: 0.79, soft: 0, prima1: 0.42, flex2: 0.39 };
 
 const _v = new THREE.Vector3();
 const _w = new THREE.Vector3();
@@ -405,7 +405,8 @@ export class PenTask extends Task {
     s.P.setFromMatrixPosition(tip0.matrixWorld).addScaledVector(palmN, PEN_R + 0.004);
     const pad = (l: Link, out: THREE.Vector3) => {
       this.linkCentre(l, out);
-      const dir = _z.set(0, 0, 1).transformDirection(l.node.matrixWorld);
+      const axis = _z.copy(l.world[l.world.length - 1]).sub(l.world[0]).normalize();
+      const dir = _x.copy(palmN).addScaledVector(axis, -palmN.dot(axis)).normalize();
       return out.addScaledVector(dir, l.spheres[0].r + PEN_R);
     };
     const ci = pad(li, _v);
@@ -1048,7 +1049,7 @@ export class PenTask extends Task {
     if (!hint) {
       if (this.time - this.no3At < 2.5 && id === 'pincer') hint = '按 3 没用：它没有中指。';
       else if (this.time - this.no3At < 2.5 && id === 'soft') hint = '按 3 没用：三根手指共用一条气路。';
-      else if (recent) hint = this.failHint(recent, id, mouse);
+      else if (recent) hint = this.failHint(recent, mouse);
       else if (this.phase === 'seated' && !this.isClaw() && this.seatTilt() > CFG.tilt) hint = '手掌朝下，笔才转得平。';
       else if (this.phase === 'seated' && this.attempts === 0) hint = this.idleHint(id, mouse);
     }
@@ -1068,10 +1069,9 @@ export class PenTask extends Task {
 
   private idleHint(id: HandId, mouse: boolean): string | null {
     switch (id) {
-      case 'tendon':
+      case 'prima1':
+      case 'flex2':
         return mouse ? '轻敲 3，别按住：笔转回来时，中指得让开。' : '只动中指，弹完立刻伸直。';
-      case 'bionic':
-        return '一个电机带动中指三个关节，指尖很慢。弹完立刻松开。';
       case 'soft':
         return '三根手指共用一条气路，没有哪根能单独动。';
       case 'pincer':
@@ -1079,14 +1079,14 @@ export class PenTask extends Task {
     }
   }
 
-  private failHint(why: Fail, id: HandId, mouse: boolean): string {
+  private failHint(why: Fail, mouse: boolean): string {
     switch (why) {
       case 'finger':
-        return id === 'bionic' ? '中指收回太慢：连杆电机来回都要时间。弹完马上松开。' : mouse ? '中指还弯着，笔没处落。敲一下 3 就松开。' : '中指还弯着，笔没处落。弹完立刻伸直。';
+        return mouse ? '中指还弯着，笔没处落。敲一下 3 就松开。' : '中指还弯着，笔没处落。弹完立刻伸直。';
       case 'over':
         return '转得太快，手指接不住。弹轻一点。';
       case 'under':
-        return id === 'bionic' ? '电机太慢，笔转不到一圈。这只手需要一点运气。' : '劲不够，没转过去。弹得再干脆一点。';
+        return '劲不够，没转过去。弹得再干脆一点。';
       case 'jerk':
         return '笔在转的时候，手别动。';
       case 'tilt':

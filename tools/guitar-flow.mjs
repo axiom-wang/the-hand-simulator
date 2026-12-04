@@ -12,7 +12,7 @@ await page.evaluate(async () => {
   const tones = (window.__tones = {});
   const f = audio.pluck.bind(audio);
   audio.pluck = (...a) => { tones[a[2]] = (tones[a[2]] || 0) + 1; return f(...a); };
-  const app = window.__app; app.startMouse(); app.taskId = 'guitar'; app.handId = 'tendon'; app.startTask();
+  const app = window.__app; app.startMouse(); app.taskId = 'guitar'; app.handId = 'flex2'; app.startTask();
   const g = app.game; const V = g.hp.rootPos.constructor;
   g.input.override = new V(-0.06, 0.3, 0.02);
   const BEAT = 60 / 82, A = 0.052, TOPS = 0.095 + 0.0116;

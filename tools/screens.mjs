@@ -13,7 +13,7 @@ await page.evaluate(() => window.__app.startMouse());
 await page.waitForTimeout(2200);
 await page.screenshot({ path: `${out}-menu.png` });
 // play egg & win quickly
-await page.evaluate(() => { const a = window.__app; a.taskId = 'egg'; a.handId = 'tendon'; a.startTask(); const g = a.game; g.input.override = g.hp.rootPos.clone().set(-0.125, 0.15, 0); setTimeout(() => g.input.override.set(-0.125, 0.03, 0), 700); setTimeout(() => (g.input.mouse.grip = 0.7), 1800); setTimeout(() => g.input.override.set(-0.125, 0.14, 0), 3000); setTimeout(() => g.input.override.set(0.125, 0.14, 0), 3800); setTimeout(() => g.input.override.set(0.125, 0.085, 0), 5000); setTimeout(() => (g.input.mouse.grip = 0), 6000); });
+await page.evaluate(() => { const a = window.__app; a.taskId = 'egg'; a.handId = 'flex2'; a.startTask(); const g = a.game; g.input.override = g.hp.rootPos.clone().set(-0.125, 0.15, 0); setTimeout(() => g.input.override.set(-0.125, 0.03, 0), 700); setTimeout(() => (g.input.mouse.grip = 0.7), 1800); setTimeout(() => g.input.override.set(-0.125, 0.14, 0), 3000); setTimeout(() => g.input.override.set(0.125, 0.14, 0), 3800); setTimeout(() => g.input.override.set(0.125, 0.085, 0), 5000); setTimeout(() => (g.input.mouse.grip = 0), 6000); });
 await page.waitForTimeout(9000);
 await page.screenshot({ path: `${out}-result.png` });
 await page.evaluate(() => document.querySelector('.result .btn.primary')?.click());

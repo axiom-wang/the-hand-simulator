@@ -26,7 +26,7 @@ export class Game {
   readonly input: InputController;
   readonly taskGroup = new THREE.Group();
   hand: RobotHand;
-  handId: HandId = 'bionic';
+  handId: HandId = 'prima1';
   task: Task | null = null;
   mode: GameMode = 'showcase';
   paused = false;
@@ -58,7 +58,7 @@ export class Game {
     const mats = getMaterials();
     this.cable = new Cable(new THREE.MeshStandardMaterial({ color: '#2b2c2f', roughness: 0.62, metalness: 0.05 }), 0.0052);
     this.stage.scene.add(this.cable.mesh);
-    this.hand = this.getHand('bionic');
+    this.hand = this.getHand('prima1');
     this.stage.scene.add(this.hand.root);
     void mats;
     this.hp.onTouch = (prop, f) => {

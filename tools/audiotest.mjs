@@ -10,7 +10,7 @@ const r = await page.evaluate(async () => {
   await audio.unlock();
   const out = { ready: audio.ready };
   const t0 = performance.now();
-  for (const h of ['pincer', 'soft', 'bionic', 'tendon']) for (let i = 0; i < 30; i++) audio.servo(h, i / 20, 0.5);
+  for (const h of ['pincer', 'soft', 'prima1', 'flex2']) for (let i = 0; i < 30; i++) audio.servo(h, i / 20, 0.5);
   audio.servoStop();
   for (const m of ['shell', 'ceramic', 'wood', 'peanut', 'pen', 'orange', 'plastic', 'metal', 'peel']) { audio.contact(m, 0.5); audio.impact(m, 1.2); }
   audio.crack(0.6); audio.splat(); audio.squirt(); for (let i = 0; i < 20; i++) audio.peel(i / 20); audio.peel(0); audio.rip(); audio.juice();

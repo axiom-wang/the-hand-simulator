@@ -20,8 +20,8 @@ const STAND = new THREE.Vector3(-0.125, 0, 0.0);
 const HAND_HINT: Record<HandId, string> = {
   pincer: '它没有力觉，只知道开口宽度。鸡蛋宽约 44 mm',
   soft: '握紧之后等一等——气压建立需要时间',
-  bionic: '用拇指和其余四指把鸡蛋包住',
-  tendon: '指尖有触觉：留意下方的握力读数',
+  prima1: '用拇指和其余四指把鸡蛋包住',
+  flex2: '用拇指和食指轻轻夹住鸡蛋，留意估算握力',
 };
 const CUP = new THREE.Vector3(0.125, 0, 0.0);
 

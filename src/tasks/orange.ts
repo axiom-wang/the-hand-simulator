@@ -40,8 +40,8 @@ const SEGMENTS = 10;
 const PRESS: Record<HandId, { k: number; cap: number }> = {
   pincer: { k: 650, cap: 120 },
   soft: { k: 140, cap: 1.2 },
-  bionic: { k: 430, cap: 10 },
-  tendon: { k: 330, cap: 6 },
+  prima1: { k: 380, cap: 6 },
+  flex2: { k: 530, cap: 12 },
 };
 
 /* ───────────────────────────── plate ───────────────────────────── */
@@ -604,8 +604,8 @@ export class OrangeTask extends Task {
         return '捏住翘起的果皮尖——别让夹爪夹到橘子本身';
       case 'soft':
         return '硅胶手指很粗，试着把一片果皮尖夹在两指之间';
-      case 'bionic':
-        return '拇指和其余四指只能一起弯：把手对准一片果皮尖再收紧';
+      case 'prima1':
+        return '把拇指和食指放在果皮尖两侧，再轻轻收紧';
       default:
         return '用拇指和食指捏住一片翘起的果皮尖';
     }
@@ -803,7 +803,7 @@ export class OrangeTask extends Task {
     let best: { st: PetalState; a: number; b: number; score: number; mid: THREE.Vector3 } | null = null;
     const gaps = new Map<string, number>();
     // a robot hand is large next to a 1 cm flap: how far from the meeting pads a flap still gets caught
-    const reach = hand.spec.form === 'anthro' ? 0.028 : hand.spec.id === 'soft' ? 0.016 : 0.012;
+    const clawReach = hand.spec.id === 'soft' ? 0.016 : 0.012;
     for (const st of this.petals) {
       if (st.ripped || st.held || st.petal.front >= 0.99) continue;
       for (const [a, b] of this.padPairs()) {
@@ -813,6 +813,7 @@ export class OrangeTask extends Task {
         const prev = this.lastGaps.get(key);
         const closing = prev !== undefined && prev - r.gap > 0.004 * h;
         if (!closing || r.gap > 0.01 || r.gap < -0.004) continue;
+        const reach = hand.spec.form === 'anthro' ? 0.01 + this.padA.r + this.padB.r : clawReach;
         if (!r.inside && r.reach > reach) continue;
         const score = (r.inside ? r.perp : r.reach) + Math.max(0, r.gap) * 0.5;
         if (!best || score < best.score) best = { st, a, b, score, mid: r.mid };

@@ -6,7 +6,7 @@ page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
 await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });
 await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
 await page.waitForTimeout(800);
-await page.evaluate(() => { const a = window.__app; a.startMouse(); a.taskId = 'egg'; a.handId = 'bionic'; a.startTask(); const g = a.game; g.input.override = g.hp.rootPos.clone().set(0, 0.12, 0); });
+await page.evaluate(() => { const a = window.__app; a.startMouse(); a.taskId = 'egg'; a.handId = 'prima1'; a.startTask(); const g = a.game; g.input.override = g.hp.rootPos.clone().set(0, 0.12, 0); });
 await page.waitForTimeout(1500);
 await page.keyboard.press('F1');
 await page.waitForTimeout(250);

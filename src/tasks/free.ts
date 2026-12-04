@@ -28,9 +28,9 @@ const GESTURES: Gesture[] = [
   { id: 'v', name: '比个耶', en: 'PEACE', pattern: 'cxxcc', why: { soft: '三根手指共用一条气路，要弯一起弯', pincer: '它只有两片夹爪' } },
   { id: 'up', name: '点赞', en: 'THUMBS UP', pattern: 'xcccc', why: { soft: '它没有拇指', pincer: '它没有拇指' } },
   { id: 'rock', name: '摇滚', en: 'ROCK', pattern: 'cxccx', why: { soft: '没有小指，也没有食指', pincer: '只有张开和闭合两种状态' } },
-  { id: 'ok', name: 'OK', en: 'OK', pattern: '--xxx', pinch: true, why: { soft: '它的手指只能一起弯', pincer: '倒是能捏，可没有另外三根手指', bionic: '拇指只有两个电机，很难精准对上食指' } },
+  { id: 'ok', name: 'OK', en: 'OK', pattern: '--xxx', pinch: true, why: { soft: '它的手指只能一起弯', pincer: '倒是能捏，可没有另外三根手指' } },
   { id: 'point', name: '指一下', en: 'POINT', pattern: '-xccc', why: { soft: '它的手指只能一起弯', pincer: '没有可以伸出来的手指' } },
-  { id: 'spread', name: '五指张开', en: 'SPREAD', pattern: 'xxxxx', spread: true, why: { soft: '硅胶手指不会侧摆', pincer: '它只有两片夹爪', bionic: '手指没有侧摆关节——只能并拢着张开' } },
+  { id: 'spread', name: '五指张开', en: 'SPREAD', pattern: 'xxxxx', spread: true, why: { soft: '硅胶手指不会侧摆', pincer: '它只有两片夹爪' } },
 ];
 
 /** curled/extended state of each finger from a human pose */
@@ -77,11 +77,11 @@ function matchRobot(g: Gesture, hand: RobotHand): boolean {
   if (g.spread) {
     const abd = (finger: number) => {
       const chain = hand.chains.find((c) => c.finger === finger);
-      const j = chain ? hand.joints[chain.joints[0]] : null;
-      return j && /abd/.test(j.name) ? j.q : null;
+      const idx = chain?.joints.find((_, k) => chain.weights[k] === 0 && hand.joints[chain.joints[k]].name !== 'LF5');
+      return idx === undefined ? null : hand.joints[idx].q;
     };
     const a = abd(1), b = abd(4);
-    if (a === null || b === null || a - b < 0.3) return false;
+    if (a === null || b === null || Math.abs(a - b) < 0.3) return false;
   }
   if (g.pinch) {
     hand.root.updateMatrixWorld(true);

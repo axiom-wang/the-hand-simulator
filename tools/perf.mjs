@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-const [task = 'egg', hand = 'tendon'] = process.argv.slice(2);
+const [task = 'egg', hand = 'flex2'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto('http://127.0.0.1:5173/', { waitUntil: 'load' });

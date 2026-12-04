@@ -1,7 +1,7 @@
 // Visual check: node tools/chop/look.mjs <hand> <grip> <out-prefix> [x y z]
 // Takes the in-game shot plus close-ups of the hand holding the sticks.
 import { open } from './harness.mjs';
-const [hand = 'bionic', grip = '0.3', out = '/tmp/cs/look', x, y, z] = process.argv.slice(2);
+const [hand = 'prima1', grip = '0.3', out = '/tmp/cs/look', x, y, z] = process.argv.slice(2);
 const { browser, page, logs } = await open({ hand });
 await page.evaluate(([g, x, y, z]) => {
   const G = window.__app.game;

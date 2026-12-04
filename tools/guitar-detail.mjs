@@ -1,7 +1,7 @@
 // Close-up visual checks: vibration blur right after a strum, press kink, fret dots.
 // node tools/guitar-detail.mjs <hand> <outprefix>
 import { chromium } from 'playwright-core';
-const [hand = 'tendon', prefix = '/tmp/gtr/detail'] = process.argv.slice(2);
+const [hand = 'flex2', prefix = '/tmp/gtr/detail'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.on('pageerror', (e) => console.log(`[pageerror] ${e.message}`));

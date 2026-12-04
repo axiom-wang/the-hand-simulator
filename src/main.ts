@@ -1,3 +1,4 @@
+import { loadXynovaHands } from './hands/xynova';
 import './styles/main.css';
 import { initPhysics } from './physics/world';
 import { h, mount, unmount } from './ui/dom';
@@ -11,7 +12,9 @@ async function boot() {
   try {
     step(0.15);
     await Promise.all([initPhysics(), document.fonts?.ready]);
-    step(0.6);
+    step(0.45);
+    await loadXynovaHands();
+    step(0.75);
     const { App } = await import('./ui/App');
     step(0.9);
     const app = new App(document.getElementById('scene') as HTMLCanvasElement, ui);

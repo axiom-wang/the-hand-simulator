@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-const [hand = 'bionic', gripTo = '0.6', gy = '0.03', out = '/tmp/probe'] = process.argv.slice(2);
+const [hand = 'prima1', gripTo = '0.6', gy = '0.03', out = '/tmp/probe'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];

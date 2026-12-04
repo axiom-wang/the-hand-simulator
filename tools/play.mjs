@@ -1,6 +1,6 @@
 // Scripted play-test: node tools/play.mjs <task> <hand> <script.json|inline> <outprefix>
 import { chromium } from 'playwright-core';
-const [task = 'egg', hand = 'bionic', prefix = '/tmp/play', scriptName = 'egg'] = process.argv.slice(2);
+const [task = 'egg', hand = 'prima1', prefix = '/tmp/play', scriptName = 'egg'] = process.argv.slice(2);
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];

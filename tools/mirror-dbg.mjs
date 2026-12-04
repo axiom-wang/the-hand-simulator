@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';
-const hand = process.argv[2] || 'tendon';
+const hand = process.argv[2] || 'flex2';
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const logs = [];

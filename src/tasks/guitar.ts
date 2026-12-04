@@ -1,3 +1,5 @@
+import { fingerReach } from '../hands/xynova';
+import { HAND_SPECS } from '../hands/specs';
 import * as THREE from 'three';
 import { Task, type HudModel, type TaskEnv, type TaskMeta } from './Task';
 import type { CameraShot } from '../render/stage';
@@ -146,7 +148,7 @@ export class GuitarTask extends Task {
       // crosses a string at the same moment; palm toward the treble side
       ws.neutral.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, 1), V(0, -1, 0), V(1, 0, 0)));
       ws.neutral.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), 0.1));
-      const reach = 0.102; // grasp point → fingertips (measured, TX-20 and BX-6 alike)
+      const reach = fingerReach(hand, HAND_SPECS[hand].graspCenter);
       ws.bounds.set(V(-0.12, TOP_Y + reach - 0.012, -0.045), V(0.2, TOP_Y + reach + 0.12, 0.085));
     }
     ws.depth = 0.02;

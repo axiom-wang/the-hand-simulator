@@ -6,7 +6,7 @@ const logs = [];
 page.on('pageerror', (e) => logs.push(`[pageerror] ${e.message}`));
 await page.goto(base, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
-await page.evaluate(() => localStorage.setItem('ths.records.v1', JSON.stringify({ 'egg:tendon': { score: 900, record: '00:06', success: true }, 'egg:pincer': { score: 500, record: '00:21 / 碎7', success: true }, 'egg:soft': { score: 800, record: '00:09', success: true }, 'chopsticks:bionic': { score: 0, record: '2/5', success: false } })));
+await page.evaluate(() => localStorage.setItem('ths.records.v1', JSON.stringify({ 'egg:flex2': { score: 900, record: '00:06', success: true }, 'egg:pincer': { score: 500, record: '00:21 / 碎7', success: true }, 'egg:soft': { score: 800, record: '00:09', success: true }, 'chopsticks:prima1': { score: 0, record: '2/5', success: false } })));
 await page.waitForTimeout(500);
 await page.evaluate(() => window.__app.startMouse());
 await page.waitForTimeout(1500);

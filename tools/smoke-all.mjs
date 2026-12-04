@@ -2,7 +2,7 @@
 import { chromium } from 'playwright-core';
 const base = process.env.BASE || 'http://127.0.0.1:5180/';
 const tasks = (process.env.TASKS || 'free,egg,chopsticks,pen,orange,guitar').split(',');
-const hands = ['pincer', 'soft', 'bionic', 'tendon'];
+const hands = ['pincer', 'soft', 'prima1', 'flex2'];
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
