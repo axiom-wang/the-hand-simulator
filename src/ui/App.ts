@@ -39,8 +39,8 @@ function handPoint(hand: RobotHand, kind: 'tip' | 'palm' | 'wrist' | 'grasp') {
 const SHOWCASE_NOTES: Record<HandId, [string, string][]> = {
   pincer: [['铝制夹爪', 'μ 0.35 · 无触觉'], ['伺服电机 · 丝杠', '120 N'], ['1 DOF', '一个念头：夹']],
   soft: [['硅胶气腔', 'μ 1.1 · 柔顺'], ['气压驱动', '0–60 kPa'], ['1 DOF', '三指共用一条气路']],
-  bionic: [['橡胶指垫', 'μ 0.72'], ['6 个微型电机', '连杆耦合 12 关节'], ['6 DOF', '每指一个电机']],
-  tendon: [['指尖触觉', '0.05 N 分辨率'], ['腱绳传动', '20 个电机'], ['20 DOF', '最接近人手']],
+  prima1: [['主动关节', '22 个'], ['四指', '独立侧摆与屈曲'], ['接触力', '电流估算']],
+  flex2: [['手部主动关节', '17 个'], ['末节随动', '4 个关节'], ['腕关节', '2 个，锁定零位']],
 };
 
 export class App {
@@ -51,7 +51,7 @@ export class App {
   private overlay: HTMLElement | null = null;
   private callouts: Callouts;
   private taskId: TaskId = 'egg';
-  private handId: HandId = 'bionic';
+  private handId: HandId = 'prima1';
   private hudRefs: Record<string, HTMLElement> = {};
   private lastHud = '';
   private toastTimer = 0;
@@ -128,7 +128,7 @@ export class App {
 
   /* ───────────────────────── title ───────────────────────── */
   private buildTitle() {
-    this.handId = 'tendon';
+    this.handId = 'flex2';
     const wide = window.innerWidth > 860;
     this.showcase({ x: wide ? -0.13 : -0.05, y: wide ? 0.17 : 0.33 }, wide ? 0.78 : 1.25, 0);
     this.game.showcase.spin = 0.22;
@@ -190,7 +190,7 @@ export class App {
   /* ───────────────────────── calibrate ───────────────────────── */
   private buildCalibrate() {
     this.calib = { seen: 0, fist: false, open: false, done: false };
-    this.handId = 'tendon';
+    this.handId = 'flex2';
     const wide = window.innerWidth > 860;
     this.showcase({ x: wide ? -0.14 : 0, y: wide ? 0.17 : 0.3 }, wide ? 0.72 : 1.1, 0);
     const canvas = h('canvas') as HTMLCanvasElement;
@@ -272,9 +272,8 @@ export class App {
 
   /* ───────────────────────── menu ───────────────────────── */
   private buildMenu() {
-    if (this.handId === 'tendon' && !localStorage.getItem('ths.hand')) this.handId = 'bionic';
     const stored = localStorage.getItem('ths.hand') as HandId | null;
-    if (stored && HAND_ORDER.includes(stored)) this.handId = stored;
+    this.handId = stored && HAND_ORDER.includes(stored) ? stored : 'prima1';
     const wide = window.innerWidth > 860;
     this.showcase({ x: 0, y: wide ? 0.17 : 0.22 }, wide ? 0.8 : 1.05, 0);
     this.game.showcase.spin = 0.35;
@@ -338,8 +337,8 @@ export class App {
           h(
             'table',
             h('tr', h('td', '驱动'), h('td', s.drive)),
-            h('tr', h('td', '握力'), h('td', `${s.gripN} N${s.form === 'anthro' ? ' / 指' : ''}`, bar(Math.log10(s.gripN + 1) / Math.log10(121)))),
-            h('tr', h('td', '响应'), h('td', `${s.responseMs} ms`, bar(1 - s.responseMs / 700))),
+            h('tr', h('td', s.form === 'anthro' ? '食指力估算' : '握力'), h('td', `${s.gripN} N${s.form === 'anthro' ? ' / 指' : ''}`, bar(Math.log10(s.gripN + 1) / Math.log10(121)))),
+            h('tr', h('td', s.form === 'anthro' ? '全行程估时' : '响应'), h('td', `${s.responseMs} ms`, bar(1 - s.responseMs / 700))),
             h('tr', h('td', '感知'), h('td', s.sensingLabel)),
             h('tr', h('td', '摩擦'), h('td', `μ ${s.friction}`, bar(s.friction / 1.2))),
           ),

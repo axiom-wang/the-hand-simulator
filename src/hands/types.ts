@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 
-export type HandId = 'pincer' | 'soft' | 'bionic' | 'tendon';
-export const HAND_ORDER: HandId[] = ['pincer', 'soft', 'bionic', 'tendon'];
+export type HandId = 'pincer' | 'soft' | 'prima1' | 'flex2';
+export const HAND_ORDER: HandId[] = ['pincer', 'soft', 'prima1', 'flex2'];
 
 /** Chirality-agnostic description of the player's hand, produced by camera or mouse input. */
 export interface HumanPose {
@@ -68,6 +68,8 @@ export interface Link {
 export type ChainMode = 'coupled' | 'sequential';
 
 export interface Chain {
+  /** Proximal URDF node, independent of control ordering. */
+  root: THREE.Object3D;
   name: string;
   /** joints that the compliance solver moves (proximal → distal) */
   joints: number[];
@@ -99,7 +101,7 @@ export interface ActuatorMap {
 export type ActuatorDynamics =
   | { type: 'rate'; speed: number } // normalised units / s
   | { type: 'lag'; tau: number; speed: number } // first order (pneumatics)
-  | { type: 'spring'; freq: number; zeta: number; speed: number }; // second order (tendons)
+  | { type: 'spring'; freq: number; zeta: number; speed: number }; // second order
 
 export interface Actuator {
   name: string;
@@ -153,7 +155,6 @@ export interface Materials {
   pin: THREE.Material;
   sensor: THREE.Material;
   softTouch: THREE.Material;
-  tendon: THREE.Material;
   glass: THREE.Material;
   led: THREE.MeshStandardMaterial;
 }
