@@ -74,8 +74,8 @@
     "garment": "white knit with tangent-space normal and sheen",
     "contactShadow": "directional PCF 1024",
     "sampleFrames": 240,
-    "meanFps": 59.99,
-    "p95FrameMs": 18.6,
+    "meanFps": 60,
+    "p95FrameMs": 18,
     "drawCalls": 111
   }
 }

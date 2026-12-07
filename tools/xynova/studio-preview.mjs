@@ -22,7 +22,7 @@ try {
      await page.selectOption('#carry','hang');
    }
    if(model!=='synca'){
-     for(const id of (model==='flex2'?['glass','explode','touch','sensor']:['glass','explode','touch'])){
+     for(const id of (model==='flex2'?['glass','explode','joints','touch','sensor']:['glass','joints','touch'])){
        await page.locator('#'+id).check();
      }
    }
