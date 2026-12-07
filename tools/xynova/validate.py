@@ -18,7 +18,7 @@ identity = Matrix.Identity(4)
 
 
 def triple(e, key):
-    return [float(v) for v in e.get(key, "0 0 0").split()]
+    return [float(v) for v in (e.get(key, "0 0 0") if e is not None else "0 0 0").split()]
 
 
 def validate(path):
@@ -71,6 +71,15 @@ def validate(path):
         else:
             assert "mimic" not in j
     root_name, = roots
+    # The official integrated description places the fixed flange after the hand.
+    ordered = []
+    seen = {root_name}
+    while len(ordered) < len(e_joints):
+        ready = [e for e in e_joints if e.find("parent").get("link") in seen and e not in ordered]
+        assert ready, "URDF is not a connected tree"
+        ordered.extend(ready)
+        seen.update(e.find("child").get("link") for e in ready)
+    e_joints = ordered
     bpy.ops.wm.open_mainfile(filepath=str(path.with_suffix(".blend")))
     root = bpy.data.objects[root_name]
     assert root.animation_data.action and bpy.context.scene.camera
@@ -113,7 +122,7 @@ def validate(path):
     worst = 0
     total_triangles = 0
     with ZipFile(path.parent/"urdf.zip") as z:
-        package = "xynova_"+config["model"]+"/"
+        package = z.namelist()[0].split("/")[0] + "/"
         assert z.read(package+"urdf/"+urdf_path.name) == urdf_path.read_bytes()
         for e in robot.findall(".//mesh"):
             assert package+e.get("filename").split("/",3)[-1] in z.namelist()
@@ -134,7 +143,12 @@ def validate(path):
                     verts.extend([rec[3:6],rec[6:9],rec[9:12]])
                     tris.append((offset,offset+1,offset+2))
                 pts=[inv_basis @ (matrix(node) @ Vector(p)) for p in accessor(prim["attributes"]["POSITION"])]
-                assert v.find("origin").get("xyz") == "0 0 0" and v.find("origin").get("rpy") == "0 0 0"
+                origin = v.find("origin")
+                rotation = Euler(triple(origin, "rpy"), "XYZ").to_matrix()
+                offset = Vector(triple(origin, "xyz"))
+                scale = Vector([float(x) for x in v.find("geometry/mesh").get("scale","1 1 1").split()])
+                if scale != Vector((1,1,1)) or offset.length or any(triple(origin, "rpy")):
+                    verts = [tuple(offset + rotation @ (Vector(p) * scale)) for p in verts]
                 src_bvh=BVHTree.FromPolygons(verts,tris,all_triangles=True)
                 out_bvh=BVHTree.FromPolygons(pts,faces,all_triangles=True)
                 for samples,tree in [(set(verts),out_bvh),(pts,src_bvh)]:
@@ -156,6 +170,15 @@ def validate(path):
                 maxRotationMatrixElementError=max_rotation,maxVertexToSurfaceDistanceM=worst)
 
 
-report = {p.stem:validate(p) for p in sorted(base.glob("*/*.glb")) if ".reference." not in p.name}
-(base/"validation.json").write_text(json.dumps(report,indent=2)+"\n")
-print(json.dumps(report,indent=2))
+if __name__ == "__main__":
+    report_path = base / "validation.json"
+    report = json.loads(report_path.read_text())
+    for name in ("flex2-right", "flex2-left", "prima1-right", "prima1-left", "synca-right"):
+        path = base / name.split("-")[0] / (name + ".glb")
+        result = validate(path)
+        if name in report and name != "synca-right":
+            assert result == report[name], (name, result, report[name])
+        else:
+            report[name] = result
+    report_path.write_text(json.dumps(report,indent=2)+"\n")
+    print("FK and geometry passed")

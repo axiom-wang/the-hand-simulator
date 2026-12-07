@@ -1,0 +1,2004 @@
+{
+  "model": "flex2",
+  "side": "right",
+  "units": "metres, radians, seconds",
+  "coordinateSystem": "glTF Y-up",
+  "interpolation": "smoothstep",
+  "clips": {
+    "open_sequence": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.396,
+            "TH3": 0.8376,
+            "TH2": 1.1168,
+            "TH1": 1.256,
+            "FF4": 0,
+            "FF3": 1.3816,
+            "FF2": 1.3816,
+            "MF4": 0,
+            "MF3": 1.413,
+            "MF2": 1.413,
+            "RF4": 0,
+            "RF3": 1.4601,
+            "RF2": 1.4601,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 1.4915,
+            "LF2": 1.4915
+          }
+        },
+        {
+          "t": 0.5,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.396,
+            "TH3": 0.8376,
+            "TH2": 1.1168,
+            "TH1": 1.256,
+            "FF4": 0,
+            "FF3": 1.3816,
+            "FF2": 1.3816,
+            "MF4": 0,
+            "MF3": 1.413,
+            "MF2": 1.413,
+            "RF4": 0,
+            "RF3": 1.4601,
+            "RF2": 1.4601,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 1.01,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.396,
+            "TH3": 0.8376,
+            "TH2": 1.1168,
+            "TH1": 1.256,
+            "FF4": 0,
+            "FF3": 1.3816,
+            "FF2": 1.3816,
+            "MF4": 0,
+            "MF3": 1.413,
+            "MF2": 1.413,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 1.52,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.396,
+            "TH3": 0.8376,
+            "TH2": 1.1168,
+            "TH1": 1.256,
+            "FF4": 0,
+            "FF3": 1.3816,
+            "FF2": 1.3816,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 2.03,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.396,
+            "TH3": 0.8376,
+            "TH2": 1.1168,
+            "TH1": 1.256,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 2.54,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 3,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        }
+      ]
+    },
+    "gestures": {
+      "keys": [
+        {
+          "t": 0.0,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.396,
+            "TH3": 0.8376,
+            "TH2": 1.1168,
+            "TH1": 1.256,
+            "FF4": 0,
+            "FF3": 1.3816,
+            "FF2": 1.3816,
+            "MF4": 0,
+            "MF3": 1.413,
+            "MF2": 1.413,
+            "RF4": 0,
+            "RF3": 1.4601,
+            "RF2": 1.4601,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 1.4915,
+            "LF2": 1.4915
+          }
+        },
+        {
+          "t": 1.0,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.396,
+            "TH3": 0.8376,
+            "TH2": 1.1168,
+            "TH1": 1.256,
+            "FF4": 0,
+            "FF3": 1.3816,
+            "FF2": 1.3816,
+            "MF4": 0,
+            "MF3": 1.413,
+            "MF2": 1.413,
+            "RF4": 0,
+            "RF3": 1.4601,
+            "RF2": 1.4601,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 1.4915,
+            "LF2": 1.4915
+          }
+        },
+        {
+          "t": 1.45,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.002759,
+            "TH3": 0.406319,
+            "TH2": 0.723031,
+            "TH1": 1.026957,
+            "FF4": 0.091449,
+            "FF3": 0.972726,
+            "FF2": 1.021082,
+            "MF4": 0,
+            "MF3": 1.099,
+            "MF2": 1.099,
+            "RF4": 0,
+            "RF3": 1.099,
+            "RF2": 1.099,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 1.099,
+            "LF2": 1.099
+          }
+        },
+        {
+          "t": 2.45,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.002759,
+            "TH3": 0.406319,
+            "TH2": 0.723031,
+            "TH1": 1.026957,
+            "FF4": 0.091449,
+            "FF3": 0.972726,
+            "FF2": 1.021082,
+            "MF4": 0,
+            "MF3": 1.099,
+            "MF2": 1.099,
+            "RF4": 0,
+            "RF3": 1.099,
+            "RF2": 1.099,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 1.099,
+            "LF2": 1.099
+          }
+        },
+        {
+          "t": 2.9,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.002759,
+            "TH3": 0.406319,
+            "TH2": 0.723031,
+            "TH1": 1.026957,
+            "FF4": 0.091449,
+            "FF3": 0.972726,
+            "FF2": 1.021082,
+            "MF4": 0,
+            "MF3": 0.2198,
+            "MF2": 0.2198,
+            "RF4": 0,
+            "RF3": 0.2198,
+            "RF2": 0.2198,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0.2198,
+            "LF2": 0.2198
+          }
+        },
+        {
+          "t": 3.9,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.002759,
+            "TH3": 0.406319,
+            "TH2": 0.723031,
+            "TH1": 1.026957,
+            "FF4": 0.091449,
+            "FF3": 0.972726,
+            "FF2": 1.021082,
+            "MF4": 0,
+            "MF3": 0.2198,
+            "MF2": 0.2198,
+            "RF4": 0,
+            "RF3": 0.2198,
+            "RF2": 0.2198,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0.2198,
+            "LF2": 0.2198
+          }
+        },
+        {
+          "t": 4.35,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.396,
+            "TH3": 0.8376,
+            "TH2": 1.1168,
+            "TH1": 1.256,
+            "FF4": 0,
+            "FF3": 1.2246,
+            "FF2": 1.2246,
+            "MF4": 0,
+            "MF3": 0.8792,
+            "MF2": 0.8792,
+            "RF4": 0,
+            "RF3": 0.9106,
+            "RF2": 0.9106,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 1.0048,
+            "LF2": 1.0048
+          }
+        },
+        {
+          "t": 5.35,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.396,
+            "TH3": 0.8376,
+            "TH2": 1.1168,
+            "TH1": 1.256,
+            "FF4": 0,
+            "FF3": 1.2246,
+            "FF2": 1.2246,
+            "MF4": 0,
+            "MF3": 0.8792,
+            "MF2": 0.8792,
+            "RF4": 0,
+            "RF3": 0.9106,
+            "RF2": 0.9106,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 1.0048,
+            "LF2": 1.0048
+          }
+        }
+      ]
+    },
+    "grasp_power": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 1.35,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0.4666729,
+            "TH3": 0.2800038,
+            "TH2": 0.3733384,
+            "TH1": 0.4198719,
+            "FF4": 0.0,
+            "FF3": 0.6483056,
+            "FF2": 0.6483056,
+            "MF4": 0.0,
+            "MF3": 0.7344592,
+            "MF2": 0.7344592,
+            "RF4": 0.0,
+            "RF3": 0.651004,
+            "RF2": 0.651004,
+            "LF5": 0.0,
+            "LF4": 0.0,
+            "LF3": 0.3757937,
+            "LF2": 0.3757937
+          }
+        },
+        {
+          "t": 2.5,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0.4666729,
+            "TH3": 0.2800038,
+            "TH2": 0.3733384,
+            "TH1": 0.4198719,
+            "FF4": 0.0,
+            "FF3": 0.6483056,
+            "FF2": 0.6483056,
+            "MF4": 0.0,
+            "MF3": 0.7344592,
+            "MF2": 0.7344592,
+            "RF4": 0.0,
+            "RF3": 0.651004,
+            "RF2": 0.651004,
+            "LF5": 0.0,
+            "LF4": 0.0,
+            "LF3": 0.3757937,
+            "LF2": 0.3757937
+          }
+        }
+      ],
+      "prop": "grasp_power",
+      "placement": {
+        "parent": "WR2_Link",
+        "translation": [
+          0.127,
+          -0.029,
+          -0.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "grasp_hook": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 1.35,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0.4863346,
+            "TH3": 0.2918008,
+            "TH2": 0.3890677,
+            "TH1": 0.4375618,
+            "FF4": 0.0,
+            "FF3": 0.2468296,
+            "FF2": 0.7389963,
+            "MF4": 0.0,
+            "MF3": 0.265521,
+            "MF2": 0.8143468,
+            "RF4": 0.0,
+            "RF3": 0.2405808,
+            "RF2": 0.7466397,
+            "LF5": 0.0,
+            "LF4": 0.0,
+            "LF3": 0.1583458,
+            "LF2": 0.4972059
+          }
+        },
+        {
+          "t": 2.5,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0.4863346,
+            "TH3": 0.2918008,
+            "TH2": 0.3890677,
+            "TH1": 0.4375618,
+            "FF4": 0.0,
+            "FF3": 0.2468296,
+            "FF2": 0.7389963,
+            "MF4": 0.0,
+            "MF3": 0.265521,
+            "MF2": 0.8143468,
+            "RF4": 0.0,
+            "RF3": 0.2405808,
+            "RF2": 0.7466397,
+            "LF5": 0.0,
+            "LF4": 0.0,
+            "LF3": 0.1583458,
+            "LF2": 0.4972059
+          }
+        }
+      ],
+      "prop": "grasp_hook",
+      "placement": {
+        "parent": "WR2_Link",
+        "translation": [
+          0.148,
+          -0.039,
+          -0.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "grasp_palm_up": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 1.35,
+          "q": {
+            "WR1": 0.8,
+            "WR2": 0,
+            "TH4": 0.5933,
+            "TH3": 0.35598,
+            "TH2": 0.47464,
+            "TH1": 0.5338,
+            "FF4": 0,
+            "FF3": 0.2669,
+            "FF2": 0.2669,
+            "MF4": 0,
+            "MF3": 0.2826,
+            "MF2": 0.2826,
+            "RF4": 0,
+            "RF3": 0.314,
+            "RF2": 0.314,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0.3611,
+            "LF2": 0.3611
+          }
+        },
+        {
+          "t": 2.5,
+          "q": {
+            "WR1": 0.8,
+            "WR2": 0,
+            "TH4": 0.5933,
+            "TH3": 0.35598,
+            "TH2": 0.47464,
+            "TH1": 0.5338,
+            "FF4": 0,
+            "FF3": 0.2669,
+            "FF2": 0.2669,
+            "MF4": 0,
+            "MF3": 0.2826,
+            "MF2": 0.2826,
+            "RF4": 0,
+            "RF3": 0.314,
+            "RF2": 0.314,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0.3611,
+            "LF2": 0.3611
+          }
+        }
+      ],
+      "prop": "grasp_palm_up",
+      "placement": {
+        "parent": "WR2_Link",
+        "translation": [
+          0.09460826,
+          -0.02781265,
+          -0.00616226
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "grasp_egg": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 1.35,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0.8453784,
+            "TH3": 0.507227,
+            "TH2": 0.6763027,
+            "TH1": 0.7605983,
+            "FF4": 0.0,
+            "FF3": 0.6036763,
+            "FF2": 0.6036763,
+            "MF4": 0.0,
+            "MF3": 0.6516373,
+            "MF2": 0.6516373,
+            "RF4": 0.0,
+            "RF3": 0.8949,
+            "RF2": 0.8949,
+            "LF5": 0.0,
+            "LF4": 0.0,
+            "LF3": 0.9734,
+            "LF2": 0.9734
+          }
+        },
+        {
+          "t": 2.5,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0.8453784,
+            "TH3": 0.507227,
+            "TH2": 0.6763027,
+            "TH1": 0.7605983,
+            "FF4": 0.0,
+            "FF3": 0.6036763,
+            "FF2": 0.6036763,
+            "MF4": 0.0,
+            "MF3": 0.6516373,
+            "MF2": 0.6516373,
+            "RF4": 0.0,
+            "RF3": 0.8949,
+            "RF2": 0.8949,
+            "LF5": 0.0,
+            "LF4": 0.0,
+            "LF3": 0.9734,
+            "LF2": 0.9734
+          }
+        }
+      ],
+      "prop": "grasp_egg",
+      "placement": {
+        "parent": "WR2_Link",
+        "translation": [
+          0.122,
+          -0.034,
+          -0.018
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "tendon_drive": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        },
+        {
+          "t": 1.6,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.41345,
+            "TH3": 0.84807,
+            "TH2": 1.13076,
+            "TH1": 1.2717,
+            "FF4": 0,
+            "FF3": 1.1304,
+            "FF2": 1.1304,
+            "MF4": 0,
+            "MF3": 1.1618,
+            "MF2": 1.1618,
+            "RF4": 0,
+            "RF3": 1.2089,
+            "RF2": 1.2089,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 1.2403,
+            "LF2": 1.2403
+          }
+        },
+        {
+          "t": 2.2,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 1.41345,
+            "TH3": 0.84807,
+            "TH2": 1.13076,
+            "TH1": 1.2717,
+            "FF4": 0,
+            "FF3": 1.1304,
+            "FF2": 1.1304,
+            "MF4": 0,
+            "MF3": 1.1618,
+            "MF2": 1.1618,
+            "RF4": 0,
+            "RF3": 1.2089,
+            "RF2": 1.2089,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 1.2403,
+            "LF2": 1.2403
+          }
+        },
+        {
+          "t": 3.8,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0
+          }
+        }
+      ]
+    },
+    "idle_breath": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0.1745,
+            "TH3": 0.1047,
+            "TH2": 0.1396,
+            "TH1": 0.157,
+            "FF4": 0,
+            "FF3": 0.0942,
+            "FF2": 0.0942,
+            "MF4": 0,
+            "MF3": 0.1256,
+            "MF2": 0.1256,
+            "RF4": 0,
+            "RF3": 0.157,
+            "RF2": 0.157,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0.2041,
+            "LF2": 0.2041
+          }
+        },
+        {
+          "t": 2.15,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0.183225,
+            "TH3": 0.109935,
+            "TH2": 0.14658,
+            "TH1": 0.16485,
+            "FF4": 0,
+            "FF3": 0.11147,
+            "FF2": 0.11147,
+            "MF4": 0,
+            "MF3": 0.14758,
+            "MF2": 0.14758,
+            "RF4": 0,
+            "RF3": 0.17113,
+            "RF2": 0.17113,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0.21195,
+            "LF2": 0.21195
+          }
+        },
+        {
+          "t": 4.3,
+          "q": {
+            "WR1": 0,
+            "WR2": 0,
+            "TH4": 0.1745,
+            "TH3": 0.1047,
+            "TH2": 0.1396,
+            "TH1": 0.157,
+            "FF4": 0,
+            "FF3": 0.0942,
+            "FF2": 0.0942,
+            "MF4": 0,
+            "MF3": 0.1256,
+            "MF2": 0.1256,
+            "RF4": 0,
+            "RF3": 0.157,
+            "RF2": 0.157,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0.2041,
+            "LF2": 0.2041
+          }
+        }
+      ],
+      "loop": true
+    }
+  },
+  "layers": "flex2-layers.glb",
+  "nodes": {
+    "skin_WR2_Link": {
+      "parent": "WR2_Link",
+      "kind": "skin"
+    },
+    "touch_WR2_Link": {
+      "parent": "WR2_Link",
+      "kind": "tactile",
+      "modality": "3D"
+    },
+    "skin_TH4_Link": {
+      "parent": "TH4_Link",
+      "kind": "skin"
+    },
+    "skin_TH3_Link": {
+      "parent": "TH3_Link",
+      "kind": "skin"
+    },
+    "touch_TH3_Link": {
+      "parent": "TH3_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_TH2_Link": {
+      "parent": "TH2_Link",
+      "kind": "skin"
+    },
+    "touch_TH2_Link": {
+      "parent": "TH2_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_TH1_Link": {
+      "parent": "TH1_Link",
+      "kind": "skin"
+    },
+    "touch_TH1_Link": {
+      "parent": "TH1_Link",
+      "kind": "tactile",
+      "modality": "3D"
+    },
+    "skin_FF4_Link": {
+      "parent": "FF4_Link",
+      "kind": "skin"
+    },
+    "skin_FF3_Link": {
+      "parent": "FF3_Link",
+      "kind": "skin"
+    },
+    "touch_FF3_Link": {
+      "parent": "FF3_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_FF2_Link": {
+      "parent": "FF2_Link",
+      "kind": "skin"
+    },
+    "touch_FF2_Link": {
+      "parent": "FF2_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_FF1_Link": {
+      "parent": "FF1_Link",
+      "kind": "skin"
+    },
+    "touch_FF1_Link": {
+      "parent": "FF1_Link",
+      "kind": "tactile",
+      "modality": "3D"
+    },
+    "skin_MF4_Link": {
+      "parent": "MF4_Link",
+      "kind": "skin"
+    },
+    "skin_MF3_Link": {
+      "parent": "MF3_Link",
+      "kind": "skin"
+    },
+    "touch_MF3_Link": {
+      "parent": "MF3_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_MF2_Link": {
+      "parent": "MF2_Link",
+      "kind": "skin"
+    },
+    "touch_MF2_Link": {
+      "parent": "MF2_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_MF1_Link": {
+      "parent": "MF1_Link",
+      "kind": "skin"
+    },
+    "touch_MF1_Link": {
+      "parent": "MF1_Link",
+      "kind": "tactile",
+      "modality": "3D"
+    },
+    "skin_RF4_Link": {
+      "parent": "RF4_Link",
+      "kind": "skin"
+    },
+    "skin_RF3_Link": {
+      "parent": "RF3_Link",
+      "kind": "skin"
+    },
+    "touch_RF3_Link": {
+      "parent": "RF3_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_RF2_Link": {
+      "parent": "RF2_Link",
+      "kind": "skin"
+    },
+    "touch_RF2_Link": {
+      "parent": "RF2_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_RF1_Link": {
+      "parent": "RF1_Link",
+      "kind": "skin"
+    },
+    "touch_RF1_Link": {
+      "parent": "RF1_Link",
+      "kind": "tactile",
+      "modality": "3D"
+    },
+    "skin_LF5_Link": {
+      "parent": "LF5_Link",
+      "kind": "skin"
+    },
+    "skin_LF4_Link": {
+      "parent": "LF4_Link",
+      "kind": "skin"
+    },
+    "skin_LF3_Link": {
+      "parent": "LF3_Link",
+      "kind": "skin"
+    },
+    "touch_LF3_Link": {
+      "parent": "LF3_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_LF2_Link": {
+      "parent": "LF2_Link",
+      "kind": "skin"
+    },
+    "touch_LF2_Link": {
+      "parent": "LF2_Link",
+      "kind": "tactile",
+      "modality": "1D"
+    },
+    "skin_LF1_Link": {
+      "parent": "LF1_Link",
+      "kind": "skin"
+    },
+    "touch_LF1_Link": {
+      "parent": "LF1_Link",
+      "kind": "tactile",
+      "modality": "3D"
+    },
+    "skin_wrist_sleeve": {
+      "parent": "WR1_Link",
+      "kind": "skin"
+    },
+    "illustrative_coreless_motor_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motor_electronics"
+    },
+    "illustrative_gearhead_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "joint_module"
+    },
+    "illustrative_screw_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_thread_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_linear_cylinder_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator"
+    },
+    "illustrative_pushrod_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "finger": "TH",
+      "travel": [
+        0,
+        0.0075,
+        0
+      ]
+    },
+    "illustrative_tendon_0_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            0.01,
+            0.16,
+            9.797174393178826e-18
+          ]
+        },
+        {
+          "parent": "base_link",
+          "xyz": [
+            0.01,
+            0.18,
+            1.1021821192326179e-17
+          ]
+        }
+      ],
+      "finger": "TH",
+      "drivenEnd": true
+    },
+    "illustrative_tendon_1_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            0.01,
+            0.18,
+            1.1021821192326179e-17
+          ]
+        },
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.006,
+            -3.6739403974420597e-19
+          ]
+        }
+      ],
+      "finger": "TH",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_2_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.006,
+            -3.6739403974420597e-19
+          ]
+        },
+        {
+          "parent": "TH3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "TH",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_3_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "TH3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "TH2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "TH",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_4_TH": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "TH2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "TH1_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "TH",
+      "drivenEnd": false
+    },
+    "illustrative_coreless_motor_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motor_electronics"
+    },
+    "illustrative_gearhead_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "joint_module"
+    },
+    "illustrative_screw_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_thread_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_linear_cylinder_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator"
+    },
+    "illustrative_pushrod_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "finger": "FF",
+      "travel": [
+        0,
+        0.0075,
+        0
+      ]
+    },
+    "illustrative_tendon_0_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            0.0030901699437494747,
+            0.16,
+            -0.014265847744427292
+          ]
+        },
+        {
+          "parent": "base_link",
+          "xyz": [
+            0.0030901699437494747,
+            0.18,
+            -0.014265847744427292
+          ]
+        }
+      ],
+      "finger": "FF",
+      "drivenEnd": true
+    },
+    "illustrative_tendon_1_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            0.0030901699437494747,
+            0.18,
+            -0.014265847744427292
+          ]
+        },
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.005999999999999999,
+            -0.014265847744427303
+          ]
+        }
+      ],
+      "finger": "FF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_2_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.005999999999999999,
+            -0.014265847744427303
+          ]
+        },
+        {
+          "parent": "FF3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "FF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_3_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "FF3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "FF2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "FF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_4_FF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "FF2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "FF1_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "FF",
+      "drivenEnd": false
+    },
+    "illustrative_coreless_motor_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motor_electronics"
+    },
+    "illustrative_gearhead_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "joint_module"
+    },
+    "illustrative_screw_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_thread_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_linear_cylinder_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator"
+    },
+    "illustrative_pushrod_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "finger": "MF",
+      "travel": [
+        0,
+        0.0075,
+        0
+      ]
+    },
+    "illustrative_tendon_0_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            -0.008090169943749474,
+            0.16,
+            -0.008816778784387087
+          ]
+        },
+        {
+          "parent": "base_link",
+          "xyz": [
+            -0.008090169943749474,
+            0.18,
+            -0.008816778784387087
+          ]
+        }
+      ],
+      "finger": "MF",
+      "drivenEnd": true
+    },
+    "illustrative_tendon_1_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            -0.008090169943749474,
+            0.18,
+            -0.008816778784387087
+          ]
+        },
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.005999999999999999,
+            -0.008816778784387098
+          ]
+        }
+      ],
+      "finger": "MF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_2_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.005999999999999999,
+            -0.008816778784387098
+          ]
+        },
+        {
+          "parent": "MF3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "MF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_3_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "MF3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "MF2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "MF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_4_MF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "MF2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "MF1_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "MF",
+      "drivenEnd": false
+    },
+    "illustrative_coreless_motor_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motor_electronics"
+    },
+    "illustrative_gearhead_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "joint_module"
+    },
+    "illustrative_screw_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_thread_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_linear_cylinder_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator"
+    },
+    "illustrative_pushrod_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "finger": "RF",
+      "travel": [
+        0,
+        0.0075,
+        0
+      ]
+    },
+    "illustrative_tendon_0_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            -0.008090169943749474,
+            0.16,
+            0.008816778784387105
+          ]
+        },
+        {
+          "parent": "base_link",
+          "xyz": [
+            -0.008090169943749474,
+            0.18,
+            0.008816778784387105
+          ]
+        }
+      ],
+      "finger": "RF",
+      "drivenEnd": true
+    },
+    "illustrative_tendon_1_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            -0.008090169943749474,
+            0.18,
+            0.008816778784387105
+          ]
+        },
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.006000000000000001,
+            0.008816778784387094
+          ]
+        }
+      ],
+      "finger": "RF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_2_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.006000000000000001,
+            0.008816778784387094
+          ]
+        },
+        {
+          "parent": "RF3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "RF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_3_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "RF3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "RF2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "RF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_4_RF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "RF2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "RF1_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "RF",
+      "drivenEnd": false
+    },
+    "illustrative_coreless_motor_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motor_electronics"
+    },
+    "illustrative_gearhead_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "joint_module"
+    },
+    "illustrative_screw_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_thread_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "lead_screw"
+    },
+    "illustrative_linear_cylinder_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator"
+    },
+    "illustrative_pushrod_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "finger": "LF",
+      "travel": [
+        0,
+        0.0075,
+        0
+      ]
+    },
+    "illustrative_tendon_0_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            0.0030901699437494725,
+            0.16,
+            0.014265847744427315
+          ]
+        },
+        {
+          "parent": "base_link",
+          "xyz": [
+            0.0030901699437494725,
+            0.18,
+            0.014265847744427315
+          ]
+        }
+      ],
+      "finger": "LF",
+      "drivenEnd": true
+    },
+    "illustrative_tendon_1_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "base_link",
+          "xyz": [
+            0.0030901699437494725,
+            0.18,
+            0.014265847744427315
+          ]
+        },
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.006000000000000001,
+            0.014265847744427304
+          ]
+        }
+      ],
+      "finger": "LF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_2_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "WR2_Link",
+          "xyz": [
+            0.054,
+            -0.006000000000000001,
+            0.014265847744427304
+          ]
+        },
+        {
+          "parent": "LF3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "LF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_3_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "LF3_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "LF2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "LF",
+      "drivenEnd": false
+    },
+    "illustrative_tendon_4_LF": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "linear_actuator",
+      "endpoints": [
+        {
+          "parent": "LF2_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        },
+        {
+          "parent": "LF1_Link",
+          "xyz": [
+            0.007,
+            6.123233995736766e-20,
+            -0.001
+          ]
+        }
+      ],
+      "finger": "LF",
+      "drivenEnd": false
+    },
+    "illustrative_motion_board": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motion_board"
+    },
+    "illustrative_board_ic_0": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motion_board"
+    },
+    "illustrative_board_ic_1": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motion_board"
+    },
+    "illustrative_board_ic_2": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motion_board"
+    },
+    "illustrative_board_ic_3": {
+      "parent": "base_link",
+      "kind": "internal",
+      "group": "motion_board"
+    }
+  },
+  "explode": {
+    "motor_electronics": {
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "distance": 0.06,
+      "order": 1
+    },
+    "joint_module": {
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "distance": 0.06899999999999999,
+      "order": 2
+    },
+    "lead_screw": {
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "distance": 0.078,
+      "order": 3
+    },
+    "linear_actuator": {
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "distance": 0.087,
+      "order": 4
+    },
+    "motion_board": {
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "distance": 0.096,
+      "order": 5
+    }
+  },
+  "illustrativeSensors": [
+    {
+      "parent": "Wrist_Camera_Link",
+      "kind": "camera",
+      "forward": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "parent": "Proximity_Sensor_Link",
+      "kind": "ToF",
+      "forward": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        -1
+      ],
+      "grid": [
+        8,
+        8
+      ]
+    }
+  ]
+}

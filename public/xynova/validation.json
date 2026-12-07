@@ -38,5 +38,296 @@
     "maxLinkPositionErrorM": 1.1506263324231283e-07,
     "maxRotationMatrixElementError": 1.4603137969970703e-06,
     "maxVertexToSurfaceDistanceM": 4.087180786882527e-05
+  },
+  "synca-right": {
+    "poses": 59,
+    "links": 39,
+    "sourceTriangles": 554185,
+    "triangles": 409300,
+    "bytes": 8903624,
+    "maxLinkPositionErrorM": 4.897304655569729e-07,
+    "maxRotationMatrixElementError": 8.344650268554688e-07,
+    "maxVertexToSurfaceDistanceM": 6.863205635454506e-05
+  },
+  "studio": {
+    "gltf": {
+      "studio/fingertip_yield.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/flex2-cover.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/flex2-layers.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/grasp_egg.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/grasp_hook.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/grasp_palm_up.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/grasp_power.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/lift_heavy.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/prima1-cover.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/prima1-layers.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "studio/reach_grasp_place.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "synca/synca-right.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
+      "synca/synca-right.reference.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      }
+    },
+    "animation": {
+      "flex2/open_sequence": {
+        "frames": 365,
+        "durationSeconds": 3,
+        "limits": true,
+        "mimic": true
+      },
+      "flex2/gestures": {
+        "frames": 643,
+        "durationSeconds": 5.35,
+        "limits": true,
+        "mimic": true
+      },
+      "flex2/grasp_power": {
+        "frames": 301,
+        "durationSeconds": 2.5,
+        "limits": true,
+        "mimic": true
+      },
+      "flex2/grasp_hook": {
+        "frames": 301,
+        "durationSeconds": 2.5,
+        "limits": true,
+        "mimic": true
+      },
+      "flex2/grasp_palm_up": {
+        "frames": 301,
+        "durationSeconds": 2.5,
+        "limits": true,
+        "mimic": true
+      },
+      "flex2/grasp_egg": {
+        "frames": 301,
+        "durationSeconds": 2.5,
+        "limits": true,
+        "mimic": true
+      },
+      "flex2/tendon_drive": {
+        "frames": 457,
+        "durationSeconds": 3.8,
+        "limits": true,
+        "mimic": true
+      },
+      "flex2/idle_breath": {
+        "frames": 517,
+        "durationSeconds": 4.3,
+        "limits": true,
+        "mimic": true
+      },
+      "prima1/fast_fist": {
+        "frames": 13,
+        "durationSeconds": 0.1,
+        "limits": true,
+        "mimic": true
+      },
+      "prima1/fingertip_yield": {
+        "frames": 208,
+        "durationSeconds": 1.72,
+        "limits": true,
+        "mimic": true
+      },
+      "prima1/lift_heavy": {
+        "frames": 313,
+        "durationSeconds": 2.6,
+        "limits": true,
+        "mimic": true
+      },
+      "prima1/idle_breath": {
+        "frames": 517,
+        "durationSeconds": 4.3,
+        "limits": true,
+        "mimic": true
+      },
+      "synca/reach_grasp_place": {
+        "frames": 649,
+        "durationSeconds": 5.4,
+        "limits": true,
+        "mimic": true
+      },
+      "synca/workspace_sweep": {
+        "frames": 743,
+        "durationSeconds": 6.08,
+        "limits": true,
+        "mimic": true
+      }
+    },
+    "contacts": {
+      "flex2": {
+        "grasp_power": {
+          "frames": 151,
+          "maxPenetrationMm": 0,
+          "closestAtHoldMm": 0.38,
+          "closestLink": "FF2_Link",
+          "closestURDFCollisionAtHoldMm": 0.8528,
+          "closestURDFLink": "TH1_Link"
+        },
+        "grasp_hook": {
+          "frames": 151,
+          "maxPenetrationMm": 0,
+          "closestAtHoldMm": 0.3797,
+          "closestLink": "RF1_Link",
+          "closestURDFCollisionAtHoldMm": 0.9846,
+          "closestURDFLink": "LF1_Link"
+        },
+        "grasp_palm_up": {
+          "frames": 151,
+          "maxPenetrationMm": 0,
+          "closestAtHoldMm": 0.3507,
+          "closestLink": "WR2_Link",
+          "closestURDFCollisionAtHoldMm": 0.3507,
+          "closestURDFLink": "WR2_Link"
+        },
+        "grasp_egg": {
+          "frames": 151,
+          "maxPenetrationMm": 0,
+          "closestAtHoldMm": 0.38,
+          "closestLink": "MF2_Link",
+          "closestURDFCollisionAtHoldMm": 0.8555,
+          "closestURDFLink": "TH1_Link"
+        }
+      },
+      "prima1": {
+        "fingertip_yield": {
+          "frames": 108,
+          "maxPenetrationMm": 0,
+          "closestAtHoldMm": 0.3501,
+          "closestLink": "FF1_Link",
+          "closestURDFCollisionAtHoldMm": 0.51,
+          "closestURDFLink": "FF1_Link"
+        },
+        "lift_heavy": {
+          "frames": 157,
+          "maxPenetrationMm": 0,
+          "closestAtHoldMm": 0.2298,
+          "closestLink": "TH1_Link",
+          "closestURDFCollisionAtHoldMm": 0.2596,
+          "closestURDFLink": "TH1_Link"
+        }
+      },
+      "synca": {
+        "reach_grasp_place": {
+          "frames": 326,
+          "maxPenetrationMm": 0,
+          "closestAtHoldMm": 0.38,
+          "closestLink": "R_MF2_Link",
+          "closestURDFCollisionAtHoldMm": 0.5256,
+          "closestURDFLink": "R_TH1_Link"
+        }
+      }
+    },
+    "sampleHz": 120,
+    "appearance": {
+      "wrist": {
+        "gestures": {
+          "frames": 322,
+          "exposedProbeSamples": 0
+        },
+        "workspace_sweep": {
+          "frames": 378,
+          "exposedProbeSamples": 0
+        },
+        "jointLimitGrid": {
+          "poses": 525,
+          "exposedProbeSamples": 0
+        },
+        "internalHullVertices": 119,
+        "palmWristSupportVertices": 80,
+        "weldedWatertight": true,
+        "hemVerticesInsideHousing": 830
+      },
+      "flex2": {
+        "grasp_power": {
+          "frames": 151,
+          "intersectingFrames": 0,
+          "firstIntersection": null
+        },
+        "grasp_hook": {
+          "frames": 151,
+          "intersectingFrames": 0,
+          "firstIntersection": null
+        },
+        "grasp_palm_up": {
+          "frames": 151,
+          "intersectingFrames": 0,
+          "firstIntersection": null
+        },
+        "grasp_egg": {
+          "frames": 151,
+          "intersectingFrames": 0,
+          "firstIntersection": null
+        }
+      },
+      "prima1": {
+        "fingertip_yield": {
+          "frames": 105,
+          "intersectingFrames": 0,
+          "firstIntersection": null
+        },
+        "lift_heavy": {
+          "frames": 157,
+          "intersectingFrames": 0,
+          "firstIntersection": null
+        }
+      },
+      "synca": {
+        "reach_grasp_place": {
+          "frames": 325,
+          "intersectingFrames": 0,
+          "firstIntersection": null
+        }
+      }
+    }
   }
 }

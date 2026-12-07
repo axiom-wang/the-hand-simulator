@@ -1,0 +1,746 @@
+{
+  "model": "prima1",
+  "side": "right",
+  "units": "metres, radians, seconds",
+  "coordinateSystem": "glTF Y-up",
+  "interpolation": "smoothstep",
+  "clips": {
+    "fast_fist": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "TH5": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "FF1": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "MF1": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "RF1": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0,
+            "LF1": 0
+          }
+        },
+        {
+          "t": 0.1,
+          "q": {
+            "TH5": 1.39624,
+            "TH4": 0,
+            "TH3": 1.0472,
+            "TH2": 0,
+            "TH1": 1.25664,
+            "FF4": 1.382304,
+            "FF3": 0,
+            "FF2": 1.612688,
+            "FF1": 1.382304,
+            "MF4": 1.41372,
+            "MF3": 0,
+            "MF2": 1.64934,
+            "MF1": 1.41372,
+            "RF4": 1.460844,
+            "RF3": 0,
+            "RF2": 1.704318,
+            "RF1": 1.460844,
+            "LF5": 0,
+            "LF4": 1.49226,
+            "LF3": 0,
+            "LF2": 1.74097,
+            "LF1": 1.49226
+          }
+        }
+      ],
+      "previewRate": 0.1
+    },
+    "fingertip_yield": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "TH5": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "FF1": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "MF1": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "RF1": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0,
+            "LF1": 0
+          }
+        },
+        {
+          "t": 0.45,
+          "q": {
+            "TH5": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "FF1": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "MF1": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "RF1": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0,
+            "LF1": 0
+          }
+        },
+        {
+          "t": 0.85,
+          "q": {
+            "TH5": 0.0,
+            "TH4": 0,
+            "TH3": 0.0,
+            "TH2": 0,
+            "TH1": 0.0,
+            "FF4": -0.13,
+            "FF3": 0,
+            "FF2": -0.15,
+            "FF1": 0.0,
+            "MF4": 0.0,
+            "MF3": 0,
+            "MF2": 0.0,
+            "MF1": 0.0,
+            "RF4": 0.0,
+            "RF3": 0,
+            "RF2": 0.0,
+            "RF1": 0.0,
+            "LF5": 0,
+            "LF4": 0.0,
+            "LF3": 0,
+            "LF2": 0.0,
+            "LF1": 0.0
+          }
+        },
+        {
+          "t": 1.15,
+          "q": {
+            "TH5": 0.0,
+            "TH4": 0,
+            "TH3": 0.0,
+            "TH2": 0,
+            "TH1": 0.0,
+            "FF4": -0.13,
+            "FF3": 0,
+            "FF2": -0.15,
+            "FF1": 0.0,
+            "MF4": 0.0,
+            "MF3": 0,
+            "MF2": 0.0,
+            "MF1": 0.0,
+            "RF4": 0.0,
+            "RF3": 0,
+            "RF2": 0.0,
+            "RF1": 0.0,
+            "LF5": 0,
+            "LF4": 0.0,
+            "LF3": 0,
+            "LF2": 0.0,
+            "LF1": 0.0
+          }
+        },
+        {
+          "t": 1.72,
+          "q": {
+            "TH5": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "FF1": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "MF1": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "RF1": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0,
+            "LF1": 0
+          }
+        }
+      ],
+      "prop": "fingertip_yield",
+      "placement": {
+        "parent": "FF1_Link",
+        "translation": [
+          0.01959022,
+          4.1e-07,
+          -0.01101074
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "lift_heavy": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "TH5": 0,
+            "TH4": 0,
+            "TH3": 0,
+            "TH2": 0,
+            "TH1": 0,
+            "FF4": 0,
+            "FF3": 0,
+            "FF2": 0,
+            "FF1": 0,
+            "MF4": 0,
+            "MF3": 0,
+            "MF2": 0,
+            "MF1": 0,
+            "RF4": 0,
+            "RF3": 0,
+            "RF2": 0,
+            "RF1": 0,
+            "LF5": 0,
+            "LF4": 0,
+            "LF3": 0,
+            "LF2": 0,
+            "LF1": 0
+          }
+        },
+        {
+          "t": 1.2,
+          "q": {
+            "TH5": 0.2874035,
+            "TH4": 0.0,
+            "TH3": 0.2155568,
+            "TH2": 0.0,
+            "TH1": 0.2586681,
+            "FF4": 0.184869,
+            "FF3": 0.0,
+            "FF2": 0.6460663,
+            "FF1": 0.5537711,
+            "MF4": 0.2174063,
+            "MF3": 0.0,
+            "MF2": 0.7783066,
+            "MF1": 0.66712,
+            "RF4": 0.1792345,
+            "RF3": 0.0,
+            "RF2": 0.6492914,
+            "RF1": 0.5565355,
+            "LF5": 0.0,
+            "LF4": 0.1119485,
+            "LF3": 0.0,
+            "LF2": 0.4103138,
+            "LF1": 0.3516976
+          }
+        },
+        {
+          "t": 2.6,
+          "q": {
+            "TH5": 0.2874035,
+            "TH4": 0.0,
+            "TH3": 0.2155568,
+            "TH2": 0.0,
+            "TH1": 0.2586681,
+            "FF4": 0.184869,
+            "FF3": 0.0,
+            "FF2": 0.6460663,
+            "FF1": 0.5537711,
+            "MF4": 0.2174063,
+            "MF3": 0.0,
+            "MF2": 0.7783066,
+            "MF1": 0.66712,
+            "RF4": 0.1792345,
+            "RF3": 0.0,
+            "RF2": 0.6492914,
+            "RF1": 0.5565355,
+            "LF5": 0.0,
+            "LF4": 0.1119485,
+            "LF3": 0.0,
+            "LF2": 0.4103138,
+            "LF1": 0.3516976
+          }
+        }
+      ],
+      "prop": "lift_heavy",
+      "placement": {
+        "parent": "base_link",
+        "translation": [
+          0.04,
+          0.132,
+          0.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "idle_breath": {
+      "keys": [
+        {
+          "t": 0,
+          "q": {
+            "TH5": 0.17453,
+            "TH4": 0,
+            "TH3": 0.1309,
+            "TH2": 0,
+            "TH1": 0.15708,
+            "FF4": 0.094248,
+            "FF3": 0,
+            "FF2": 0.109956,
+            "FF1": 0.094248,
+            "MF4": 0.125664,
+            "MF3": 0,
+            "MF2": 0.146608,
+            "MF1": 0.125664,
+            "RF4": 0.15708,
+            "RF3": 0,
+            "RF2": 0.18326,
+            "RF1": 0.15708,
+            "LF5": 0,
+            "LF4": 0.204204,
+            "LF3": 0,
+            "LF2": 0.238238,
+            "LF1": 0.204204
+          }
+        },
+        {
+          "t": 2.15,
+          "q": {
+            "TH5": 0.183256,
+            "TH4": 0,
+            "TH3": 0.137445,
+            "TH2": 0,
+            "TH1": 0.164934,
+            "FF4": 0.111527,
+            "FF3": 0,
+            "FF2": 0.130115,
+            "FF1": 0.111527,
+            "MF4": 0.147655,
+            "MF3": 0,
+            "MF2": 0.172264,
+            "MF1": 0.147655,
+            "RF4": 0.171217,
+            "RF3": 0,
+            "RF2": 0.199753,
+            "RF1": 0.171217,
+            "LF5": 0,
+            "LF4": 0.212058,
+            "LF3": 0,
+            "LF2": 0.247401,
+            "LF1": 0.212058
+          }
+        },
+        {
+          "t": 4.3,
+          "q": {
+            "TH5": 0.17453,
+            "TH4": 0,
+            "TH3": 0.1309,
+            "TH2": 0,
+            "TH1": 0.15708,
+            "FF4": 0.094248,
+            "FF3": 0,
+            "FF2": 0.109956,
+            "FF1": 0.094248,
+            "MF4": 0.125664,
+            "MF3": 0,
+            "MF2": 0.146608,
+            "MF1": 0.125664,
+            "RF4": 0.15708,
+            "RF3": 0,
+            "RF2": 0.18326,
+            "RF1": 0.15708,
+            "LF5": 0,
+            "LF4": 0.204204,
+            "LF3": 0,
+            "LF2": 0.238238,
+            "LF1": 0.204204
+          }
+        }
+      ],
+      "loop": true
+    }
+  },
+  "layers": "prima1-layers.glb",
+  "nodes": {
+    "touch_TH1_Link": {
+      "parent": "TH1_Link",
+      "kind": "tactile",
+      "modality": "visual-tactile"
+    },
+    "touch_FF1_Link": {
+      "parent": "FF1_Link",
+      "kind": "tactile",
+      "modality": "visual-tactile"
+    },
+    "touch_MF1_Link": {
+      "parent": "MF1_Link",
+      "kind": "tactile",
+      "modality": "visual-tactile"
+    },
+    "touch_RF1_Link": {
+      "parent": "RF1_Link",
+      "kind": "tactile",
+      "modality": "visual-tactile"
+    },
+    "touch_LF1_Link": {
+      "parent": "LF1_Link",
+      "kind": "tactile",
+      "modality": "visual-tactile"
+    },
+    "illustrative_motor_TH5": {
+      "parent": "TH5_Link",
+      "kind": "internal",
+      "group": "TH5"
+    },
+    "illustrative_motor_TH4": {
+      "parent": "TH4_Link",
+      "kind": "internal",
+      "group": "TH4"
+    },
+    "illustrative_motor_TH3": {
+      "parent": "TH3_Link",
+      "kind": "internal",
+      "group": "TH3"
+    },
+    "illustrative_motor_TH2": {
+      "parent": "TH2_Link",
+      "kind": "internal",
+      "group": "TH2"
+    },
+    "illustrative_motor_TH1": {
+      "parent": "TH1_Link",
+      "kind": "internal",
+      "group": "TH1"
+    },
+    "illustrative_motor_FF4": {
+      "parent": "FF4_Link",
+      "kind": "internal",
+      "group": "FF4"
+    },
+    "illustrative_motor_FF3": {
+      "parent": "FF3_Link",
+      "kind": "internal",
+      "group": "FF3"
+    },
+    "illustrative_motor_FF2": {
+      "parent": "FF2_Link",
+      "kind": "internal",
+      "group": "FF2"
+    },
+    "illustrative_motor_FF1": {
+      "parent": "FF1_Link",
+      "kind": "internal",
+      "group": "FF1"
+    },
+    "illustrative_motor_MF4": {
+      "parent": "MF4_Link",
+      "kind": "internal",
+      "group": "MF4"
+    },
+    "illustrative_motor_MF3": {
+      "parent": "MF3_Link",
+      "kind": "internal",
+      "group": "MF3"
+    },
+    "illustrative_motor_MF2": {
+      "parent": "MF2_Link",
+      "kind": "internal",
+      "group": "MF2"
+    },
+    "illustrative_motor_MF1": {
+      "parent": "MF1_Link",
+      "kind": "internal",
+      "group": "MF1"
+    },
+    "illustrative_motor_RF4": {
+      "parent": "RF4_Link",
+      "kind": "internal",
+      "group": "RF4"
+    },
+    "illustrative_motor_RF3": {
+      "parent": "RF3_Link",
+      "kind": "internal",
+      "group": "RF3"
+    },
+    "illustrative_motor_RF2": {
+      "parent": "RF2_Link",
+      "kind": "internal",
+      "group": "RF2"
+    },
+    "illustrative_motor_RF1": {
+      "parent": "RF1_Link",
+      "kind": "internal",
+      "group": "RF1"
+    },
+    "illustrative_motor_LF5": {
+      "parent": "LF5_Link",
+      "kind": "internal",
+      "group": "LF5"
+    },
+    "illustrative_motor_LF4": {
+      "parent": "LF4_Link",
+      "kind": "internal",
+      "group": "LF4"
+    },
+    "illustrative_motor_LF3": {
+      "parent": "LF3_Link",
+      "kind": "internal",
+      "group": "LF3"
+    },
+    "illustrative_motor_LF2": {
+      "parent": "LF2_Link",
+      "kind": "internal",
+      "group": "LF2"
+    },
+    "illustrative_motor_LF1": {
+      "parent": "LF1_Link",
+      "kind": "internal",
+      "group": "LF1"
+    }
+  },
+  "explode": {
+    "TH5": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 5
+    },
+    "TH4": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 4
+    },
+    "TH3": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 3
+    },
+    "TH2": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 2
+    },
+    "TH1": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 1
+    },
+    "FF4": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 4
+    },
+    "FF3": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 3
+    },
+    "FF2": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 2
+    },
+    "FF1": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 1
+    },
+    "MF4": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 4
+    },
+    "MF3": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 3
+    },
+    "MF2": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 2
+    },
+    "MF1": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 1
+    },
+    "RF4": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 4
+    },
+    "RF3": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 3
+    },
+    "RF2": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 2
+    },
+    "RF1": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 1
+    },
+    "LF5": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 5
+    },
+    "LF4": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 4
+    },
+    "LF3": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 3
+    },
+    "LF2": {
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 2
+    },
+    "LF1": {
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "distance": 0.026,
+      "order": 1
+    }
+  }
+}

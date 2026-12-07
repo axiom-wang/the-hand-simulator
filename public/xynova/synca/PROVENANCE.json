@@ -1,0 +1,10 @@
+{
+  "release": "https://github.com/xynova-tech/Synca-XFS/releases/tag/URDF-V1.0.4",
+  "archive": "Synca_XFS_URDF_V1.0.4.zip",
+  "sha256": "38d39c39fd5493b4441037e883b5db37f21c3ea1fb7f8db41276f3a21b36ca87",
+  "sourcePackage": "xynova_arm_hand_urdf",
+  "sourceURDF": "urdf/right_arm_hand.urdf",
+  "assembly": "Official complete right_arm_hand.urdf including arm_hand_connect_joint, unchanged.",
+  "license": "Simulation package LICENSE and NOTICE: Apache-2.0. package.xml lists MIT. Repository SDK license is separate.",
+  "changes": "Right URDF and referenced meshes copied verbatim. Indexed and decimated GLB, authored PBR, controls and animation."
+}

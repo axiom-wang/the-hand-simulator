@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
+    "gltf-validator": "2.0.0-dev.3.10",
     "playwright-core": "^1.65.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",

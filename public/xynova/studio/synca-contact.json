@@ -1,0 +1,10 @@
+{
+  "reach_grasp_place": {
+    "frames": 326,
+    "maxPenetrationMm": 0,
+    "closestAtHoldMm": 0.38,
+    "closestLink": "R_MF2_Link",
+    "closestURDFCollisionAtHoldMm": 0.5256,
+    "closestURDFLink": "R_TH1_Link"
+  }
+}

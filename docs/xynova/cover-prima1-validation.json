@@ -1,0 +1,12 @@
+{
+  "fingertip_yield": {
+    "frames": 105,
+    "intersectingFrames": 0,
+    "firstIntersection": null
+  },
+  "lift_heavy": {
+    "frames": 157,
+    "intersectingFrames": 0,
+    "firstIntersection": null
+  }
+}

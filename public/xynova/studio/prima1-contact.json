@@ -1,0 +1,18 @@
+{
+  "fingertip_yield": {
+    "frames": 108,
+    "maxPenetrationMm": 0,
+    "closestAtHoldMm": 0.3501,
+    "closestLink": "FF1_Link",
+    "closestURDFCollisionAtHoldMm": 0.51,
+    "closestURDFLink": "FF1_Link"
+  },
+  "lift_heavy": {
+    "frames": 157,
+    "maxPenetrationMm": 0,
+    "closestAtHoldMm": 0.2298,
+    "closestLink": "TH1_Link",
+    "closestURDFCollisionAtHoldMm": 0.2596,
+    "closestURDFLink": "TH1_Link"
+  }
+}

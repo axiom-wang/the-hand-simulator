@@ -1,0 +1,22 @@
+{
+  "grasp_power": {
+    "frames": 151,
+    "intersectingFrames": 0,
+    "firstIntersection": null
+  },
+  "grasp_hook": {
+    "frames": 151,
+    "intersectingFrames": 0,
+    "firstIntersection": null
+  },
+  "grasp_palm_up": {
+    "frames": 151,
+    "intersectingFrames": 0,
+    "firstIntersection": null
+  },
+  "grasp_egg": {
+    "frames": 151,
+    "intersectingFrames": 0,
+    "firstIntersection": null
+  }
+}

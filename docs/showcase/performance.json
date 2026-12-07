@@ -1,0 +1,53 @@
+{
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "deviceScaleFactor": 1,
+  "device": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+  },
+  "results": {
+    "c0": {
+      "frames": 120,
+      "meanMs": 95.41,
+      "p95Ms": 100.1,
+      "meanFps": 10.5
+    },
+    "c6": {
+      "frames": 120,
+      "meanMs": 75.97,
+      "p95Ms": 83.4,
+      "meanFps": 13.2
+    }
+  },
+  "c0Endurance": {
+    "elapsedSeconds": 600.0093,
+    "frames": 36001,
+    "meanFps": 60,
+    "slowestFiveSecondFps": 59.8,
+    "longestFrameMs": 33.4
+  },
+  "sampleCondition": "macOS screen locked during the post-resume capture",
+  "lockedWindowControl": {
+    "framesPerSample": 120,
+    "blankPageFps": 10.16,
+    "c0RepeatFps": 11.84,
+    "documentHidden": false
+  },
+  "earlierPresentationSamples": {
+    "c0": {
+      "frames": 120,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "meanFps": 60
+    },
+    "c6": {
+      "frames": 120,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "meanFps": 60
+    }
+  }
+}

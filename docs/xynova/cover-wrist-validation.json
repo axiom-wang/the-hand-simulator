@@ -1,0 +1,18 @@
+{
+  "gestures": {
+    "frames": 322,
+    "exposedProbeSamples": 0
+  },
+  "workspace_sweep": {
+    "frames": 378,
+    "exposedProbeSamples": 0
+  },
+  "jointLimitGrid": {
+    "poses": 525,
+    "exposedProbeSamples": 0
+  },
+  "internalHullVertices": 119,
+  "palmWristSupportVertices": 80,
+  "weldedWatertight": true,
+  "hemVerticesInsideHousing": 830
+}

@@ -51,20 +51,21 @@ def tune_mesh(obj, modifier):
             return
         evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
         points, surface = mesh_surface(evaluated.data)
-        if all(tree.find_nearest(p)[3] <= 0.0001 for samples, tree in
+        if all(tree.find_nearest(p)[3] * max(obj.scale) <= 0.0001 for samples, tree in
                [(source_points, surface), (points, source)] for p in samples):
             return
 
 
 def build(urdf):
-    side = urdf.stem.split("_")[-1]
+    side = "right" if model == "synca" else urdf.stem.split("_")[-1]
+    prefix = "R_" if model == "synca" else ""
     stem = out / (model + "-" + side)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
     tree = ET.parse(urdf)
     links = {e.get("name"): empty(e.get("name")) for e in tree.findall("link")}
-    root = links["base_link"]
+    root = links["world" if model == "synca" else "base_link"]
     info = json.loads((out / "PROVENANCE.json").read_text())
     root["source"] = info["release"]
     root["attribution"] = (out / "NOTICE").read_text()
@@ -154,7 +155,7 @@ def build(urdf):
             full_bounds.extend(obj.matrix_world @ Vector(corner) for corner in obj.bound_box)
     center = Vector([(max(p[k] for p in full_bounds) + min(p[k] for p in full_bounds)) / 2 for k in range(3)])
     height = max(p.z for p in full_bounds) - min(p.z for p in full_bounds)
-    span = links["FF1_tip"].matrix_world.translation - links["LF1_tip"].matrix_world.translation
+    span = links[prefix + "FF1_tip"].matrix_world.translation - links[prefix + "LF1_tip"].matrix_world.translation
     normal = Vector((0, 0, 1)).cross(span).normalized()
     if side == "left":
         normal.negate()
@@ -164,16 +165,16 @@ def build(urdf):
     active = [j for j in joints if j["type"] == "revolute" and "mimic" not in j]
     presets = {"neutral": {}, "curl": {}, "point": {}}
     for j in active:
-        n = j["name"]
-        fold = (n[:2] not in ("TH", "WR") and n[-1] in ("321" if model == "flex2" else "421"))
-        thumb = n in (("TH4","TH2","TH1") if model == "flex2" else ("TH5","TH3","TH1"))
+        n = j["name"].removeprefix(prefix)
+        fold = (n[:2] not in ("TH", "WR") and n[-1] in ("321" if model in ("flex2", "synca") else "421"))
+        thumb = n in (("TH4","TH2","TH1") if model in ("flex2", "synca") else ("TH5","TH3","TH1"))
         q = round(j["limit"]["upper"] * (0.54 if fold else 0.28 if thumb else 0), 6)
-        presets["neutral"][n] = 0
-        presets["curl"][n] = q
-        presets["point"][n] = 0 if n.startswith("FF") else q
+        presets["neutral"][prefix + n] = 0
+        presets["curl"][prefix + n] = q
+        presets["point"][prefix + n] = 0 if n.startswith("FF") else q
     config = dict(schemaVersion=1, model=model, side=side, release=info["release"], urdf=urdf.name,
                   units=dict(length="m", angle="rad"), root=root.name, joints=joints,
-                  tips={k:k + "1_tip" for k in ("TH","FF","MF","RF","LF")}, presets=presets,
+                  tips={k:prefix + k + "1_tip" for k in ("TH","FF","MF","RF","LF")}, presets=presets,
                   presetOrigin="authored for visualization", sourceTriangles=source_faces,
                   view=dict(center=y_up(center), direction=y_up(direction), height=height))
     print("VIEW", side, center, direction, height, flush=True)

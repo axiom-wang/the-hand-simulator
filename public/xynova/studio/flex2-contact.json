@@ -1,0 +1,34 @@
+{
+  "grasp_power": {
+    "frames": 151,
+    "maxPenetrationMm": 0,
+    "closestAtHoldMm": 0.38,
+    "closestLink": "FF2_Link",
+    "closestURDFCollisionAtHoldMm": 0.8528,
+    "closestURDFLink": "TH1_Link"
+  },
+  "grasp_hook": {
+    "frames": 151,
+    "maxPenetrationMm": 0,
+    "closestAtHoldMm": 0.3797,
+    "closestLink": "RF1_Link",
+    "closestURDFCollisionAtHoldMm": 0.9846,
+    "closestURDFLink": "LF1_Link"
+  },
+  "grasp_palm_up": {
+    "frames": 151,
+    "maxPenetrationMm": 0,
+    "closestAtHoldMm": 0.3507,
+    "closestLink": "WR2_Link",
+    "closestURDFCollisionAtHoldMm": 0.3507,
+    "closestURDFLink": "WR2_Link"
+  },
+  "grasp_egg": {
+    "frames": 151,
+    "maxPenetrationMm": 0,
+    "closestAtHoldMm": 0.38,
+    "closestLink": "MF2_Link",
+    "closestURDFCollisionAtHoldMm": 0.8555,
+    "closestURDFLink": "TH1_Link"
+  }
+}

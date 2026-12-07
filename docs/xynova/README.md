@@ -1,6 +1,65 @@
 # 曦诺灵巧手数字资产库
 
-资产库含 Flex 2、Prima 1 的官方左手和右手四个版本。每个版本都能从同一套连杆和关节名进入 Web、动画和仿真工作流。[机器可读目录与文件 SHA-256](../../public/xynova/catalog.json)
+资产库包含 Flex 2、Prima 1 的左右手基线，以及 Synca XFS 官方右臂右手总成。客户演示使用三个右手版本。启动项目后，从 `/xynova.html` 点击「右手演示舞台」，也可直接进入 `/xynova.html?studio`。三款模型常驻同一个 three.js 场景，切换型号时镜头平滑移动。[资产目录与 SHA-256](../../public/xynova/catalog.json)
+
+## 客户演示舞台
+
+| Flex 2 白色针织 | Prima 1 石墨黑 |
+|---|---|
+| [![白色手套与封面局部对照](flex2-cover-comparison.jpg)](flex2-cover-comparison.jpg) | [![石墨黑手背与封面局部对照](prima1-cover-comparison.jpg)](prima1-cover-comparison.jpg) |
+
+左栏为本地《Flex 2 产品手册 V1.3》和《Prima 1 产品手册 V1.5》第 1 页的原图局部。右栏为 Blender Cycles 渲染，为对齐两侧指向，仅对成片作水平镜像。实时舞台使用原右手坐标。两幅插图用独立静态姿态构图。Prima 1 的官方单手模型止于掌根，封面照片还拍到了腕部安装件。手套裁片、面板曲线与手册的对应关系供视觉审阅。
+
+舞台下半部与地面为浅灰 `#DCDCDA`，上方渐变至暖白 `#F3F2EF`，后侧轮廓灯勾出指节和面板边缘。全景可查看三机相对尺寸。选择型号后，可播放片段或拖动时间轴。Prima 1 的「钩握提起」有「向下钩提」和「原朝向」两种展示方式。两种朝向沿用同一套关节角、提手轴线与掌部挂点。加密后的圆盘和提手均采用 128 段圆周。
+
+| 右手控制清单 | 展示片段 |
+|---|---|
+| [Flex 2](../../public/xynova/studio/flex2.json) | `open_sequence`、`gestures`、`grasp_power`、`grasp_hook`、`grasp_palm_up`、`grasp_egg`、`tendon_drive`、`idle_breath` |
+| [Prima 1](../../public/xynova/studio/prima1.json) | `fast_fist`、`fingertip_yield`、`lift_heavy`、`idle_breath` |
+| [Synca XFS](../../public/xynova/studio/synca.json) | `reach_grasp_place`、`workspace_sweep` |
+
+**PPT 接入。** 用 `StudioRig.load('flex2' | 'prima1' | 'synca')` 加载模型，向现有场景添加其 `mount`，用 `choose(片段名)` 选段、`play(秒)` 采样。片段中的 `q` 只含主动关节，单位为弧度，从动值由控制器求出。播放时长是展示节奏。掌心托举的整体朝向和提起时的展示台位移由舞台控制。道具 `placement` 使用父连杆的 glTF 局部坐标，平移为米，四元数顺序为 xyzw。Synca 方块在接近和松手撤回期间固定在各自台位。相机、材质状态、腱绳端点及道具挂接可参照预览实现。[加载与采样](../../src/xynova/studio-rig.ts) · [连续舞台](../../src/xynova/studio.ts)
+
+**外观与内部件。** 两款手的外观参照上述手册封面。Flex 2 与 Synca 共用白色外皮。针织表面使用可平铺的纱线颜色贴图、切线空间法线贴图和纤维掠射光泽。手套从指尖延伸至前臂壳内，腕段以现有前臂、WR1 与 WR2 连杆驱动，手背硬板、掌垫和甲盖随手套运动。Prima 1 从官方全分辨率网格重建法线，在锐边处分开法线，并在相邻光滑面间按三角形角度加权。手背配独立亮面细条和空的标识 UV 槽。上述颜色和纹理为视觉制作参数。基线模型与旧版棚拍保留供回查。[白色外皮 GLB](../../public/xynova/studio/flex2-cover.glb) · [石墨黑表面 GLB](../../public/xynova/studio/prima1-cover.glb)
+
+磨砂透视、拆解和独立触觉面可在右手演示舞台切换。Flex 2 指尖和掌部标为三维触觉，指腹标为一维，Prima 1 的五块指尖面标为视触觉。Flex 2 可叠加相机和 ToF 网格。感知视锥的绘制参数可配置。内部件均为原理示意，使用 `illustrative_` 前缀，分组、拆解方向及顺序沿用第一轮清单。
+
+**Synca 来源。** 采用 V1.0.4 的完整 `right_arm_hand.urdf`，保留其中的五个臂轴、两个腕轴和 `arm_hand_connect_joint` 固定法兰。独立压缩包收录右手 URDF 及其引用的 visual、collision 网格。仿真目录内 LICENSE / NOTICE 指明 Apache 2.0，包清单另标 MIT；交付保留两份原始声明及版权。此次使用的仅为仿真发布包。[官方发布](https://github.com/xynova-tech/Synca-XFS/releases/tag/URDF-V1.0.4) · [来源记录](../../public/xynova/synca/PROVENANCE.json) · [LICENSE](../../public/xynova/synca/LICENSE) · [NOTICE](../../public/xynova/synca/NOTICE)
+
+**复验。** 三款右手及原有左右手的基线 FK 结果逐项一致。Synca 在 59 组姿态比较 39 个连杆，最大原点偏差约 0.00049 mm。14 个动作按 120 Hz 加全部关键帧检查限位、mimic 与实际节点旋转。演示及 Synca 目录中的 13 个 GLB 通过 Khronos Validator，错误和警告均为零。七种道具以第一轮的碰撞包络复验，并在 60 Hz 和全部关键帧检查新增可见表面与道具。腕部检查覆盖两个指定片段及两轴限位的 25 × 21 组合，记录腕架和掌根支架采样点是否穿出手套，以及袖口是否位于前臂硬壳内。[动作、接触、腕部与 FK 报告](../../public/xynova/validation.json) · [Chrome 三机同屏实测](performance.json)
+
+**本轮外观重建。** 在项目根目录执行。Python 依赖为 NumPy、SciPy、trimesh、scikit-image、fast-simplification、rtree、python-fcl 和 Pillow。以下命令沿用已交付的动作与挂点。原始资产和装配重建入口仍为 `tools/xynova/prepare.py`、`prepare_synca.py`。
+
+```sh
+python3 tools/xynova/studio/appearance.py
+for model in flex2 prima1 synca; do
+  python3 tools/xynova/studio/contact.py "$model"
+  python3 tools/xynova/studio/validate_cover.py "$model"
+done
+python3 tools/xynova/studio/validate_cover.py wrist
+blender -b --factory-startup --python-exit-code 1 -P tools/xynova/validate.py
+node tools/xynova/validate-studio.mjs
+python3 tools/xynova/catalog.py
+npm test && npm run build
+# 在生产预览运行时测三机同屏帧率
+node tools/xynova/studio-preview.mjs 'http://127.0.0.1:4173/xynova.html?studio' --record
+```
+
+**复现两张对照图。** 以下命令使用手册首页、独立静态摆姿和同一份展示 GLB。镜头与封面裁切数据位于 `tools/xynova/studio/cover_shots.json`。
+
+```sh
+plates=$(mktemp -d)
+manuals="/Users/axiom/曦诺未来/01_产品/手册"
+pdftoppm -f 1 -l 1 -singlefile -scale-to 1800 -png "$manuals/Flex 2 产品手册 V1.3.pdf" "$plates/flex2"
+pdftoppm -f 1 -l 1 -singlefile -scale-to 1800 -png "$manuals/Prima 1 产品手册 V1.5.pdf" "$plates/prima1"
+for model in flex2 prima1; do
+  python3 tools/xynova/studio/cover_pose.py "$model" "$plates/$model-still.glb"
+  blender -b --factory-startup --python-exit-code 1 -P tools/xynova/studio/cover_render.py -- "$model" "$plates/$model-still.glb" "$plates/$model-plate.png"
+done
+python3 tools/xynova/studio/cover_compare.py "$plates"
+```
+
+## 原始左右手资产
 
 | Flex 2 · 右手半握 | Prima 1 · 右手指向 |
 |---|---|

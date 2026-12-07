@@ -21,7 +21,8 @@
           "fullResolution": "flex2/flex2-right.reference.glb",
           "blender": "flex2/flex2-right.blend",
           "control": "flex2/flex2-right.json",
-          "triangles": 202889
+          "triangles": 202889,
+          "studio": "studio/flex2.json"
         }
       },
       "files": {
@@ -102,7 +103,8 @@
           "fullResolution": "prima1/prima1-right.reference.glb",
           "blender": "prima1/prima1-right.blend",
           "control": "prima1/prima1-right.json",
-          "triangles": 54210
+          "triangles": 54210,
+          "studio": "studio/prima1.json"
         }
       },
       "files": {
@@ -162,6 +164,189 @@
           "bytes": 34057,
           "sha256": "4015ab3ec6947ba7bc47c3b9533fda98c41de32ea0012f0a62a15a3baed4e8d8"
         }
+      }
+    },
+    "synca": {
+      "release": "https://github.com/xynova-tech/Synca-XFS/releases/tag/URDF-V1.0.4",
+      "urdfPackage": "synca/urdf.zip",
+      "provenance": "synca/PROVENANCE.json",
+      "sides": {
+        "right": {
+          "urdf": "synca/right_arm_hand.urdf",
+          "glb": "synca/synca-right.glb",
+          "fullResolution": "synca/synca-right.reference.glb",
+          "blender": "synca/synca-right.blend",
+          "control": "synca/synca-right.json",
+          "triangles": 409300,
+          "studio": "studio/synca.json"
+        }
+      },
+      "files": {
+        "LICENSE": {
+          "bytes": 10781,
+          "sha256": "1980bd133685eb3ab09bad1ebe13c2adffc1338a0e50c17c125fc50d2336a931"
+        },
+        "NOTICE": {
+          "bytes": 261,
+          "sha256": "460b454aad478bddabd4c922d321bab40c0dff421d74a26007bb20923827c71b"
+        },
+        "PROVENANCE.json": {
+          "bytes": 651,
+          "sha256": "2f4464e3e88bf4d896b5a33fe5baaf7a5f3e3226c65b0f4aaca02b52a191eb70"
+        },
+        "right_arm_hand.urdf": {
+          "bytes": 39802,
+          "sha256": "932c21cef46d4227f18deeff1a6852a4b0aee180512877958b44f98e7a352963"
+        },
+        "synca-right.blend": {
+          "bytes": 12605353,
+          "sha256": "d9ab092ed919308196973c47b66d75b33f7705dc3a44a6f41233970945a60161"
+        },
+        "synca-right.glb": {
+          "bytes": 8903624,
+          "sha256": "debf628bb2a6b69f9e160afbf0100c26200bf171fc736ee209cc74eb9887186d"
+        },
+        "synca-right.json": {
+          "bytes": 21583,
+          "sha256": "399f2c79ad069288f3c3edfaf3dd021365ce6d364c28ecaa3305c31efbc9300b"
+        },
+        "synca-right.reference.glb": {
+          "bytes": 12272448,
+          "sha256": "7a70feca80ac37e63eed47e04dfaac0ed017076ad25e094ac13f6571cfe2005c"
+        },
+        "urdf.zip": {
+          "bytes": 12770445,
+          "sha256": "4573ecbfb86911d18c64cf2c7902a20a7afb1b59573395840d78f1434bbb7888"
+        }
+      }
+    }
+  },
+  "studio": {
+    "preview": "../xynova.html?studio",
+    "units": {
+      "length": "m",
+      "angle": "rad"
+    },
+    "background": {
+      "floor": "#DCDCDA",
+      "behindModel": "#DCDCDA",
+      "top": "#F3F2EF"
+    },
+    "accent": "#FF5A1F",
+    "internals": {
+      "classification": "illustrative",
+      "nodePrefix": "illustrative_",
+      "source": "principle diagrams, no production CAD"
+    },
+    "sensorGuides": "illustrative, configurable",
+    "timing": "visual choreography",
+    "clips": {
+      "flex2": [
+        "open_sequence",
+        "gestures",
+        "grasp_power",
+        "grasp_hook",
+        "grasp_palm_up",
+        "grasp_egg",
+        "tendon_drive",
+        "idle_breath"
+      ],
+      "prima1": [
+        "fast_fist",
+        "fingertip_yield",
+        "lift_heavy",
+        "idle_breath"
+      ],
+      "synca": [
+        "reach_grasp_place",
+        "workspace_sweep"
+      ]
+    },
+    "appearance": {
+      "flex2": "studio/flex2-cover.glb",
+      "synca": "studio/flex2-cover.glb",
+      "prima1": "studio/prima1-cover.glb",
+      "flex2Finish": "white knit",
+      "prima1Finish": "satin graphite",
+      "basis": "product manual covers, visual interpretation"
+    },
+    "props": [
+      "fingertip_yield.glb",
+      "grasp_egg.glb",
+      "grasp_hook.glb",
+      "grasp_palm_up.glb",
+      "grasp_power.glb",
+      "lift_heavy.glb",
+      "reach_grasp_place.glb"
+    ],
+    "files": {
+      "fingertip_yield.glb": {
+        "bytes": 5584,
+        "sha256": "31552cc8972934d6cd5bf8b7f38063a2b01f074c732a6415eb0a37be6ad3a5d5"
+      },
+      "flex2-contact.json": {
+        "bytes": 838,
+        "sha256": "ee92eae6d0d1dd92a9118fca9fde8bf0eccbdf7d56d811f3b361d7d74809071a"
+      },
+      "flex2-cover.glb": {
+        "bytes": 1581888,
+        "sha256": "e9711b6d6c0bc2660a063eca43a74cbb30fbe29605f462d00f9e01584db86bfe"
+      },
+      "flex2-layers.glb": {
+        "bytes": 2134088,
+        "sha256": "c1f331ba6d5e4f57ab10d5f563659b2c5d6441772d9f911a31b54d30b1507141"
+      },
+      "flex2.json": {
+        "bytes": 42891,
+        "sha256": "652a4910faf845c19a7082dcec5165a1608811cb1c6da7d0c3f5d27327bc4f37"
+      },
+      "grasp_egg.glb": {
+        "bytes": 32004,
+        "sha256": "65f83db3bf8fa5a1dbee97c19a1ffd98d2773200acd5c6361c92f93b0961106f"
+      },
+      "grasp_hook.glb": {
+        "bytes": 8740,
+        "sha256": "898e1ac2a54decddae4f89edde0ae691281e70aff8a8529042a8833f42f4b538"
+      },
+      "grasp_palm_up.glb": {
+        "bytes": 3620,
+        "sha256": "51a2a7de7c23df2207edf4d40481195336107240b60d4ae398659de0db82852e"
+      },
+      "grasp_power.glb": {
+        "bytes": 11376,
+        "sha256": "0fd4007fa58c94408b34695440da3a4981b878395560f44251c97a29f6d850df"
+      },
+      "lift_heavy.glb": {
+        "bytes": 41344,
+        "sha256": "c1e99e11fc9f2ca3c80cb08c7c0c6292dfb042092419c7cde8419a919f9e52cd"
+      },
+      "prima1-contact.json": {
+        "bytes": 424,
+        "sha256": "6752185072d1c2d9497a1cc4819ad2256af1e3f244c66182c00b0c3bff2a7741"
+      },
+      "prima1-cover.glb": {
+        "bytes": 1686848,
+        "sha256": "2a17e18adc724afea6522fda4b17f1a458a8d006ba1cc222f1bb534dc062ddc9"
+      },
+      "prima1-layers.glb": {
+        "bytes": 148692,
+        "sha256": "c7f3efb4bb87caef51f97440cecd4c0b90983796abac052c2ad4bdd784fb25f3"
+      },
+      "prima1.json": {
+        "bytes": 14771,
+        "sha256": "f58a6d656b21731989701d25006408634419fe66939cc74149c659bc086e894a"
+      },
+      "reach_grasp_place.glb": {
+        "bytes": 1616,
+        "sha256": "25c729c002b9025bd288cb2bf9b6d396f1b0fe6c936e8ff21824137fb9dce2b0"
+      },
+      "synca-contact.json": {
+        "bytes": 221,
+        "sha256": "5180bbc319d8835391e6b9db0b75855052aadc3534002ec6bfb1ad8d2a9f59cf"
+      },
+      "synca.json": {
+        "bytes": 18455,
+        "sha256": "9cb6ebdd276e5e7502654b7eec9d6731f575a65807e17080b9940bf8a49d6806"
       }
     }
   }
