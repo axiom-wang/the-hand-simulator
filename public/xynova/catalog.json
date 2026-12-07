@@ -27,12 +27,12 @@
       },
       "files": {
         "LICENSE": {
-          "bytes": 10971,
-          "sha256": "a5ff6a32a86b9e5931a1d1f7515728423e0309572fac3b74ae92b511569b60d1"
+          "bytes": 16384,
+          "sha256": "2bbdf7736b6ecddb48fa76a0797ad7ebb5985da024d1e21b35ae17bb40f9cedd"
         },
         "NOTICE": {
-          "bytes": 263,
-          "sha256": "47dd639710c44d4f1c8226f1b1a7f7ab770186278b807189168759d754b5b2d5"
+          "bytes": 8192,
+          "sha256": "92f6cd2985f4d00b14506ad7432a53787225ef809b8e7ab08a298657ad911315"
         },
         "PROVENANCE.json": {
           "bytes": 931,
@@ -109,12 +109,12 @@
       },
       "files": {
         "LICENSE": {
-          "bytes": 10971,
-          "sha256": "a5ff6a32a86b9e5931a1d1f7515728423e0309572fac3b74ae92b511569b60d1"
+          "bytes": 16384,
+          "sha256": "760f21164aabfb0cb26b9f4a1fd71c0c81b44a733917b6eb44ec4573720d619b"
         },
         "NOTICE": {
-          "bytes": 264,
-          "sha256": "d4e5c281ee5d2be34ea0bb61334945a94cb8fe055aac637cf2393b2874a942b3"
+          "bytes": 8192,
+          "sha256": "037a2972a0b901c661d1100e045471f5f6d70e01f486198159d5828acb92efb8"
         },
         "PROVENANCE.json": {
           "bytes": 1382,
@@ -280,6 +280,14 @@
       "reach_grasp_place.glb"
     ],
     "files": {
+      "abstract.glb": {
+        "bytes": 649268,
+        "sha256": "23b1f08e6e77fc1a7c68ea09c2568b7172f4272404ae1f214e66182cb6e842e3"
+      },
+      "abstract.json": {
+        "bytes": 13559,
+        "sha256": "3dd62d5f8d3f95949cd08de21f821df4fef2b6f24978c73f51e6ebab92897be2"
+      },
       "fingertip_yield.glb": {
         "bytes": 5584,
         "sha256": "31552cc8972934d6cd5bf8b7f38063a2b01f074c732a6415eb0a37be6ad3a5d5"
@@ -289,8 +297,8 @@
         "sha256": "ee92eae6d0d1dd92a9118fca9fde8bf0eccbdf7d56d811f3b361d7d74809071a"
       },
       "flex2-cover.glb": {
-        "bytes": 1581888,
-        "sha256": "e9711b6d6c0bc2660a063eca43a74cbb30fbe29605f462d00f9e01584db86bfe"
+        "bytes": 2195112,
+        "sha256": "bc981581c228c8f5d23e920f9e9189ddb71b18d7c2c3fb9ebf9e116bccf30ac0"
       },
       "flex2-layers.glb": {
         "bytes": 2134088,

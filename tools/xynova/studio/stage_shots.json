@@ -1,0 +1,84 @@
+{
+  "flex2-right-white-studio": {
+    "model": "flex2",
+    "clip": "open_sequence",
+    "key": -1,
+    "eye": [
+      1.0,
+      -0.42,
+      0.1
+    ],
+    "distance": 1.05,
+    "lens": 85,
+    "size": [
+      1400,
+      1400
+    ],
+    "exposure": 0.62
+  },
+  "flex2-wrist-closeup": {
+    "model": "flex2",
+    "clip": "open_sequence",
+    "key": -1,
+    "override": {
+      "WR1": -0.75,
+      "WR2": 0.45
+    },
+    "target": [
+      0.0,
+      0.0,
+      0.21
+    ],
+    "eye": [
+      0.25,
+      -1.0,
+      0.1
+    ],
+    "distance": 0.95,
+    "lens": 85,
+    "size": [
+      1400,
+      1050
+    ],
+    "exposure": 0.62
+  },
+  "prima1-right-white-studio": {
+    "model": "prima1",
+    "clip": "fingertip_yield",
+    "key": 0,
+    "eye": [
+      -0.95,
+      0.42,
+      0.25
+    ],
+    "distance": 0.95,
+    "lens": 85,
+    "size": [
+      1400,
+      1400
+    ],
+    "exposure": 0.9
+  },
+  "synca-right-white-studio": {
+    "model": "synca",
+    "clip": "reach_grasp_place",
+    "key": 1,
+    "eye": [
+      0.25,
+      -1.0,
+      0.22
+    ],
+    "distance": 1.75,
+    "lens": 70,
+    "size": [
+      1400,
+      1400
+    ],
+    "exposure": 0.62,
+    "target": [
+      -0.17,
+      0.12,
+      0.47
+    ]
+  }
+}

@@ -14,19 +14,29 @@
 
 | 右手控制清单 | 展示片段 |
 |---|---|
-| [Flex 2](../../public/xynova/studio/flex2.json) | `open_sequence`、`gestures`、`grasp_power`、`grasp_hook`、`grasp_palm_up`、`grasp_egg`、`tendon_drive`、`idle_breath` |
+| [Flex 2](../../public/xynova/studio/flex2.json) | `open_sequence`、`gestures`、`grasp_power`、`grasp_hook`、`grasp_palm_up`、`grasp_egg`、`idle_breath`（`tendon_drive` 仅留在数据中，舞台菜单不再列出） |
 | [Prima 1](../../public/xynova/studio/prima1.json) | `fast_fist`、`fingertip_yield`、`lift_heavy`、`idle_breath` |
 | [Synca XFS](../../public/xynova/studio/synca.json) | `reach_grasp_place`、`workspace_sweep` |
 
-**PPT 接入。** 用 `StudioRig.load('flex2' | 'prima1' | 'synca')` 加载模型，向现有场景添加其 `mount`，用 `choose(片段名)` 选段、`play(秒)` 采样。片段中的 `q` 只含主动关节，单位为弧度，从动值由控制器求出。播放时长是展示节奏。掌心托举的整体朝向和提起时的展示台位移由舞台控制。道具 `placement` 使用父连杆的 glTF 局部坐标，平移为米，四元数顺序为 xyzw。Synca 方块在接近和松手撤回期间固定在各自台位。相机、材质状态、腱绳端点及道具挂接可参照预览实现。[加载与采样](../../src/xynova/studio-rig.ts) · [连续舞台](../../src/xynova/studio.ts)
+**PPT 接入。** 用 `StudioRig.load('flex2' | 'prima1' | 'synca')` 加载模型，向现有场景添加其 `mount`，用 `choose(片段名)` 选段、`play(秒)` 采样。片段中的 `q` 只含主动关节，单位为弧度，从动值由控制器求出。播放时长是展示节奏。掌心托举的整体朝向和提起时的展示台位移由舞台控制。道具 `placement` 使用父连杆的 glTF 局部坐标，平移为米，四元数顺序为 xyzw。Synca 方块在接近和松手撤回期间固定在各自台位。另把 `overlay` 加到场景并与 `mount` 同位，每帧调用 `animate(秒, 帧间隔)`；`display(透视, 核心件, 触觉, 视锥)` 切换显示模式，`showJoints(布尔)` 切换关节标记。相机、材质状态及道具挂接可参照预览实现。[加载与采样](../../src/xynova/studio-rig.ts) · [连续舞台](../../src/xynova/studio.ts)
 
 **外观与内部件。** 两款手的外观参照上述手册封面。Flex 2 与 Synca 共用白色外皮。针织表面使用可平铺的纱线颜色贴图、切线空间法线贴图和纤维掠射光泽。手套从指尖延伸至前臂壳内，腕段以现有前臂、WR1 与 WR2 连杆驱动，手背硬板、掌垫和甲盖随手套运动。Prima 1 从官方全分辨率网格重建法线，在锐边处分开法线，并在相邻光滑面间按三角形角度加权。手背配独立亮面细条和空的标识 UV 槽。上述颜色和纹理为视觉制作参数。基线模型与旧版棚拍保留供回查。[白色外皮 GLB](../../public/xynova/studio/flex2-cover.glb) · [石墨黑表面 GLB](../../public/xynova/studio/prima1-cover.glb)
 
 磨砂透视、拆解和独立触觉面可在右手演示舞台切换。Flex 2 指尖和掌部标为三维触觉，指腹标为一维，Prima 1 的五块指尖面标为视触觉。Flex 2 可叠加相机和 ToF 网格。感知视锥的绘制参数可配置。内部件均为原理示意，使用 `illustrative_` 前缀，分组、拆解方向及顺序沿用第一轮清单。
 
+**第三轮：外观收尾与抽象示意（2026-12-07）。**
+
+| Flex 2 · PPT 开场姿态 | 腕部特写（WR1 −0.75、WR2 0.45） | Synca XFS 戴手套 |
+|---|---|---|
+| [![Flex 2 舞台棚拍](flex2-right-white-studio.jpg)](flex2-right-white-studio.jpg) | [![腕部无缝特写](flex2-wrist-closeup.jpg)](flex2-wrist-closeup.jpg) | [![Synca 舞台棚拍](synca-right-white-studio.jpg)](synca-right-white-studio.jpg) |
+
+- 手套：手指改为按各指节外壳取样的渐细椭圆管，再与手掌体素场合并，并对体素外形做保体积平滑；蒙皮距离场在铰链处截平，指节圆头不再滞留在上一节。减面改用低激进度，大于 40° 的折面由 388 处降至 30 余处。甲盖改为带内壁和侧沿的薄壳，远端针织与甲盖同为远节刚性绑定，指节弯曲时边缘不再撕裂或露底。指管限定在连杆凸包内 0.4 mm，因此第一轮道具对位不变，复验仍为零穿插，腕部检查仍为零外露。
+- 内部件：产品部认为小臂电缸数量与布局不宜公开，舞台不再显示任何 `illustrative_` 内部件，也不再列出 `tendon_drive`，数据保留。「磨砂透视」改为显示**一整块小臂动力区和一条通到掌心的光路**，光点沿路径流动；两者都不分件，也不对应走线。「核心件展示」把五类自研件各以一个通用造型错落悬浮在手旁，不进入手内，也不排成一条轴线，以免读成装配关系。「关节标记」按公开 URDF 在每个转动关节放一个点：Flex 2 共 23 个，其中 4 个被动关节为灰色；Prima 1 共 22 个，作为 P8 的「关节光点」画法。[抽象示意 GLB](../../public/xynova/studio/abstract.glb) · [清单与关节标记](../../public/xynova/studio/abstract.json) · [生成脚本](../../tools/xynova/studio/abstract.py)
+- 棚拍：三张 `*-right-white-studio.jpg` 和腕部特写改用交付外观（白色针织、石墨黑、Synca 臂上的手套），并合成到舞台背景 `#DCDCDA → #F3F2EF` 上，后侧有两盏轮廓灯。重做命令为 `python3 tools/xynova/studio/stage_plates.py`，镜头见 `stage_shots.json`。手册对照图已按新手套重渲。
+
 **Synca 来源。** 采用 V1.0.4 的完整 `right_arm_hand.urdf`，保留其中的五个臂轴、两个腕轴和 `arm_hand_connect_joint` 固定法兰。独立压缩包收录右手 URDF 及其引用的 visual、collision 网格。仿真目录内 LICENSE / NOTICE 指明 Apache 2.0，包清单另标 MIT；交付保留两份原始声明及版权。此次使用的仅为仿真发布包。[官方发布](https://github.com/xynova-tech/Synca-XFS/releases/tag/URDF-V1.0.4) · [来源记录](../../public/xynova/synca/PROVENANCE.json) · [LICENSE](../../public/xynova/synca/LICENSE) · [NOTICE](../../public/xynova/synca/NOTICE)
 
-**复验。** 三款右手及原有左右手的基线 FK 结果逐项一致。Synca 在 59 组姿态比较 39 个连杆，最大原点偏差约 0.00049 mm。14 个动作按 120 Hz 加全部关键帧检查限位、mimic 与实际节点旋转。演示及 Synca 目录中的 13 个 GLB 通过 Khronos Validator，错误和警告均为零。七种道具以第一轮的碰撞包络复验，并在 60 Hz 和全部关键帧检查新增可见表面与道具。腕部检查覆盖两个指定片段及两轴限位的 25 × 21 组合，记录腕架和掌根支架采样点是否穿出手套，以及袖口是否位于前臂硬壳内。[动作、接触、腕部与 FK 报告](../../public/xynova/validation.json) · [Chrome 三机同屏实测](performance.json)
+**复验。** 三款右手及原有左右手的基线 FK 结果逐项一致。Synca 在 59 组姿态比较 39 个连杆，最大原点偏差约 0.00049 mm。14 个动作按 120 Hz 加全部关键帧检查限位、mimic 与实际节点旋转。演示及 Synca 目录中的 14 个 GLB（含第三轮的 `abstract.glb`）通过 Khronos Validator，错误和警告均为零。七种道具以第一轮的碰撞包络复验，并在 60 Hz 和全部关键帧检查新增可见表面与道具。腕部检查覆盖两个指定片段及两轴限位的 25 × 21 组合，记录腕架和掌根支架采样点是否穿出手套，以及袖口是否位于前臂硬壳内。[动作、接触、腕部与 FK 报告](../../public/xynova/validation.json) · [Chrome 三机同屏实测](performance.json)
 
 **本轮外观重建。** 在项目根目录执行。Python 依赖为 NumPy、SciPy、trimesh、scikit-image、fast-simplification、rtree、python-fcl 和 Pillow。以下命令沿用已交付的动作与挂点。原始资产和装配重建入口仍为 `tools/xynova/prepare.py`、`prepare_synca.py`。
 

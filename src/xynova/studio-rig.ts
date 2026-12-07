@@ -18,7 +18,27 @@ interface StudioData {
   explode?: Record<string, {direction: Vec; distance: number; order: number}>;
   illustrativeSensors?: {parent: string; kind: string; forward: Vec; up: Vec; grid?: [number,number]}[];
 }
+interface AbstractData {
+  glb: string;
+  nodes: Record<string,{parent?:string; kind:'powerZone'|'corePart'; group?:string}>;
+  flex2: {drivePath:{parent:string; points:Vec[]}[]};
+  coreParts: {labels:Record<string,string>; groups:Record<string,{order:number}>};
+  jointMarkers: Record<string,{joint:string; parent:string; passive:boolean; axis:Vec; group:string}[]>;
+}
 const loader = new GLTFLoader();
+// Shared, abstract overlays (see tools/xynova/studio/abstract.py). They show the
+// power path, the in-house part categories and the published joint count without
+// revealing internal count, position or routing.
+let abstractAsset: Promise<{data:AbstractData; scene:T.Object3D}> | undefined;
+function loadAbstract() {
+  abstractAsset ??= (async()=>{
+    const data=await json<AbstractData>(dir+'abstract.json');
+    const {scene}=await loader.loadAsync(dir+data.glb);
+    return {data,scene};
+  })();
+  return abstractAsset;
+}
+const glow=(opacity:number)=>new T.MeshStandardMaterial({color:0xff5a1f,emissive:0xff5a1f,emissiveIntensity:.85,roughness:.55,transparent:true,opacity,depthWrite:false});
 const dir = './xynova/studio/';
 async function json<T>(url: string): Promise<T> {
   const r = await fetch(url);
@@ -74,6 +94,14 @@ export class StudioRig {
   private rods = new T.CylinderGeometry(.00068,.00068,1,8);
   private glass = false;
   private exploded = false;
+  /** Scene-level group for overlays that must not inherit the hand's demo rotation. */
+  readonly overlay = new T.Group();
+  private zone: T.Mesh[] = [];
+  private path: {node:T.Object3D; points:T.Vector3[]}[] = [];
+  private pulse?: T.Mesh;
+  private cores: {group:T.Group; order:number}[] = [];
+  private markers: T.Mesh[] = [];
+  private coreAmount = 0;
   constructor(readonly model:string,readonly root:T.Object3D, config:ControlConfig,readonly data:StudioData) {
     this.mount.add(root,this.stands);
     this.control = new HandController(root,config);
@@ -124,28 +152,116 @@ export class StudioRig {
       prop.traverse(m=>{if(m instanceof T.Mesh){m.castShadow=true;m.receiveShadow=true;}});
       rig.props.set(c.prop!,prop);
     }));
+    await rig.attachAbstract();
     rig.display(false,false,false,false);
     return rig;
   }
+  private async attachAbstract() {
+    const {data,scene}=await loadAbstract();
+    const markers=data.jointMarkers[this.model];
+    if (markers) {
+      const geo=new T.SphereGeometry(.0034,20,12);
+      const active=new T.MeshBasicMaterial({color:0xff5a1f,depthTest:false,transparent:true});
+      const passive=new T.MeshBasicMaterial({color:0x8d8d8d,depthTest:false,transparent:true});
+      for (const m of markers) {
+        const dot=new T.Mesh(geo,m.passive?passive:active);
+        dot.name='marker_'+m.joint; dot.renderOrder=10;
+        dot.userData={passive:m.passive,joint:m.joint};
+        dot.visible=false;
+        this.node(m.parent).add(dot);
+        this.markers.push(dot);
+      }
+    }
+    if (this.model!=='flex2') return;
+    for (const [name,meta] of Object.entries(data.nodes)) {
+      const src=scene.getObjectByName(name);
+      if (!(src instanceof T.Mesh)) throw Error('缺少示意网格 '+name);
+      const mesh=src.clone();
+      mesh.castShadow=false;
+      if (meta.kind==='powerZone') {
+        mesh.material=glow(name==='abstract_power_zone'?.42:.68);
+        this.node(meta.parent!).add(mesh);
+        mesh.visible=false;
+        this.zone.push(mesh);
+      } else {
+        let entry=this.cores.find(c=>c.group.name===meta.group);
+        if (!entry) {
+          const group=new T.Group();group.name=meta.group!;
+          entry={group,order:data.coreParts.groups[meta.group!].order};
+          this.cores.push(entry);this.overlay.add(group);
+        }
+        mesh.material=(mesh.material as T.MeshStandardMaterial).clone();
+        mesh.position.set(0,0,0);
+        entry.group.add(mesh);
+      }
+    }
+    // A loose staggered grid beside the hand, never inside it, with no two parts
+    // sharing an axis (a straight stack would read as an assembly). Layout only.
+    const slots:[number,number,number][]=[[-.215,.405,.01],[-.115,.365,.03],[-.225,.290,.02],[-.120,.250,.0],[-.175,.165,.02]];
+    for (const c of this.cores.sort((a,b)=>a.order-b.order)) {
+      c.group.position.set(...slots[c.order-1]);
+      c.group.scale.setScalar(0);
+      c.group.visible=false;
+    }
+    this.path=data.flex2.drivePath.map(seg=>({node:this.node(seg.parent),points:seg.points.map(p=>new T.Vector3(...p))}));
+    this.pulse=new T.Mesh(new T.SphereGeometry(.0052,24,16),new T.MeshBasicMaterial({color:0xffb08a,transparent:true,opacity:.95,depthWrite:false}));
+    this.pulse.visible=false;
+  }
+  /** P4/P8: one marker per published revolute joint; passive (mimic) joints in grey. */
+  showJoints(on:boolean){ for(const m of this.markers) m.visible=on; }
+  /** Abstract power path: moves a pulse from the forearm volume to the palm. t in [0,1). */
+  private flow(t:number){
+    if(!this.pulse||!this.path.length)return;
+    const lengths=this.path.map(s=>s.points.slice(1).reduce((sum,p,i)=>sum+p.distanceTo(s.points[i]),0));
+    let d=t*lengths.reduce((a,b)=>a+b);
+    for(const [k,seg] of this.path.entries()){
+      if(d>lengths[k]&&k<this.path.length-1){d-=lengths[k];continue;}
+      for(let i=1;i<seg.points.length;i++){
+        const step=seg.points[i].distanceTo(seg.points[i-1]);
+        if(d<=step||i===seg.points.length-1){
+          seg.node.add(this.pulse);
+          this.pulse.position.lerpVectors(seg.points[i-1],seg.points[i],Math.min(1,d/step));
+          return;
+        }
+        d-=step;
+      }
+    }
+  }
+  /** Called every frame by the stage: pulse travel and core-part reveal. */
+  animate(seconds:number, dt:number){
+    const zoneOn=this.glass&&this.zone.length>0;
+    if(this.pulse){this.pulse.visible=zoneOn;if(zoneOn)this.flow((seconds/1.8)%1);}
+    for(const m of this.zone)(m.material as T.MeshStandardMaterial).emissiveIntensity=.7+.25*Math.sin(seconds*3.2);
+    this.coreAmount=T.MathUtils.damp(this.coreAmount,this.exploded?1:0,4,dt);
+    for(const c of this.cores){
+      const k=T.MathUtils.smoothstep(this.coreAmount*1.8-(c.order-1)*.2,0,1);
+      c.group.visible=k>.001;
+      c.group.scale.setScalar(1.55*k);
+      c.group.rotation.set(.5+.35*Math.sin(c.order*1.7),seconds*.45+c.order*1.3,.3*Math.cos(c.order*2.1));
+    }
+  }
   display(glass:boolean, exploded:boolean, heat:boolean, sensors:boolean) {
     this.glass=glass; this.exploded=exploded;
-    for (const mesh of this.originals) mesh.visible=(glass||exploded) && this.model!=='prima1';
+    for (const mesh of this.originals) mesh.visible=glass && this.model!=='prima1' && !/^R?_?base_link/.test(mesh.parent?.name??'');
     for (const mesh of this.cover) {
       const m=mesh.material;
-      m.transparent=glass||exploded; m.depthWrite=!m.transparent;
-      m.opacity=exploded?.065:glass?.14:1;
+      m.transparent=glass; m.depthWrite=!m.transparent;
+      m.opacity=glass?.14:1;
       m.userData.roughness ??= m.roughness;
       m.roughness=glass?.76:m.userData.roughness;
     }
     for (const mat of this.bodyMaterials) {
-      mat.transparent=glass||exploded;mat.depthWrite=!mat.transparent;mat.opacity=exploded?.065:glass?.14:1;
+      mat.transparent=glass;mat.depthWrite=!mat.transparent;mat.opacity=glass?.14:1;
       mat.roughness=glass?.72:.44;
     }
     for(const {mesh,meta} of this.parts) {
       const m=mesh.material as T.MeshStandardMaterial;
-      mesh.visible=meta.kind==='internal' ? glass||exploded : heat&&!glass&&!exploded;
+      // Per-finger illustrative actuators and tendons are withheld from every
+      // external view (product department, 2026-12-07); they stay in the data only.
+      mesh.visible=meta.kind==='internal' ? false : heat&&!glass;
       if(meta.kind==='tactile') m.color.set(0xff5a1f);
     }
+    for(const m of this.zone) m.visible=glass;
     for(const guide of this.guides) guide.visible=sensors;
   }
   private setPose(pose:Pose) {
@@ -199,31 +315,6 @@ export class StudioRig {
         this.prop.position.set(...c.placement.translation);
         this.prop.quaternion.set(...c.placement.rotation);
       }
-    }
-    if(!this.glass&&!this.exploded)return;
-    for(const {mesh,meta,rest} of this.parts) {
-      if(meta.kind!=='internal')continue;
-      const curl=(this.control.values[(meta.finger??'')+'2']??0)/1.57;
-      mesh.position.copy(rest);
-      if(meta.travel)mesh.position.addScaledVector(new T.Vector3(...meta.travel),curl);
-      if(meta.endpoints) {
-        const [a,b]=meta.endpoints.map(({parent,xyz},i)=>{
-          const pt=new T.Vector3(...xyz);
-          if(i===0&&meta.drivenEnd)pt.y+=.0075*curl;
-          return mesh.parent!.worldToLocal(this.node(parent).localToWorld(pt));
-        });
-        mesh.position.copy(a).lerp(b,.5);
-        mesh.scale.y=a.distanceTo(b);
-        mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.sub(a).normalize());
-      }
-    }
-  }
-  explode(amount:number) {
-    for(const {mesh,meta} of this.parts) {
-      if(!meta.group)continue;
-      const g=this.data.explode![meta.group];
-      const fraction=T.MathUtils.clamp(amount*2-(g.order-1)*.23,0,1);
-      mesh.position.addScaledVector(new T.Vector3(...g.direction),g.distance*fraction);
     }
   }
 }

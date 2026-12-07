@@ -51,6 +51,11 @@
   },
   "studio": {
     "gltf": {
+      "studio/abstract.glb": {
+        "errors": 0,
+        "warnings": 0,
+        "validator": "2.0.0-dev.3.10"
+      },
       "studio/fingertip_yield.glb": {
         "errors": 0,
         "warnings": 0,
@@ -285,7 +290,7 @@
         "internalHullVertices": 119,
         "palmWristSupportVertices": 80,
         "weldedWatertight": true,
-        "hemVerticesInsideHousing": 830
+        "hemVerticesInsideHousing": 971
       },
       "flex2": {
         "grasp_power": {

@@ -12,6 +12,15 @@ ROT=BASIS[:3,:3]
 PITCH=.00125
 LOW=np.array([-.050,-.055,.129])
 SHAPE=(89,160,230)
+CLOSE=4.6         # cleft closing radius, voxels
+TAUBIN=40
+PHALANX_FIT=.97
+HULL_MARGIN=-.0004
+DISTAL_END=.0055   # length of the rounded fingertip, m
+GLOVE_FACES=(32000,40000,48000)
+SOFT=2.1          # skin-weight falloff, voxels
+CAP_RIGID=(.0070,.0100)  # distal-link local x where the knit becomes rigid
+FINGERS=('TH','FF','MF','RF','LF')
 
 def stitch_normal():
     # Periodic yarn centreline with two crossing legs and a returning head.
@@ -51,23 +60,82 @@ def loft(rings,segments=96):
         faces.extend([[0,i+1,i],[(len(rows)-1)*segments+j for j in (0,i,i+1)]])
     return tm.Trimesh(vertices,faces)
 
+def clip_convex(shape,limit,margin):
+    # Intersection of two convex solids, with the limit pushed out by margin:
+    # the tube never reaches past the link's own envelope (and so past the
+    # accepted prop contacts), it only drops the hull's facets and steps.
+    from scipy.spatial import HalfspaceIntersection
+    planes=[]
+    for m,off in ((shape,0.),(limit,margin)):
+        n=m.face_normals;d=-(n*m.triangles[:,0]).sum(1)-off
+        planes.append(np.c_[n,d])
+    inner=limit.vertices.mean(0)
+    hs=HalfspaceIntersection(np.vstack(planes),inner)
+    return tm.convex.convex_hull(hs.intersections)
+
+def phalanx(rig,name,hull):
+    # A knit sleeve is a smooth tube over each phalanx: stacked ellipses along the
+    # link's x axis that follow the taper of the link's own hull, closed by
+    # rounded ends. The binding copy is cut flat at the hinges (see knit()).
+    child=[j for j in rig.joints if j['parent']==name and 'axis' in j]
+    pts=np.vstack([hull.vertices,tm.sample.sample_surface_even(hull,6000,seed=1)[0]])
+    a=0.
+    tip=pts[:,0].max()
+    b=child[0]['origin']['xyz'][0] if child else tip
+    # A distal tube stops short of the tip; its rounded end then reaches the tip.
+    xs=np.linspace(a,b if child else tip-DISTAL_END,12)
+    half=(b-a)/11*1.2
+    rings=[]
+    for x in xs:
+        xq=np.clip(x,pts[:,0].min()+half,pts[:,0].max()-half)  # hull may start past the hinge
+        sl=pts[np.abs(pts[:,0]-xq)<half]
+        ymin,ymax=sl[:,1].min(),sl[:,1].max()
+        zmin,zmax=sl[:,2].min(),sl[:,2].max()
+        rings.append(((ymin+ymax)/2,(ymax-ymin)/2*PHALANX_FIT,(zmin+zmax)/2,(zmax-zmin)/2*PHALANX_FIT))
+    rings=np.array(rings)
+    # Gentle smoothing along the finger removes link-housing steps.
+    rings[1:-1]=.25*rings[:-2]+.5*rings[1:-1]+.25*rings[2:]
+    theta=np.linspace(0,2*np.pi,48,endpoint=False)
+    cloud=[]
+    for x,(yc,ry,zc,rz) in zip(xs,rings):
+        cloud.append(np.c_[np.full(48,x),yc+ry*np.cos(theta),zc+rz*np.sin(theta)])
+    # Rounded ends: proximal over the hinge, distal to the hull's tip.
+    for (x,(yc,ry,zc,rz)),sign,reach in ((( xs[0],rings[0]),-1,min(rings[0][1],rings[0][3])),
+                                       ((xs[-1],rings[-1]),1,min(rings[-1][1],rings[-1][3]))):
+        if not child and sign>0:reach=tip-x
+        for phi in np.linspace(0,np.pi/2,9)[1:]:
+            k=np.cos(phi)
+            cloud.append(np.c_[np.full(48,x+sign*reach*np.sin(phi)),yc+ry*k*np.cos(theta),zc+rz*k*np.sin(theta)])
+    shape=clip_convex(tm.convex.convex_hull(np.vstack(cloud)),hull,HULL_MARGIN)
+    flat=shape.vertices.copy()
+    flat[:,0]=np.clip(flat[:,0],a,b if child else np.inf)
+    bind=tm.convex.convex_hull(flat)
+    return shape,bind
+
 def knit(rig, rest, names):
     mask=np.zeros(SHAPE,bool)
     fields={}
     groups={}
-    def include(name, mesh):
+    def voxels(mesh):
         grid=mesh.voxelized(PITCH).fill()
-        pts=np.rint((grid.points-LOW)/PITCH).astype(int)
+        return np.rint((grid.points-LOW)/PITCH).astype(int)
+    def include(name, mesh, bind=None):
+        pts=voxels(mesh)
         group=name[:2] if name[:2] in ("TH","FF","MF","RF","LF") and name!="LF5_Link" else "palm"
         groups.setdefault(group,np.zeros_like(mask))[tuple(pts.T)]=True
+        if bind is not None:pts=voxels(bind)
         start=pts.min(0)-9; finish=pts.max(0)+10
         inside=np.zeros(finish-start,bool)
         inside[tuple((pts-start).T)]=True
         fields[name]=(start,ndi.distance_transform_edt(~inside)-ndi.distance_transform_edt(inside))
     for name in names[2:]:
         mesh=(rig.collisions[name] if name=='TH1_Link' else rig.visuals[name]).convex_hull
+        bind=None
+        if name[:2] in FINGERS and name[2] in '123':
+            mesh,bind=phalanx(rig,name,mesh)
+            bind.apply_transform(rest[name])
         mesh.apply_transform(rest[name])
-        include(name,mesh)
+        include(name,mesh,bind)
     sleeve=loft([(.142,0,.025,.031,0),(.156,0,.027,.034,0),(.176,-.001,.035,.040,0),
                  (.190,-.002,.037,.041,0),(.202,-.004,.0355,.042,0),(.215,-.006,.032,.0415,0),
                  (.232,-.007,.027,.037,0)])
@@ -76,14 +144,16 @@ def knit(rig, rest, names):
     scalar=np.zeros(SHAPE,dtype='float32')
     for volume in groups.values():
         distance=ndi.distance_transform_edt(~volume)
-        closed=ndi.distance_transform_edt(distance<3.4)>3.25
+        closed=ndi.distance_transform_edt(distance<CLOSE)>CLOSE-.15
         np.maximum(scalar,ndi.gaussian_filter(closed.astype('float32'),1.55),out=scalar)
     verts,faces,_,_=marching_cubes(ndi.gaussian_filter(scalar,.85),.594,spacing=(PITCH,)*3,allow_degenerate=False)
     mesh=tm.Trimesh(verts+LOW,faces)
     if mesh.volume<0:mesh.invert()
     mesh=max(mesh.split(only_watertight=False),key=lambda m:m.area)
-    for count in (24500,32500,45000):
-        candidate=mesh.simplify_quadric_decimation(face_count=count)
+    # Volume-preserving fairing removes the link-hull lumps a knit sleeve would bridge.
+    tm.smoothing.filter_taubin(mesh,lamb=.5,nu=.53,iterations=TAUBIN)
+    for count in GLOVE_FACES:
+        candidate=mesh.simplify_quadric_decimation(face_count=count,aggression=1)
         if candidate.is_watertight:
             mesh=candidate
             break
@@ -98,9 +168,21 @@ def knit(rig, rest, names):
         finger=d[:,chain!='WR'].argmin(axis=1)
         selected=chain[chain!='WR'][finger]
         d=np.where((chain[None,:]==selected[:,None])|(chain[None,:]=='WR'),d,100.)
-        strength=np.exp(-(d-d.min(axis=1)[:,None])/.82)
+        # A soft falloff (in voxels) spreads each hinge over a few millimetres of
+        # knit, so the inside of a bent knuckle folds instead of crumpling, and
+        # the web between two fingers stays attached to the palm.
+        strength=np.exp(-(d-d.min(axis=1)[:,None])/SOFT)
         weights=np.zeros((len(v),len(names)))
         weights[:,2:]=strength/strength.sum(axis=1)[:,None]
+        # Beyond the cap line the knit is bound rigidly to the distal link, so the
+        # moulded caps (same binding) keep a constant offset at every pose.
+        for f in FINGERS:
+            n=f+'1_Link';k=names.index(n)
+            local=tm.transform_points(v,np.linalg.inv(rest[n]))
+            near=(np.hypot(local[:,1],local[:,2])<.0165)&(selected==f)
+            rigid=np.clip((local[:,0]-CAP_RIGID[0])/(CAP_RIGID[1]-CAP_RIGID[0]),0,1)*near
+            weights*=(1-rigid)[:,None]
+            weights[:,k]+=rigid
         # Both wrist axes pivot at the same point. Fix the inset hem to the
         # forearm, and graduate through the first hinge into the palm.
         z=v[:,2]
@@ -203,7 +285,8 @@ def flex():
         n=f+'1_Link'; inv=np.linalg.inv(rest[n])
         local=tm.transform_points(cloth.triangles_center,inv)
         # Cut a smooth circumferential boundary through the triangles.
-        near=(np.hypot(local[:,1],local[:,2])<.0138)&(local[:,0]>.006)&(local[:,0]<.040)
+        owner=np.array([names[j][:2] for j in weights(cloth.triangles_center)[0][:,0]])
+        near=(np.hypot(local[:,1],local[:,2])<.020)&(local[:,0]>.006)&(local[:,0]<.040)&(owner==f)
         face=cloth.submesh([np.flatnonzero(near)],append=True)
         axis=rest[n][:3,0]
         plane=rest[n][:3,3]+axis*.0112
@@ -215,14 +298,34 @@ def flex():
         tree=cKDTree(face.vertices)
         normal=np.array([smooth[js].mean(0) for js in tree.query_ball_point(face.vertices,.0035)])
         normal/=np.linalg.norm(normal,axis=1)[:,None]
-        pos=face.vertices+normal*.00027
-        a.mesh('cap_'+f,pos@ROT.T,face.faces,normal@ROT.T,hard,skin=weights(face.vertices))
+        v,n,tri=cap_shell(face.vertices,face.faces,normal)
+        a.mesh('cap_'+f,v@ROT.T,tri,n@ROT.T,hard,skin=weights(v))
     shell=loft([(.0002,0,.038,.039,0),(.0013,0,.040,.041,0),(.006,0,.0405,.041,0),
                 (.068,.001,.039,.041,0),(.118,.002,.037,.040,0),(.148,.001,.033,.038,.004),
                 (.173,0,.032,.038,.009),(.174,0,.0315,.0375,.009)])
     add('forearm_casing',shell,casing,bound=False,parent='base_link')
     add('wrist_window',surface_patch(shell,(-.004,.162),(.014,.012),1,rise=.00035),wrist,bound=False,parent='base_link')
     a.save(OUT/'flex2-cover.glb')
+
+def cap_shell(v,f,normal,out=.00027,back=.0004):
+    # Close the moulded cap into a thin solid: outer skin, inner skin and a rim,
+    # so its edge reads as a seam instead of an open sheet at any finger angle.
+    count=len(v)
+    edges=np.sort(np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),axis=1)
+    uniq,num=np.unique(edges,axis=0,return_counts=True)
+    border=set(map(tuple,uniq[num==1]))
+    ordered=[e for t in f for e in ((t[0],t[1]),(t[1],t[2]),(t[2],t[0])) if tuple(sorted(e)) in border]
+    outer=v+normal*out;inner=v-normal*back
+    pos=[outer,inner];nor=[normal,-normal];tri=[f,f[:,::-1]+count]
+    base=2*count
+    rim_v=[];rim_n=[];rim_f=[]
+    for k,(i,j) in enumerate(ordered):
+        side=np.cross(normal[i]+normal[j],v[j]-v[i]);side/=np.linalg.norm(side)
+        q=base+4*k
+        rim_v+= [outer[i],outer[j],inner[j],inner[i]];rim_n+=[side]*4
+        rim_f+= [[q,q+3,q+2],[q,q+2,q+1]]
+    pos.append(np.array(rim_v));nor.append(np.array(rim_n));tri.append(np.array(rim_f))
+    return np.vstack(pos),np.vstack(nor),np.vstack(tri)
 
 def corner_normals(mesh,angle=30):
     # Smooth connected triangle fans only across shallow dihedrals. Weight by corner
