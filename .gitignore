@@ -5,3 +5,6 @@ dist
 .env*
 
 __pycache__/
+dist-deck
+/deliverables/曦诺客户介绍PPT/
+/public/deck/media/fallback/
