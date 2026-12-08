@@ -12,7 +12,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const out = join(root, 'deliverables', '曦诺客户介绍PPT');
 const pub = join(root, 'public');
 
-execFileSync('npx', ['vite', 'build', '--config', 'vite.deck.config.ts', '--logLevel', 'warn'], { cwd: root, stdio: 'inherit' });
+// Run vite through node directly: execFileSync('npx') fails on Windows (npx is a .cmd shim).
+execFileSync(process.execPath, [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--config', 'vite.deck.config.ts', '--logLevel', 'warn'], { cwd: root, stdio: 'inherit' });
 
 const dist = join(root, 'dist-deck');
 let html = readFileSync(join(dist, 'deck.html'), 'utf8');
