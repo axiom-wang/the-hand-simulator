@@ -1,0 +1,15 @@
+/* Model-company deck (deck.html?v=model). Shared styles for src/deck/model/. */
+
+/* 五关 gate badge (kit gateBadge / gateBadgeHtml): top-right, five labelled dots. */
+.gates { position: absolute; right: 64px; top: 92px; display: flex; gap: 22px; align-items: center;
+  font: 500 14px var(--cn); color: var(--ink3); letter-spacing: .04em; opacity: 0; transform: translateY(-6px);
+  transition: opacity .7s ease, transform .9s cubic-bezier(.2, .7, .2, 1) }
+.gates.in { opacity: 1; transform: none }
+.gates span { display: flex; align-items: center; gap: 8px; white-space: nowrap }
+.gates i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink3); box-sizing: border-box; flex: none;
+  transition: background .6s ease, border-color .6s ease, box-shadow .6s ease }
+.gates .done { color: var(--ink2) }
+.gates .done i { background: var(--ink); border-color: var(--ink) }
+.gates .now { color: var(--ink); font-weight: 600 }
+.gates .now i { width: 12px; height: 12px; border: 2px solid var(--ink); box-shadow: 0 0 0 4px rgba(17, 17, 17, .08) }
+.gates .now.lit i { background: var(--ink) }

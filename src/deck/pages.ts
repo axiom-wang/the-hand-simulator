@@ -24,6 +24,8 @@ export interface Ctx {
   label(target: T.Object3D | (() => T.Vector3 | null), html: string, cls?: string): HTMLElement;
   /** Add an object to the scene (or under a parent) for this page only. */
   add<O extends T.Object3D>(obj: O, parent?: T.Object3D): O;
+  /** Run when the page is left (or replayed): undo changes made to shared rigs. */
+  exit(fn: () => void): void;
   /** Seconds after enter at which [data-at] text starts its clock. */
   textStart: number;
   /** Reveal all timed text now (used when → is pressed mid-reveal). */

@@ -1,5 +1,5 @@
 // Speaker view (S): notes, timer, next page. Synced with the deck window over BroadcastChannel.
-import { pages } from './pages';
+import { pages } from './deck-set';
 
 const BUDGET = 15 * 60;
 
