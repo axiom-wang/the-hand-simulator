@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { StudioRig, sample } from '../xynova/studio-rig';
+import { StudioRig, sample, FLEX2_WHITE, type Appearance } from '../xynova/studio-rig';
 import { isArmLink } from '../xynova/cover';
 
 export type Model = 'flex2' | 'prima1' | 'synca';
@@ -26,6 +26,9 @@ export interface Look {
   /** Number of joint markers lit, in URDF order; true = all. */
   joints?: boolean | number;
 }
+
+/** Deck look per model: Flex 2, and the Flex 2 hand on Synca's arm, are shown as the product (white edition, own shell, no studio garment); Prima 1 and Synca's arm keep the studio look. */
+const APPEARANCE: Partial<Record<Model, Appearance>> = { flex2: FLEX2_WHITE, synca: FLEX2_WHITE };
 
 const HAND_YAW = -Math.PI * .48;
 const OFFSTAGE: Record<Model, V3> = { flex2: [-1.6, 0, -.6], prima1: [1.5, 0, -.6], synca: [2.2, 0, -1] };
@@ -271,7 +274,7 @@ export class Stage {
 
   async load(progress: (done: number) => void) {
     let done = 0;
-    const rigs = await Promise.all(MODELS.map(m => StudioRig.load(m).then(r => { progress(++done); return r; })));
+    const rigs = await Promise.all(MODELS.map(m => StudioRig.load(m, APPEARANCE[m]).then(r => { progress(++done); return r; })));
     MODELS.forEach((m, i) => { const a = new Actor(m, rigs[i]); this.actors[m] = a; this.scene.add(a.holder); });
   }
 

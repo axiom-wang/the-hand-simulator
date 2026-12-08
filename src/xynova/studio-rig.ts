@@ -25,6 +25,55 @@ interface AbstractData {
   coreParts: {labels:Record<string,string>; groups:Record<string,{order:number}>};
   jointMarkers: Record<string,{joint:string; parent:string; passive:boolean; axis:Vec; group:string}[]>;
 }
+/** A surface finish. Colours are sRGB hex. */
+export interface Finish { color: number; roughness: number; metalness: number }
+/**
+ * How a rig is dressed. Without one (the default, used by the studio stage) a
+ * model wears the knitted studio cover over a neutral grey body. A `shell`
+ * appearance instead shows the asset's own moulded shell (the shape the asset
+ * library shows) with no cover, finished zone by zone. Only the links listed
+ * in `zones` are dressed this way, so Synca's arm keeps its studio finish.
+ */
+export interface Appearance {
+  surface: 'shell';
+  /** Zone per link name (an `R_` prefix, as on Synca, is ignored). */
+  zones: Record<string, string>;
+  /** Finish per zone. */
+  finishes: Record<string, Finish>;
+  /** Shell opacity in the frosted (glass) view. */
+  glassOpacity: number;
+}
+/**
+ * The Studio material zoning of flex2-right.glb (the asset library's Flex 2),
+ * per link. Synca's hand is the same Flex 2 geometry under one material, so it
+ * takes its zoning from here. tests/xynova.test.ts keeps it in step with the GLB.
+ */
+export const FLEX2_ZONES: Record<string, string> = Object.fromEntries([
+  ...['TH1','TH2','TH3','TH4','FF1','FF2','FF3','MF1','MF2','MF3','RF1','RF2','RF3','LF1','LF2','LF3','LF5'].map(l => [l+'_Link','Studio | Satin polymer']),
+  ...['FF4','MF4','RF4','LF4','WR1'].map(l => [l+'_Link','Studio | Graphite inserts']),
+  ...['base_link','WR2_Link','TCP_Link'].map(l => [l,'Studio | Graphite']),
+  ...['Proximity_Sensor_Link','Wrist_Camera_Link'].map(l => [l,'Studio | Sensor marker']),
+]);
+/**
+ * Flex 2, white edition, on the asset's own Studio material zoning: satin
+ * polymer body, a pearl-white palm and forearm casing, dark graphite knuckle and
+ * wrist inserts, dark sensor windows. Used for the Flex 2 and for the Flex 2
+ * hand on Synca. Tuned for the deck's light backdrop
+ * (#F3F2EF / #DCDCDA) after ACES tone mapping: under the deck's lights these
+ * albedos render as a warm white with visible form; lighter ones wash out
+ * into the backdrop, darker ones read as grey.
+ */
+export const FLEX2_WHITE: Appearance = {
+  surface: 'shell',
+  zones: FLEX2_ZONES,
+  finishes: {
+    'Studio | Satin polymer': { color: 0xcdc9c1, roughness: .44, metalness: .04 },
+    'Studio | Graphite': { color: 0xc8c6c1, roughness: .36, metalness: .18 },
+    'Studio | Graphite inserts': { color: 0x2e3135, roughness: .38, metalness: .4 },
+    'Studio | Sensor marker': { color: 0x1f2022, roughness: .3, metalness: .12 },
+  },
+  glassOpacity: .24,
+};
 const loader = new GLTFLoader();
 // Shared, abstract overlays (see tools/xynova/studio/abstract.py). They show the
 // power path, the in-house part categories and the published joint count without
@@ -84,6 +133,8 @@ export class StudioRig {
   private parts: {mesh:T.Mesh; meta:Piece; rest:T.Vector3}[]=[];
   private cover: Awaited<ReturnType<typeof bindCover>> = [];
   private originals: T.Mesh[] = [];
+  /** Meshes dressed by a shell appearance: always the visible surface. */
+  private shell: T.Mesh[] = [];
   private bodyMaterials = new Set<T.MeshStandardMaterial>();
   private guides: T.Object3D[] = [];
   private props = new Map<string,T.Object3D>();
@@ -102,13 +153,25 @@ export class StudioRig {
   private cores: {group:T.Group; order:number}[] = [];
   private markers: T.Mesh[] = [];
   private coreAmount = 0;
-  constructor(readonly model:string,readonly root:T.Object3D, config:ControlConfig,readonly data:StudioData) {
+  constructor(readonly model:string,readonly root:T.Object3D, config:ControlConfig,readonly data:StudioData,readonly appearance?:Appearance) {
     this.mount.add(root,this.stands);
     this.control = new HandController(root,config);
     root.traverse(obj => {
       if (!(obj instanceof T.Mesh)) return;
       const material = (obj.material as T.MeshStandardMaterial).clone();
       obj.material = material;
+      const finish=appearance?.finishes[appearance.zones[obj.parent!.name.replace(/^R_/,'')]];
+      if (finish) {
+        material.color.set(finish.color);
+        material.roughness=finish.roughness;
+        material.metalness=finish.metalness;
+        material.userData.roughness=finish.roughness;
+        material.userData.glassOpacity=appearance!.glassOpacity;
+        this.shell.push(obj);
+        this.bodyMaterials.add(material);
+        obj.castShadow=true; obj.receiveShadow=true;
+        return;
+      }
       const arm = model==='synca' && isArmLink(obj.parent!.name);
       if (!arm) this.originals.push(obj);
       material.color.set(arm ? 0xbabbb8 : model==='prima1' ? (/TH3|[FMLR]F4/.test(obj.name)?0x676769:0x444446) : 0x47474a);
@@ -129,15 +192,18 @@ export class StudioRig {
     if (!node) throw Error('缺少连杆 '+name);
     return node;
   }
-  static async load(model:string) {
+  /** `appearance` omitted: the studio look (knitted cover over a grey body). */
+  static async load(model:string, appearance?:Appearance) {
     const base='./xynova/'+model+'/'+model+'-right';
     const [asset,config,data] = await Promise.all([loader.loadAsync(base+'.glb'),json<ControlConfig>(base+'.json'),json<StudioData>(dir+model+'.json')]);
-    const rig=new StudioRig(model,asset.scene,config,data);
-    rig.cover=await bindCover(model,rig.root);
+    const rig=new StudioRig(model,asset.scene,config,data,appearance);
+    // A shell appearance is the asset's own complete outer shape: no garment over it.
+    if (!appearance) rig.cover=await bindCover(model,rig.root);
     if (data.layers) {
       const layers=await loader.loadAsync(dir+data.layers);
       for (const [name,meta] of Object.entries(data.nodes!)) {
-        if(meta.kind==='skin') continue; // Kept in the contact baseline; the knitted garment supplies the visible skin.
+        // Kept in the contact baseline only: the visible skin is the knitted garment or, for a shell appearance, the asset's own shell.
+        if(meta.kind==='skin') continue;
         const mesh=layers.scene.getObjectByName(name);
         if (!(mesh instanceof T.Mesh)) throw Error('缺少展示网格 '+name);
         rig.node(meta.parent).add(mesh);
@@ -242,7 +308,9 @@ export class StudioRig {
   }
   display(glass:boolean, exploded:boolean, heat:boolean, sensors:boolean) {
     this.glass=glass; this.exploded=exploded;
+    // Under the garment the bare body only shows through the frosted view; a shell is always the visible surface.
     for (const mesh of this.originals) mesh.visible=glass && this.model!=='prima1' && !/^R?_?base_link/.test(mesh.parent?.name??'');
+    for (const mesh of this.shell) mesh.visible=true;
     for (const mesh of this.cover) {
       const m=mesh.material;
       m.transparent=glass; m.depthWrite=!m.transparent;
@@ -251,8 +319,8 @@ export class StudioRig {
       m.roughness=glass?.76:m.userData.roughness;
     }
     for (const mat of this.bodyMaterials) {
-      mat.transparent=glass;mat.depthWrite=!mat.transparent;mat.opacity=glass?.14:1;
-      mat.roughness=glass?.72:.44;
+      mat.transparent=glass;mat.depthWrite=!mat.transparent;mat.opacity=glass?mat.userData.glassOpacity??.14:1;
+      mat.roughness=glass?.72:mat.userData.roughness??.44;
     }
     for(const {mesh,meta} of this.parts) {
       const m=mesh.material as T.MeshStandardMaterial;

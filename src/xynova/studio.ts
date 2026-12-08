@@ -43,7 +43,7 @@ const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({opacit
 floor.receiveShadow=true;floor.rotation.x=-Math.PI/2;scene.add(floor);
 const camera=new T.PerspectiveCamera(32,1,.002,15);
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.495;
-const rigs=await Promise.all(models.map(StudioRig.load)).catch(e=>{$('#loading').textContent=String(e);throw e;});
+const rigs=await Promise.all(models.map(m=>StudioRig.load(m))).catch(e=>{$('#loading').textContent=String(e);throw e;});
 const mounts=[-.47,-.18,.38];
 rigs.forEach((r,i)=>{
   r.mount.position.set(mounts[i],.004,0);
