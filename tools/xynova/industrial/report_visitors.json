@@ -1,0 +1,385 @@
+{
+  "asset": "visitors",
+  "file": "public/xynova/industrial/visitors.glb",
+  "nodes": {
+    "visitor_a": {
+      "triangles": 1052,
+      "tree": [
+        {
+          "name": "visitor_a",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": true
+        }
+      ],
+      "boundsMin": [
+        -0.3168,
+        0.0,
+        -0.1103
+      ],
+      "boundsMax": [
+        0.3168,
+        1.75,
+        0.2345
+      ],
+      "size": [
+        0.6336,
+        1.75,
+        0.3447
+      ]
+    },
+    "visitor_a_rig": {
+      "triangles": 0,
+      "tree": [
+        {
+          "name": "visitor_a_rig",
+          "depth": 0,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "hips",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "spine",
+          "depth": 2,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "head",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "upperarm.L",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "forearm.L",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "upperarm.R",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "forearm.R",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "thigh.L",
+          "depth": 2,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "shin.L",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "foot.L",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "thigh.R",
+          "depth": 2,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "shin.R",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "foot.R",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ]
+    },
+    "visitor_b": {
+      "triangles": 1052,
+      "tree": [
+        {
+          "name": "visitor_b",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": true
+        }
+      ],
+      "boundsMin": [
+        -0.2745,
+        0.0,
+        -0.0966
+      ],
+      "boundsMax": [
+        0.2745,
+        1.62,
+        0.2171
+      ],
+      "size": [
+        0.549,
+        1.62,
+        0.3137
+      ]
+    },
+    "visitor_b_rig": {
+      "triangles": 0,
+      "tree": [
+        {
+          "name": "visitor_b_rig",
+          "depth": 0,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "hips",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "spine",
+          "depth": 2,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "head",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "upperarm.L",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "forearm.L",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "upperarm.R",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "forearm.R",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "thigh.L",
+          "depth": 2,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "shin.L",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "foot.L",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "thigh.R",
+          "depth": 2,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "shin.R",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "foot.R",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ]
+    },
+    "visitor_c": {
+      "triangles": 1052,
+      "tree": [
+        {
+          "name": "visitor_c",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": true
+        }
+      ],
+      "boundsMin": [
+        -0.3692,
+        0.0,
+        -0.1417
+      ],
+      "boundsMax": [
+        0.3692,
+        1.84,
+        0.2466
+      ],
+      "size": [
+        0.7383,
+        1.84,
+        0.3883
+      ]
+    },
+    "visitor_c_rig": {
+      "triangles": 0,
+      "tree": [
+        {
+          "name": "visitor_c_rig",
+          "depth": 0,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "hips",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "spine",
+          "depth": 2,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "head",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "upperarm.L",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "forearm.L",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "upperarm.R",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "forearm.R",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "thigh.L",
+          "depth": 2,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "shin.L",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "foot.L",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "thigh.R",
+          "depth": 2,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "shin.R",
+          "depth": 3,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "foot.R",
+          "depth": 4,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ]
+    }
+  },
+  "animations": [
+    {
+      "name": "walk_a",
+      "duration": 1.0,
+      "channels": 39
+    },
+    {
+      "name": "walk_b",
+      "duration": 1.0,
+      "channels": 39
+    },
+    {
+      "name": "walk_c",
+      "duration": 1.0,
+      "channels": 39
+    }
+  ],
+  "materials": [
+    {
+      "name": "xy_white",
+      "baseColorLinear": [
+        0.855,
+        0.8469,
+        0.8228,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.800000011920929
+    }
+  ],
+  "textures": 0,
+  "totalTriangles": 3156,
+  "triBudgetPerVisitor": 3000,
+  "notes": "per visitor two root nodes: visitor_x = skinned mesh (root, as glTF requires), visitor_x_rig = armature with 13 bones (rigid weights); animations walk_x target the rig bones; rest pose = standing A-stance; walk loops 1.0 s, in place"
+}

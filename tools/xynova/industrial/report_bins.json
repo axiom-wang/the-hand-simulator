@@ -1,0 +1,103 @@
+{
+  "asset": "bins.glb",
+  "units": "m",
+  "axes": "glTF Y-up; +Z is the front of the object",
+  "triangles": 404,
+  "boundsM": [
+    [
+      -0.11,
+      0.0,
+      -0.11
+    ],
+    [
+      0.11,
+      0.09,
+      0.11
+    ]
+  ],
+  "nodes": {
+    "bin_tote": {
+      "type": "mesh",
+      "parent": null,
+      "triangles": 404,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "boundsM": [
+        [
+          -0.11,
+          0.0,
+          -0.11
+        ],
+        [
+          0.11,
+          0.09,
+          0.11
+        ]
+      ],
+      "sizeM": [
+        0.22,
+        0.09,
+        0.22
+      ],
+      "materials": [
+        "xyn_plastic"
+      ]
+    }
+  },
+  "verification": {
+    "fileBytes": 8784,
+    "headerAsSeenByBlender": "glTF",
+    "reimportOk": true,
+    "reimportNodes": [
+      "bin_tote"
+    ],
+    "nodesMatch": true,
+    "reimportTriangles": 404,
+    "trianglesMatch": true,
+    "reimportCustomProperties": {},
+    "reimportBoundsM": [
+      [
+        -0.11,
+        0.0,
+        -0.11
+      ],
+      [
+        0.11,
+        0.09,
+        0.11
+      ]
+    ]
+  },
+  "toteOuterMm": [
+    220.0,
+    90.0,
+    220.0
+  ],
+  "sizeSource": "fallback (JSON missing)",
+  "wallMm": 3,
+  "floorMm": 3,
+  "notes": {
+    "origin": "outer bottom centre; W along x, D along z; open top",
+    "underside": "rib grid on y = 0 (2.5 mm tall), panel between ribs recessed 2 mm; inside floor flat at y = 3 mm"
+  }
+}

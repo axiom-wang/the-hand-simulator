@@ -1,0 +1,210 @@
+{
+  "asset": "machine.glb",
+  "units": "m",
+  "axes": "glTF Y-up; +Z is the front of the object",
+  "triangles": 2808,
+  "boundsM": [
+    [
+      -0.7,
+      0.0,
+      -0.75
+    ],
+    [
+      0.7,
+      1.75,
+      0.808
+    ]
+  ],
+  "nodes": {
+    "machine": {
+      "type": "mesh",
+      "parent": null,
+      "triangles": 2084,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "boundsM": [
+        [
+          -0.7,
+          0.0,
+          -0.75
+        ],
+        [
+          0.7,
+          1.75,
+          0.808
+        ]
+      ],
+      "sizeM": [
+        1.4,
+        1.75,
+        1.558
+      ],
+      "materials": [
+        "xyn_graphite",
+        "xyn_white",
+        "xyn_steel",
+        "xyn_grey",
+        "xyn_glass"
+      ]
+    },
+    "machine_door": {
+      "type": "mesh",
+      "parent": "machine",
+      "triangles": 252,
+      "localPosition": [
+        -0.05,
+        0.48,
+        0.73
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        -0.05,
+        0.48,
+        0.73
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "customProperties": {
+        "travel": 0.62,
+        "travelAxis": "local +Y (metres, closed -> open)"
+      },
+      "boundsM": [
+        [
+          -0.445,
+          0.48,
+          0.715
+        ],
+        [
+          0.345,
+          1.12,
+          0.775
+        ]
+      ],
+      "sizeM": [
+        0.79,
+        0.64,
+        0.06
+      ],
+      "materials": [
+        "xyn_grey",
+        "xyn_glass",
+        "xyn_steel"
+      ]
+    },
+    "machine_fixture": {
+      "type": "mesh",
+      "parent": "machine",
+      "triangles": 472,
+      "localPosition": [
+        -0.05,
+        0.532,
+        0.3
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        -0.05,
+        0.532,
+        0.3
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "boundsM": [
+        [
+          -0.17,
+          0.5,
+          0.18
+        ],
+        [
+          0.086,
+          0.6,
+          0.42
+        ]
+      ],
+      "sizeM": [
+        0.256,
+        0.1,
+        0.24
+      ],
+      "materials": [
+        "xyn_graphite",
+        "xyn_grey",
+        "xyn_steel"
+      ]
+    }
+  },
+  "verification": {
+    "fileBytes": 60144,
+    "headerAsSeenByBlender": "glTF",
+    "reimportOk": true,
+    "reimportNodes": [
+      "machine",
+      "machine_door",
+      "machine_fixture"
+    ],
+    "nodesMatch": true,
+    "reimportTriangles": 2808,
+    "trianglesMatch": true,
+    "reimportCustomProperties": {
+      "machine_door": {
+        "travel": 0.62,
+        "travelAxis": "local +Y (metres, closed -> open)"
+      }
+    },
+    "reimportBoundsM": [
+      [
+        -0.7,
+        0.0,
+        -0.75
+      ],
+      [
+        0.7,
+        1.75,
+        0.808
+      ]
+    ]
+  },
+  "doorTravelM": 0.62,
+  "notes": {
+    "origin": "floor, centre of the footprint; front faces +Z; enclosure 1.40 x 1.75 x 1.50 m",
+    "machine_door": "slides along local +Y by `travel` = 0.62 m (custom property, glTF extra). Closed origin (machine frame) [-0.05, 0.48, 0.73]; open origin y = 1.10. Opening is x -0.45..0.35, y 0.50..1.10 (0.80 x 0.60 m).",
+    "machine_fixture": "origin = seat centre at [-0.05, 0.532, 0.3] in machine frame; jaws are 70 mm apart (along x), seat 70 mm wide along z; place a workpiece with its bottom centre at the origin."
+  }
+}

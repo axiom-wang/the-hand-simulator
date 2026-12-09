@@ -1,0 +1,13 @@
+{
+  "customer": "云尖信息",
+  "kicker": "您的场景",
+  "title": "建议先从分料开始",
+  "stations": [
+    { "module": "sort", "label": "分料", "lit": true, "at": [0, 0] },
+    { "module": "insert", "label": "插件", "tag": "待评估", "at": [1, 0] },
+    { "module": "press", "label": "成型", "tag": "待评估", "at": [2, 0] }
+  ],
+  "site": { "baseLabel": "现有厂区", "label": "新基地", "areaRatio": 2.5, "at": [1, -1] },
+  "source": "场景由模块重建，不对应现场照片 · 工位排布与大小为示意",
+  "_note": "依据 02_客户/云尖信息/工业版PPT_专属页.md。2.5 倍和约 170 亩是 12-04 电话里李总说的，待看现场时核实，屏幕上不写数字。看现场后更新分料工位的选择。"
+}

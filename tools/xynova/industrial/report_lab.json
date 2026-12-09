@@ -1,0 +1,112 @@
+{
+  "asset": "lab",
+  "file": "public/xynova/industrial/lab.glb",
+  "nodes": {
+    "lab_bench": {
+      "triangles": 708,
+      "tree": [
+        {
+          "name": "lab_bench",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "instr_bench_unit",
+          "depth": 1,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "instr_test_stand",
+          "depth": 1,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "instr_weight_set",
+          "depth": 1,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "mount_prima",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ],
+      "boundsMin": [
+        -0.9,
+        0.0,
+        -0.375
+      ],
+      "boundsMax": [
+        0.9,
+        1.5,
+        0.375
+      ],
+      "size": [
+        1.8,
+        1.5,
+        0.75
+      ]
+    }
+  },
+  "animations": [],
+  "materials": [
+    {
+      "name": "xy_white",
+      "baseColorLinear": [
+        0.855,
+        0.8469,
+        0.8228,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.800000011920929
+    },
+    {
+      "name": "xy_grey",
+      "baseColorLinear": [
+        0.6939,
+        0.6795,
+        0.6445,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.800000011920929
+    },
+    {
+      "name": "xy_steel",
+      "baseColorLinear": [
+        0.3712,
+        0.3916,
+        0.4072,
+        1
+      ],
+      "metallic": 0.30000001192092896,
+      "roughness": 0.550000011920929
+    },
+    {
+      "name": "xy_wood",
+      "baseColorLinear": [
+        0.6105,
+        0.4793,
+        0.3231,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.800000011920929
+    }
+  ],
+  "textures": 0,
+  "totalTriangles": 708,
+  "triBudget": 15000,
+  "perMesh": {
+    "lab_bench": 252,
+    "instr_bench_unit": 156,
+    "instr_test_stand": 48,
+    "instr_weight_set": 252
+  }
+}

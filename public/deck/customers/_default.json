@@ -1,0 +1,12 @@
+{
+  "customer": "",
+  "kicker": "您的场景",
+  "title": "建议先从一个工位开始",
+  "stations": [
+    { "module": "sort", "label": "分拣", "lit": true, "at": [0, 0] },
+    { "module": "load", "label": "上下料", "tag": "待评估", "at": [1, 0] },
+    { "module": "assemble", "label": "装配", "tag": "下一步", "at": [2, 0] }
+  ],
+  "source": "场景由模块重建 · 工位排布为示意",
+  "_note": "没有选客户时用的中性示例。换客户：复制本文件，改 title、stations（module 取 sort/load/insert/press/assemble/pack；lit 为 true 的是建议先做的那个；tag 写“下一步”或“待评估”）。需要厂区块时加 site：{ baseLabel, label, areaRatio, at }，没有 areaRatio 就不画。"
+}

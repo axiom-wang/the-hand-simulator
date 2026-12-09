@@ -1,0 +1,26 @@
+/* Industrial deck P11–P13: module labels, tile words, survey icons. */
+.label.mod .in { left: 0; top: 0; transform: translate(-50%, -100%); display: flex; align-items: baseline; gap: 10px; padding: 8px 16px 9px; font-size: 24px; font-weight: 600; background: rgba(255, 255, 255, .9); border-top: 3px solid var(--ink); transition: opacity .6s }
+.label.mod i { font-style: normal; font-size: 16px; font-weight: 500; color: var(--ink2) }
+.label.mod.lit .in { background: var(--ink); color: #fff }
+.label.mod.lit i { color: #d9d7d2 }
+.label.mod.wire .in { background: rgba(243, 242, 239, .88); color: var(--ink2); border-top: 3px dashed var(--ink3) }
+.label.mod.site .in { font-size: 20px; padding: 6px 14px 7px; border-top-width: 2px }
+.label.mod.hide .in { opacity: 0 }
+
+.label.tile .in { left: 0; top: 0; transform: translate(-50%, -50%); font-size: 26px; font-weight: 600; letter-spacing: .12em; color: var(--ink3); transition: color .5s, opacity .5s }
+.label.tile.on .in { color: var(--ink) }
+.label.tile .in small { display: block; font: 500 12px var(--mono); letter-spacing: .2em; margin-bottom: 2px; text-align: center }
+
+.label.ico .in { left: 0; top: 0; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; opacity: 0; transition: opacity .6s }
+.label.ico.on .in { opacity: 1 }
+.label.ico svg { width: 44px; height: 44px; padding: 9px; background: rgba(255, 255, 255, .92); border: 1.5px solid var(--orange); stroke: var(--ink); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+
+.label.shake .in { left: 0; top: 0; transform: translate(-50%, -100%); padding: 6px 12px; font-size: 17px; color: var(--ink2); background: rgba(255, 255, 255, .85) }
+
+.p12 .col, .i12 .col, .i11 .col { padding-bottom: 120px }
+.i12 .say { margin: 18px 0 0; font-size: 28px; font-weight: 600 }
+.i12 .say, .i12 .step { transition: opacity .7s }
+.i12 .steps4 { display: flex; gap: 22px; margin-top: 30px; font: 500 15px var(--mono); letter-spacing: .16em; color: var(--ink3) }
+.i12 .steps4 span { padding-top: 10px; border-top: 3px solid var(--line); transition: color .5s, border-color .5s }
+.i12 .steps4 span.on { color: var(--ink); border-top-color: var(--ink) }
+.i13 .small-trust { margin: 34px 0 0; font-size: 17px; color: var(--ink2); max-width: 600px; line-height: 1.6 }

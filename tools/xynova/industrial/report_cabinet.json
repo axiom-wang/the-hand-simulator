@@ -1,0 +1,203 @@
+{
+  "asset": "cabinet.glb",
+  "units": "m",
+  "axes": "glTF Y-up; +Z is the front of the object",
+  "triangles": 1130,
+  "boundsM": [
+    [
+      -0.25,
+      0.0,
+      -0.175
+    ],
+    [
+      0.284,
+      0.9,
+      0.189
+    ]
+  ],
+  "nodes": {
+    "cabinet": {
+      "type": "mesh",
+      "parent": null,
+      "triangles": 1084,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "boundsM": [
+        [
+          -0.25,
+          0.0,
+          -0.175
+        ],
+        [
+          0.284,
+          0.9,
+          0.189
+        ]
+      ],
+      "sizeM": [
+        0.534,
+        0.9,
+        0.364
+      ],
+      "materials": [
+        "xyn_graphite",
+        "xyn_white",
+        "xyn_steel"
+      ]
+    },
+    "cabinet_plate": {
+      "type": "mesh",
+      "parent": "cabinet",
+      "triangles": 46,
+      "localPosition": [
+        0.0,
+        0.74,
+        0.175
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.0,
+        0.74,
+        0.175
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "boundsM": [
+        [
+          -0.118,
+          0.702,
+          0.175
+        ],
+        [
+          0.118,
+          0.778,
+          0.1795
+        ]
+      ],
+      "sizeM": [
+        0.236,
+        0.076,
+        0.0045
+      ],
+      "materials": [
+        "xyn_graphite",
+        "cabinet_plate"
+      ]
+    },
+    "port_canfd": {
+      "type": "empty",
+      "parent": "cabinet",
+      "triangles": 0,
+      "localPosition": [
+        0.284,
+        0.125,
+        0.0
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.284,
+        0.125,
+        0.0
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "port_ethercat": {
+      "type": "empty",
+      "parent": "cabinet",
+      "triangles": 0,
+      "localPosition": [
+        0.284,
+        0.185,
+        0.0
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.284,
+        0.185,
+        0.0
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "verification": {
+    "fileBytes": 26156,
+    "headerAsSeenByBlender": "glTF",
+    "reimportOk": true,
+    "reimportNodes": [
+      "cabinet",
+      "cabinet_plate",
+      "port_canfd",
+      "port_ethercat"
+    ],
+    "nodesMatch": true,
+    "reimportTriangles": 1130,
+    "trianglesMatch": true,
+    "reimportCustomProperties": {},
+    "reimportBoundsM": [
+      [
+        -0.25,
+        0.0,
+        -0.175
+      ],
+      [
+        0.284,
+        0.9,
+        0.189
+      ]
+    ]
+  },
+  "notes": {
+    "origin": "floor, centre of the footprint; front (door, nameplate) faces +Z; overall 0.500 x 0.900 x 0.350 m",
+    "cabinet_plate": "child mesh, origin at the plate centre on the door front (y 0.74); primitive 'cabinet_plate' material is the blank face quad with UVs 0..1 (bottom-left 0,0), frame primitive is graphite with UV 0,0; put the customer-name texture on material 'cabinet_plate'",
+    "ports": "empties on the +X side at the gland tips; local +X = outward cable direction"
+  }
+}

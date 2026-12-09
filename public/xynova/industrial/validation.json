@@ -1,0 +1,390 @@
+{
+  "workpieces": {
+    "wp_block": {
+      "triangles": 108,
+      "boundsMm": [
+        [
+          -16.0,
+          0.0,
+          -15.0
+        ],
+        [
+          16.0,
+          40.0,
+          15.0
+        ]
+      ],
+      "sizeMm": [
+        32,
+        40,
+        30
+      ],
+      "collisionParts": 1
+    },
+    "wp_cylinder": {
+      "triangles": 320,
+      "boundsMm": [
+        [
+          -15.0,
+          0.0,
+          -15.0
+        ],
+        [
+          15.0,
+          40.0,
+          15.0
+        ]
+      ],
+      "sizeMm": [
+        30,
+        40,
+        30
+      ],
+      "collisionParts": 1
+    },
+    "wp_lbracket": {
+      "triangles": 96,
+      "boundsMm": [
+        [
+          -17.0,
+          0.0,
+          -13.0
+        ],
+        [
+          17.0,
+          36.0,
+          13.0
+        ]
+      ],
+      "sizeMm": [
+        34,
+        36,
+        26
+      ],
+      "collisionParts": 2
+    },
+    "wp_rod": {
+      "triangles": 192,
+      "boundsMm": [
+        [
+          -35.0,
+          0.0,
+          -5.0
+        ],
+        [
+          35.0,
+          10.0,
+          5.0
+        ]
+      ],
+      "sizeMm": [
+        70,
+        10,
+        10
+      ],
+      "collisionParts": 1
+    },
+    "wp_plate": {
+      "triangles": 212,
+      "boundsMm": [
+        [
+          -20.0,
+          0.0,
+          -15.0
+        ],
+        [
+          20.0,
+          6.0,
+          15.0
+        ]
+      ],
+      "sizeMm": [
+        40,
+        6,
+        30
+      ],
+      "collisionParts": 1
+    },
+    "wp_pouch": {
+      "triangles": 884,
+      "boundsMm": [
+        [
+          -20.0,
+          0.0,
+          -16.0
+        ],
+        [
+          20.0,
+          14.0,
+          16.0
+        ]
+      ],
+      "sizeMm": [
+        40,
+        14,
+        32
+      ],
+      "collisionParts": 1
+    },
+    "wp_box": {
+      "triangles": 216,
+      "boundsMm": [
+        [
+          -15.0,
+          0.0,
+          -15.0
+        ],
+        [
+          15.0,
+          24.0,
+          15.0
+        ]
+      ],
+      "sizeMm": [
+        30,
+        24,
+        30
+      ],
+      "collisionParts": 1
+    },
+    "wp_ring": {
+      "triangles": 640,
+      "boundsMm": [
+        [
+          -17.0,
+          0.0,
+          -17.0
+        ],
+        [
+          17.0,
+          10.0,
+          17.0
+        ]
+      ],
+      "sizeMm": [
+        34,
+        10,
+        34
+      ],
+      "collisionParts": 1
+    }
+  },
+  "flex2-industrial": {
+    "contact": {
+      "grasp_wp_block": {
+        "choice": "wp_block:A:oppose",
+        "grip": "包络握",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.383,
+          "FF": 0.38,
+          "MF": 0.385,
+          "RF": 0.38,
+          "LF": 11.548,
+          "PALM": 5.248
+        },
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 151
+      },
+      "grasp_wp_cylinder": {
+        "choice": "wp_cylinder:A:power",
+        "grip": "包络握",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.381,
+          "FF": 0.38,
+          "MF": 0.381,
+          "RF": 0.381,
+          "LF": 11.461,
+          "PALM": 5.156
+        },
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 151
+      },
+      "grasp_wp_lbracket": {
+        "choice": "wp_lbracket:A:oppose",
+        "grip": "包络握",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.38,
+          "FF": 0.382,
+          "MF": 0.382,
+          "RF": 0.381,
+          "LF": 9.676,
+          "PALM": 4.294
+        },
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 151
+      },
+      "grasp_wp_rod": {
+        "choice": "wp_rod:B:power",
+        "grip": "四指钩握",
+        "fingersInContact": [
+          "FF",
+          "MF",
+          "RF",
+          "LF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 2.928,
+          "FF": 0.381,
+          "MF": 0.381,
+          "RF": 0.381,
+          "LF": 0.381,
+          "PALM": 5.122
+        },
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 151
+      },
+      "grasp_wp_plate": {
+        "choice": "wp_plate:C:power",
+        "grip": "贴掌包络",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.385,
+          "FF": 0.38,
+          "MF": 0.382,
+          "RF": 0.381,
+          "LF": 16.081,
+          "PALM": 4.984
+        },
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 151
+      },
+      "grasp_wp_pouch": {
+        "choice": "wp_pouch:D:light",
+        "grip": "轻包络",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.384,
+          "FF": 0.381,
+          "MF": 0.381,
+          "RF": 0.381,
+          "LF": 10.673,
+          "PALM": 5.18
+        },
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 151
+      },
+      "grasp_wp_box": {
+        "choice": "wp_box:C:power",
+        "grip": "包络握",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.385,
+          "FF": 0.38,
+          "MF": 0.38,
+          "RF": 0.38,
+          "LF": 16.173,
+          "PALM": 5.299
+        },
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 151
+      },
+      "grasp_wp_ring": {
+        "choice": "wp_ring:C:power",
+        "grip": "四指包络（平放）",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.384,
+          "FF": 0.38,
+          "MF": 0.38,
+          "RF": 0.381,
+          "LF": 14.765,
+          "PALM": 5.181
+        },
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 151
+      },
+      "grasp_miss": {
+        "pushedMm": 51.6,
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 169
+      },
+      "grasp_retry": {
+        "pushedMm": null,
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 181,
+        "clearanceAtHoldMm": {
+          "TH": 0.381,
+          "FF": 0.38,
+          "MF": 0.381,
+          "RF": 0.381,
+          "LF": 11.461,
+          "PALM": 5.156
+        }
+      }
+    },
+    "limits": {
+      "maxLimitExcessRad": 0.0,
+      "withinLimits": true,
+      "mimicJoints": [
+        "FF1",
+        "LF1",
+        "MF1",
+        "RF1"
+      ],
+      "mimicStoredInKeys": [],
+      "note": "Keys interpolate between in-limit keys with smoothstep, so every frame stays in limits; mimic joints are derived."
+    },
+    "fk": {
+      "poses": 40,
+      "maxLinkPositionErrorM": 9.336800003631462e-08
+    }
+  }
+}

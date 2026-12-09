@@ -1,0 +1,274 @@
+{
+  "asset": "fixtures.glb",
+  "units": "m",
+  "axes": "glTF Y-up; +Z is the front of the object",
+  "triangles": 2792,
+  "boundsM": [
+    [
+      -0.18,
+      0.0,
+      -0.334
+    ],
+    [
+      0.18,
+      0.53,
+      0.335
+    ]
+  ],
+  "nodes": {
+    "crate": {
+      "type": "mesh",
+      "parent": null,
+      "triangles": 984,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "boundsM": [
+        [
+          -0.15,
+          0.0,
+          -0.325
+        ],
+        [
+          0.15,
+          0.3,
+          0.33
+        ]
+      ],
+      "sizeM": [
+        0.3,
+        0.3,
+        0.655
+      ],
+      "materials": [
+        "xyn_grey",
+        "xyn_white",
+        "xyn_steel"
+      ]
+    },
+    "crate_lid": {
+      "type": "mesh",
+      "parent": "crate",
+      "triangles": 360,
+      "localPosition": [
+        0.0,
+        0.3,
+        -0.325
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.0,
+        0.3,
+        -0.325
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "boundsM": [
+        [
+          -0.15,
+          0.27,
+          -0.334
+        ],
+        [
+          0.15,
+          0.326,
+          0.335
+        ]
+      ],
+      "sizeM": [
+        0.3,
+        0.056,
+        0.669
+      ],
+      "materials": [
+        "xyn_white",
+        "xyn_grey",
+        "xyn_steel"
+      ]
+    },
+    "mount_flex2": {
+      "type": "empty",
+      "parent": "test_rig",
+      "triangles": 0,
+      "localPosition": [
+        0.0,
+        0.45,
+        0.0
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.0,
+        0.45,
+        0.0
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "test_lamp": {
+      "type": "mesh",
+      "parent": "test_rig",
+      "triangles": 92,
+      "localPosition": [
+        0.004,
+        0.3,
+        0.0435
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.004,
+        0.3,
+        0.0435
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "boundsM": [
+        [
+          -0.018,
+          0.278,
+          0.042
+        ],
+        [
+          0.026,
+          0.322,
+          0.045
+        ]
+      ],
+      "sizeM": [
+        0.044,
+        0.044,
+        0.003
+      ],
+      "materials": [
+        "test_lamp"
+      ]
+    },
+    "test_rig": {
+      "type": "mesh",
+      "parent": null,
+      "triangles": 1356,
+      "localPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "localRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "worldPosition": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "worldRotationXyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "boundsM": [
+        [
+          -0.18,
+          0.0,
+          -0.15
+        ],
+        [
+          0.18,
+          0.53,
+          0.15
+        ]
+      ],
+      "sizeM": [
+        0.36,
+        0.53,
+        0.3
+      ],
+      "materials": [
+        "xyn_grey",
+        "xyn_graphite",
+        "xyn_steel",
+        "xyn_white"
+      ]
+    }
+  },
+  "verification": {
+    "fileBytes": 55604,
+    "headerAsSeenByBlender": "glTF",
+    "reimportOk": true,
+    "reimportNodes": [
+      "crate",
+      "crate_lid",
+      "mount_flex2",
+      "test_lamp",
+      "test_rig"
+    ],
+    "nodesMatch": true,
+    "reimportTriangles": 2792,
+    "trianglesMatch": true,
+    "reimportCustomProperties": {},
+    "reimportBoundsM": [
+      [
+        -0.18,
+        0.0,
+        -0.334
+      ],
+      [
+        0.18,
+        0.53,
+        0.335
+      ]
+    ]
+  },
+  "notes": {
+    "test_rig": "origin on the floor at the stand foot; mount_flex2 at (0, 0.45, 0), identity rotation (Flex 2 rig origin = rear end of the forearm, hand toward +Y). Collar opening 0.130 x 0.120 m centred at x = 0.004 around the ~0.09 x 0.08 m forearm. Hand top at about y = 0.85 m.",
+    "crate": "outer 0.30 x 0.32 x 0.65 m, inside 0.25 x 0.25 x 0.60 m (x, y, z), floor top at y = 0.05; the hand lies along z. crate_lid origin at (0, 0.30, -0.325); open by rotation about local X = -110 deg (radians -1.92); lid extends toward +Z from the hinge; closed = identity."
+  }
+}

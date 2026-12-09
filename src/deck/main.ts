@@ -1,8 +1,9 @@
 import './deck.css';
 import * as T from 'three';
 import { Stage, W, H, MODELS, type Model } from './engine';
-import { pages, chapterIndex, type Ctx, type Competitors, type Contact } from './pages';
-import { renderAppendix } from './appendix';
+import { type Ctx, type Competitors, type Contact } from './pages';
+import { pages, chapterIndex, variantQuery, deckTitle, prepare } from './deck-set';
+import { renderAppendix, appendixTabs } from './appendix';
 import { presenter } from './presenter';
 
 const params = new URLSearchParams(location.search);
@@ -13,6 +14,7 @@ if (params.has('presenter')) {
 }
 
 async function boot() {
+  document.title = deckTitle;
   document.body.innerHTML = `<div class="frame"><div class="deck">
     <canvas aria-label="三维舞台：拖动旋转，滚轮缩放"></canvas>
     <div class="labels"></div><div class="layer"></div>
@@ -36,6 +38,7 @@ async function boot() {
     fetch('./deck/contact.json').then(r => r.json()) as Promise<Contact>,
   ]);
   await stage.load(n => { $('.loading em').style.width = (n / 3 * 100) + '%'; });
+  await prepare(stage);
   $('.loading').classList.add('done');
 
   // ── page lifecycle ──
@@ -44,6 +47,7 @@ async function boot() {
   let ticks: ((dt: number) => void)[] = [];
   let labels: { el: HTMLElement; target: T.Object3D | (() => T.Vector3 | null) }[] = [];
   let owned: T.Object3D[] = [];
+  let exits: (() => void)[] = [];
   const channel = new BroadcastChannel('xynova-deck');
   const started = Date.now();
 
@@ -56,6 +60,7 @@ async function boot() {
       labelsEl.append(el); labels.push({ el, target }); return el;
     },
     add(obj, parent) { (parent ?? stage.fx).add(obj); owned.push(obj); return obj; },
+    exit(fn) { exits.push(fn); },
     revealAll() { ctx.textStart = Math.min(ctx.textStart, pageTime - 60); },
     cast(places, dur = 1.4) {
       for (const m of MODELS) {
@@ -69,6 +74,7 @@ async function boot() {
   };
 
   function clearPage() {
+    exits.forEach(f => f()); exits = [];
     timers = []; ticks = []; owned.forEach(o => o.removeFromParent()); owned = [];
     labels.forEach(l => l.el.remove()); labels = [];
     for (const a of Object.values(stage.actors)) { a.spin = 0; a.frozen = false; a.showHand(true); a.set({}); }
@@ -168,16 +174,16 @@ async function boot() {
     const k = e.key;
     if (!appendix.hidden) {
       if (k === 'a' || k === 'A' || k === 'Escape') toggleAppendix();
-      else if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { tab = (tab + 1) % 3; renderTab(); }
-      else if (k === 'ArrowLeft' || k === 'PageUp') { tab = (tab + 2) % 3; renderTab(); }
-      else if (/^[1-3]$/.test(k)) { tab = Number(k) - 1; renderTab(); }
+      else if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { tab = (tab + 1) % appendixTabs; renderTab(); }
+      else if (k === 'ArrowLeft' || k === 'PageUp') { tab = (tab + appendixTabs - 1) % appendixTabs; renderTab(); }
+      else if (/^[1-9]$/.test(k) && Number(k) <= appendixTabs) { tab = Number(k) - 1; renderTab(); }
       e.preventDefault(); return;
     }
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') next();
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') prev();
     else if (k === 'r' || k === 'R') show(index, beat);
     else if (k === 'a' || k === 'A') toggleAppendix();
-    else if (k === 's' || k === 'S') window.open(location.pathname + '?presenter', 'xynova-presenter', 'width=1180,height=760');
+    else if (k === 's' || k === 'S') window.open(location.pathname + '?presenter' + variantQuery,'xynova-presenter', 'width=1180,height=760');
     else if (k === 'v' || k === 'V') { fallback.toggle(); toast(fallback.on ? '兜底视频模式' : '实时 3D 模式'); }
     else if (k === 'f' || k === 'F') { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen(); }
     else if (/^[0-9]$/.test(k)) { const i = chapterIndex(k); if (i >= 0) show(i); }

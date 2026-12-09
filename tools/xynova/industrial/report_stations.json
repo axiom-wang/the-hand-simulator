@@ -1,0 +1,286 @@
+{
+  "asset": "stations",
+  "file": "public/xynova/industrial/stations.glb",
+  "nodes": {
+    "st_assemble": {
+      "triangles": 496,
+      "tree": [
+        {
+          "name": "st_assemble",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "mount",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "work",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ],
+      "boundsMin": [
+        -0.6,
+        0.0,
+        -0.6
+      ],
+      "boundsMax": [
+        0.6,
+        1.38,
+        0.6
+      ],
+      "size": [
+        1.2,
+        1.38,
+        1.2
+      ]
+    },
+    "st_insert": {
+      "triangles": 476,
+      "tree": [
+        {
+          "name": "st_insert",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "mount",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "work",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ],
+      "boundsMin": [
+        -0.6,
+        0.0,
+        -0.6
+      ],
+      "boundsMax": [
+        0.6,
+        1.35,
+        0.6
+      ],
+      "size": [
+        1.2,
+        1.35,
+        1.2
+      ]
+    },
+    "st_load": {
+      "triangles": 320,
+      "tree": [
+        {
+          "name": "st_load",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "mount",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "work",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ],
+      "boundsMin": [
+        -0.6,
+        0.0,
+        -0.6
+      ],
+      "boundsMax": [
+        0.6,
+        1.37,
+        0.6
+      ],
+      "size": [
+        1.2,
+        1.37,
+        1.2
+      ]
+    },
+    "st_pack": {
+      "triangles": 408,
+      "tree": [
+        {
+          "name": "st_pack",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "mount",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "work",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ],
+      "boundsMin": [
+        -0.6,
+        0.0,
+        -0.6
+      ],
+      "boundsMax": [
+        0.6,
+        1.29,
+        0.6
+      ],
+      "size": [
+        1.2,
+        1.29,
+        1.2
+      ]
+    },
+    "st_press": {
+      "triangles": 312,
+      "tree": [
+        {
+          "name": "st_press",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "mount",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "work",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ],
+      "boundsMin": [
+        -0.6,
+        0.0,
+        -0.6
+      ],
+      "boundsMax": [
+        0.6,
+        1.54,
+        0.6
+      ],
+      "size": [
+        1.2,
+        1.54,
+        1.2
+      ]
+    },
+    "st_sort": {
+      "triangles": 388,
+      "tree": [
+        {
+          "name": "st_sort",
+          "depth": 0,
+          "hasMesh": true,
+          "skinned": false
+        },
+        {
+          "name": "mount",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        },
+        {
+          "name": "work",
+          "depth": 1,
+          "hasMesh": false,
+          "skinned": false
+        }
+      ],
+      "boundsMin": [
+        -0.6,
+        0.0,
+        -0.6
+      ],
+      "boundsMax": [
+        0.6,
+        1.42,
+        0.6
+      ],
+      "size": [
+        1.2,
+        1.42,
+        1.2
+      ]
+    }
+  },
+  "animations": [],
+  "materials": [
+    {
+      "name": "xy_white",
+      "baseColorLinear": [
+        0.855,
+        0.8469,
+        0.8228,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.800000011920929
+    },
+    {
+      "name": "xy_steel",
+      "baseColorLinear": [
+        0.3712,
+        0.3916,
+        0.4072,
+        1
+      ],
+      "metallic": 0.30000001192092896,
+      "roughness": 0.550000011920929
+    },
+    {
+      "name": "xy_grey",
+      "baseColorLinear": [
+        0.6939,
+        0.6795,
+        0.6445,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.800000011920929
+    },
+    {
+      "name": "xy_wood",
+      "baseColorLinear": [
+        0.6105,
+        0.4793,
+        0.3231,
+        1
+      ],
+      "metallic": 0,
+      "roughness": 0.800000011920929
+    }
+  ],
+  "textures": 0,
+  "totalTriangles": 2400,
+  "triBudgetPerModule": 12000,
+  "mountXZ": "(-0.40, 0) from the footprint centre, on the pad top",
+  "tableTop": 0.72
+}
