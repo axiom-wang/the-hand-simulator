@@ -53,7 +53,9 @@ function buildLine(c: Ctx) {
   const H = new T.Matrix4().compose(base, yq, new T.Vector3(1, 1, 1));
   const P0 = p0.clone().applyMatrix4(H), P1 = p1.clone().applyMatrix4(H);
   const Q0 = yq.clone().multiply(new T.Quaternion().setFromRotationMatrix(local[0]));
-  c.cast({ synca: { pos: base.toArray() as [number, number, number], yaw } }, 1.2);
+  // Hard cut, like the camera: a tween would slide P1's Flex 2 off across the
+  // new wide shot and fly Synca in from the side.
+  c.cast({ synca: { pos: base.toArray() as [number, number, number], yaw } }, 0);
   s.set({}); s.frozen = true; rig.play(0);
   const prop = inner.props.get(CLIP);
   if (prop) prop.visible = false;

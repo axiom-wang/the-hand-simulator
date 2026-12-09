@@ -28,7 +28,7 @@ const CAMS: Cam[] = [
   { target: [-2.4, .25, .1], az: -1.2, el: .3, dist: 6.4, shift: 280 },
   { target: [-1.5, .4, .3], az: -1.15, el: .3, dist: 5.2, shift: 280 },
   { target: [-1.0, .5, .7], az: -1.0, el: .3, dist: 5.0, shift: 250 },
-  { target: [4.2, .3, .3], az: -.6, el: .55, dist: 15, shift: 340 },
+  { target: [3.7, -.5, .3], az: -.6, el: .55, dist: 15, shift: 340 },
 ];
 const CRATE_AT = new T.Vector3(.35, 0, 1.75);
 const ROW = 6;                           // stations in the finished row

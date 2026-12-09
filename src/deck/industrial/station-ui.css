@@ -1,7 +1,7 @@
 /* P8–P10 (station pages): labels attached to 3D objects. */
 .label.tag .in { left: 0; top: 0; transform: translate(-50%, -50%); font: 500 17px var(--mono); letter-spacing: .04em; color: var(--ink); padding: 4px 12px; background: rgba(255, 255, 255, .9); border-left: 3px solid var(--orange) }
 .label.tag.quiet .in { border-left-color: #9a9994 }
-.label.stack .in { left: 0; top: 0; transform: translate(14px, -50%); font: 600 19px var(--cn); color: var(--ink); padding: 4px 12px; background: rgba(255, 255, 255, .82); border-left: 3px solid var(--ink) }
+.label.swstack .in { left: 0; top: 0; transform: translate(14px, -50%); font: 600 19px var(--cn); color: var(--ink); padding: 4px 12px; background: rgba(255, 255, 255, .82); border-left: 3px solid var(--ink) }
 .label.twin .in { left: 0; top: 0; transform: translate(-50%, -100%); font: 500 16px var(--cn); color: var(--ink2); padding: 3px 10px; background: rgba(255, 255, 255, .78) }
 .label.fade .in { opacity: 0; transition: opacity .6s }
 .label.fade.in-on .in { opacity: 1 }

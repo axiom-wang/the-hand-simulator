@@ -6,7 +6,7 @@ import { params } from './industrial/assets';
 type Tab = 'params' | 'comp' | 'src' | 'synca';
 const GENERAL: [Tab, string][] = [['comp', 'A1 完整竞品对比'], ['src', 'A2 数据来源'], ['synca', 'A3 Synca XFS 对比 Sharpa Droid D01']];
 // Industrial: A2 (Prima 1) is two 3D pages at the end of the deck, not a sheet.
-const INDUSTRIAL: [Tab, string][] = [['params', 'A1 Flex 2 与 Synca XFS 参数'], ['comp', 'A3 竞品对比'], ['src', 'A3 数据来源'], ['synca', 'A4 Synca XFS 对比 Sharpa Droid D01']];
+const INDUSTRIAL: [Tab, string][] = [['params', 'A1 Flex 2 与 Synca XFS 参数'], ['comp', 'A3-1 竞品对比'], ['src', 'A3-2 数据来源'], ['synca', 'A4 Synca XFS 对比 Sharpa Droid D01']];
 const tabs = variant === 'industrial' ? INDUSTRIAL : GENERAL;
 export const appendixTabs = tabs.length;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');

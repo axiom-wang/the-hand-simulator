@@ -189,8 +189,9 @@ const e01 = (u: number, t0: number, dur: number) => ease(clamp01((u - t0) / dur)
 function build(c: Ctx) {
   const f = c.a.flex2;
   const stage = c.stage;
-  // P3 hand-off: the ring is page-owned and already gone; Flex 2 walks off, the camera starts where P3 ended and rises.
-  c.cast({}, 1);
+  // P3 hand-off: the ring is page-owned and already gone; Flex 2 leaves with it (a hard cut:
+  // sliding it off would float a lone hand across the empty floor), the camera starts where P3 ended and rises.
+  c.cast({}, 0);
   c.look({ target: [0, 0, 0], az: -.35, el: 1.1, dist: 4.6, shift: 330 }, 0);
   c.look({ target: [0, .1, 0], az: .45, el: .5, dist: 7.6, shift: 330 }, 3.2);
   c.textStart = 1.4;
@@ -305,6 +306,9 @@ function build(c: Ctx) {
     // rise of the hall
     const rise = e01(t, .9, 1.7);
     hall.group.scale.y = Math.max(rise, .001);
+    // Squashed flat, every face of the hall lies in the floor plane: z-fighting and
+    // shadow acne made the whole screen shimmer before the rise. Show it once it has height.
+    hall.group.visible = rise > .06;
     inner.visible = rise > .3;
     partsRoot.visible = live.visible = true;
     // roof fades once the camera dives in

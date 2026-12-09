@@ -187,7 +187,7 @@ function build(c: Ctx) {
     return g;
   });
   const plates = stack.children as T.Mesh[];
-  const plateLabels = plates.map(p => c.label(p.getObjectByName('anchor')!, p.name, 'stack fade'));
+  const plateLabels = plates.map(p => c.label(p.getObjectByName('anchor')!, p.name, 'swstack fade'));
 
   // ── twin ──
   const tw = makeTwin(s);
@@ -208,7 +208,7 @@ function build(c: Ctx) {
 
   // ── cable tags ──
   const tagAt = (curve: T.CatmullRomCurve3, u: number, dy: number) => { const o = new T.Object3D(); o.position.copy(curve.getPointAt(u)).add(new T.Vector3(0, dy, 0)); return c.add(o); };
-  const tags = [c.label(tagAt(cab.cables.ethercat, .3, .06), 'EtherCAT', 'tag fade'), c.label(tagAt(cab.cables.canfd, .22, .06), 'CAN FD', 'tag quiet fade')];
+  const tags = [c.label(tagAt(cab.cables.ethercat, .3, .06), 'EtherCAT', 'tag fade'), c.label(tagAt(cab.cables.canfd, .6, .06), 'CAN FD', 'tag quiet fade')];
 
   // ── pulses ──
   const real = new Poly(), virt = new Poly();

@@ -21,7 +21,18 @@ const STATIONS: Station[] = [
   { key: 'dust', name: '粉尘、潮湿', sub: 'Flex 2 主体 IP30', solid: false },
   { key: 'speed', name: '极限节拍', solid: false },
 ];
+const PALM = 1; // sign of the rig's palm normal along x
 const angle = (i: number) => T.MathUtils.degToRad(-157.5 + 45 * i);
+// Page-local tones, darker than the kit defaults: the stage backdrop is ~#efeeea,
+// so near-white props and ghost hands vanished into it.
+const P3 = {
+  prop: new T.MeshStandardMaterial({ color: 0xbebcb6, roughness: .6, metalness: .05 }),
+  body: new T.MeshStandardMaterial({ color: 0xd0cec8, roughness: .55, metalness: .05 }),
+  discTop: new T.MeshStandardMaterial({ color: 0xfaf9f6, roughness: .7 }),
+  discSide: new T.MeshStandardMaterial({ color: 0xb4b2ac, roughness: .7 }),
+  rim: 0x8a8984,
+  wire: new T.LineBasicMaterial({ color: 0x5f5e5a, transparent: true, opacity: .9 }),
+};
 
 export const p3: Page = {
   id: 'i3', chapter: '3', title: '先说清楚，再让您投入', beats: 9,
@@ -54,8 +65,8 @@ function buildRing(c: Ctx) {
   c.cast({ flex2: { pos: [0, 0, 0] } }, 1.2);
   f.set({}); f.play([]);
   const root = c.add(new T.Group());
-  const ghostMat = ghostMaterial(0xffffff, .5);
-  const ghostWire = new T.MeshBasicMaterial({ color: 0x9a9994, wireframe: true, transparent: true, opacity: .25 });
+  const ghostMat = ghostMaterial(0x9d9b96, .82);
+  const ghostWire = new T.MeshBasicMaterial({ color: 0x6f6e6a, wireframe: true, transparent: true, opacity: .45 });
 
   // Ghost poses, cut from the real rig (clips are restored by the actor next frame).
   const gFist = () => ghost(f, 'grasp_power', 2.5, ghostMat);
@@ -75,11 +86,14 @@ function buildRing(c: Ctx) {
     group.position.set(R * Math.sin(th), 0, R * Math.cos(th));
     group.rotation.y = th;
     root.add(group);
-    const disc = new T.Mesh(new T.CylinderGeometry(.27, .28, .02, 72), st.solid ? MAT.paper : MAT.light);
-    disc.position.y = .01;
-    if (st.solid) { group.add(shadows(disc)); const ring = glowRing(.283, 0xffffff); ring.position.y = .021; group.add(ring); }
+    // Solid: white top on a grey drum with a dark rim line, so the disc reads against the floor.
+    const disc = new T.Mesh(new T.CylinderGeometry(.27, .28, .03, 72), st.solid ? [P3.discSide, P3.discTop, P3.discSide] : MAT.light);
+    disc.position.y = .015;
+    if (st.solid) { group.add(shadows(disc)); const ring = glowRing(.272, P3.rim, 1); ring.position.y = .031; group.add(ring); }
     else { group.add(wireframe(new T.Group().add(disc), 40)); }
     const built = BUILD[st.key](group, { gFist, gOpen, gEgg, ghostMat, ghostWire, f, c });
+    // Darker edge lines for the wireframe scenes (the kit's WIRE is shared with other pages).
+    group.traverse(o => { if (o instanceof T.LineSegments && o.material === WIRE) o.material = P3.wire; });
     const anchor = c.add(new T.Object3D(), group); anchor.position.set(0, built.labelY ?? .42, 0);
     const label = c.label(anchor, `${st.name}${st.sub ? `<small>${st.sub}</small>` : ''}`, 'ring' + (st.solid ? '' : ' no'));
     stations.push({ group, label, tick: built.tick, onArrive: built.onArrive });
@@ -114,9 +128,9 @@ type Built = { tick: (t: number, active: boolean) => void; labelY?: number; onAr
 const BUILD: Record<string, (g: T.Group, k: Kit) => Built> = {
   // Two totes; a ghost hand carries a part from one to the other.
   sort(g, k) {
-    const a = tote(.16, .055, .13), b = tote(.16, .055, .13);
+    const a = tote(.16, .055, .13, P3.prop), b = tote(.16, .055, .13, P3.prop);
     a.position.set(-.1, .02, .02); b.position.set(.1, .02, .02); g.add(a, b);
-    for (const [j, w] of (['block', 'cylinder', 'box'] as const).entries()) { const p = workpiece(w); p.position.set(-.13 + j * .03, .045, .02 + (j % 2) * .03); g.add(p); }
+    for (const [j, w] of (['block', 'cylinder', 'box'] as const).entries()) { const p = workpiece(w, P3.body); p.position.set(-.13 + j * .03, .045, .02 + (j % 2) * .03); g.add(p); }
     const part = workpiece('lbracket', MAT.wood); g.add(part);
     const hand = k.gFist(); hand.scale.setScalar(.5); hand.rotation.x = Math.PI; g.add(hand);
     return {
@@ -130,22 +144,76 @@ const BUILD: Record<string, (g: T.Group, k: Kit) => Built> = {
   },
   // A generic machine; the door opens, a ghost hand puts a part in, the door closes.
   load(g, k) {
-    const body = box(.24, .2, .16, MAT.white, .008); body.position.set(0, .12, -.07); g.add(shadows(body));
-    const win = box(.16, .1, .005, MAT.graphite); win.position.set(0, .14, .012); g.add(win);
-    const door = box(.17, .11, .008, MAT.light, .003); door.position.set(0, .14, .02); g.add(shadows(door));
-    const tray = box(.1, .01, .06, MAT.light); tray.position.set(.13, .03, .12); g.add(shadows(tray));
-    const part = workpiece('cylinder', MAT.wood); g.add(part);
-    const hand = k.gFist(); hand.scale.setScalar(.5); hand.rotation.set(Math.PI / 2, 0, 0); g.add(hand);
+    // Machine with a real opening: shell panels round a dark cavity, a sliding door,
+    // and a pair of V-blocks inside that take the part.
+    const panel = (w: number, h: number, d: number, x: number, y: number, z: number, m: T.Material = P3.body) => {
+      const b = box(w, h, d, m, .003); b.position.set(x, y, z); g.add(shadows(b)); return b;
+    };
+    const OY0 = .085, OY1 = .185, ZF = .005;                           // opening bottom and top; front face z
+    panel(.24, .02, .16, 0, .21, -.07);                                 // top
+    panel(.24, OY0 - .02, .16, 0, (OY0 + .02) / 2, -.07);               // plinth under the cavity
+    panel(.02, .2, .16, -.11, .12, -.07); panel(.02, .2, .16, .11, .12, -.07); // sides
+    panel(.24, .2, .02, 0, .12, -.14);                                  // back
+    panel(.24, .2 - OY1, .01, 0, (OY1 + .2) / 2, ZF - .005);            // lintel
+    const cavity = new T.Mesh(new T.BoxGeometry(.196, OY1 - OY0 - .003, .116), new T.MeshStandardMaterial({ color: 0x3a3c40, roughness: .8, side: T.BackSide }));
+    cavity.position.set(0, (OY0 + OY1) / 2, -.072); // a hair inside the shell: no shared faces g.add(cavity);
+    const vblock = (x: number, y: number, z: number) => panel(.012, .016, .022, x, y + .008, z, P3.prop);
+    const door = box(.21, .115, .008, P3.prop, .003); g.add(shadows(door));
+    const tray = box(.1, .01, .06, P3.prop); tray.position.set(.16, .03, .12); g.add(shadows(tray));
+
+    // Grip frame of the power-grasp clip (its prop is a bar along local z, radius 12 mm).
+    const S = .5;
+    const fist = k.gFist(), open = k.gOpen();
+    fist.updateMatrixWorld(true);
+    const link = fist.getObjectByName('WR2_Link')!;
+    const pl = k.f.rig.data.clips.grasp_power.placement!;
+    const M = link.matrixWorld.clone().multiply(new T.Matrix4().makeTranslation(...pl.translation));
+    const Minv = M.clone().invert();
+    // Orientation of the whole hand (rig frame: fingers along +y, palm normal along +x):
+    // fingers point into the machine and a little down, palm faces down onto the part.
+    // The part then sits in the grip with the clip's own orientation (bar across the palm).
+    const fW = new T.Vector3(0, -.25, -1).normalize();
+    const nW = new T.Vector3(0, -1, 0).addScaledVector(fW, fW.y).normalize();
+    const Rh = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(nW.clone().multiplyScalar(PALM), fW, nW.clone().multiplyScalar(PALM).cross(fW)));
+    const R = Rh.clone().multiply(new T.Quaternion().setFromRotationMatrix(M));
+    for (const h of [fist, open]) { h.matrixAutoUpdate = false; g.add(h); }
+    const one = new T.Vector3(S, S, S), m4 = new T.Matrix4();
+    const handAt = (q: T.Vector3) => { m4.compose(q, R, one).multiply(Minv); fist.matrix.copy(m4); open.matrix.copy(m4); };
+
+    // The part: a shaft blank sized to the grip (radius 12 mm in the hand frame).
+    const shaft = new T.Mesh(new T.CylinderGeometry(.012, .012, .12, 28).rotateX(Math.PI / 2), MAT.wood);
+    shaft.matrixAutoUpdate = false; g.add(shadows(shaft));
+    const R0 = .012 * S;
+    const TRAY = new T.Vector3(.16, .035 + .016 + R0, .12);
+    const SET = new T.Vector3(0, OY0 + .016 + R0, -.07);
+    for (const x of [-.022, .022]) { vblock(.16 + x, .035, .12); vblock(x, OY0, -.07); }
+    const UP = TRAY.clone().setY(.13);
+    const FRONT = new T.Vector3(0, SET.y + .015, .09);
+    const IN = new T.Vector3(0, SET.y + .015, SET.z);
+    const path = (pts: [number, T.Vector3][], u: number) => {
+      for (let i = 1; i < pts.length; i++) if (u <= pts[i][0] || i === pts.length - 1) {
+        const [u0, a] = pts[i - 1], [u1, b] = pts[i];
+        return a.clone().lerp(b, sstep(u, u0, u1));
+      }
+      return pts[0][1].clone();
+    };
+    const OUT = new T.Vector3(0, FRONT.y + .01, .15); // fingertips clear of the door before it closes
+    const route: [number, T.Vector3][] = [
+      [0, UP], [.08, UP], [.2, TRAY], [.25, TRAY], [.34, UP], [.5, FRONT], [.62, IN], [.68, SET],
+      [.72, SET], [.76, IN.clone().setY(IN.y + .01)], [.85, OUT], [1, UP],
+    ];
     return {
       tick(t) {
-        const u = (t % 4.4) / 4.4;
-        door.position.y = .14 + .11 * (sstep(u, .05, .2) - sstep(u, .75, .9));
-        const s = sstep(u, .2, .62), back = sstep(u, .62, .8);
-        const p = new T.Vector3(lerp(.13, 0, s), lerp(.05, .14, s), lerp(.12, -.04, s));
-        part.position.copy(p); part.visible = u < .95;
-        const hp = p.clone().add(new T.Vector3(0, .0, .12 * 1));
-        if (back > 0) hp.z += back * .15;
-        hand.position.copy(hp); hand.visible = u > .12 && u < .86;
+        const u = (t % 6) / 6;
+        door.position.set(0, (OY0 + OY1) / 2 + .115 * (sstep(u, .02, .14) - sstep(u, .88, .97)), ZF + .006);
+        const q = path(route, u);
+        handAt(q);
+        const holding = u >= .22 && u < .7;
+        fist.visible = holding; open.visible = !holding;
+        // Part: on the tray, then in the hand, then on the V-blocks until the door has closed.
+        const at = u < .22 ? TRAY : holding ? q : SET;
+        shaft.matrix.compose(at, R, one);
+        shaft.visible = u < .97;
       },
     };
   },
@@ -188,7 +256,7 @@ const BUILD: Record<string, (g: T.Group, k: Kit) => Built> = {
     s.add(wireframe(blk, 30));
     const pin = wireframe(new T.Group().add(new T.Mesh(new T.CylinderGeometry(.0085, .0085, .09, 24), MAT.light)), 30);
     s.add(pin);
-    const sphere = new T.Mesh(new T.SphereGeometry(.03, 32, 20), new T.MeshBasicMaterial({ color: 0xffb08a, transparent: true, opacity: .32, depthWrite: false }));
+    const sphere = new T.Mesh(new T.SphereGeometry(.03, 32, 20), new T.MeshBasicMaterial({ color: 0xff8a55, transparent: true, opacity: .42, depthWrite: false }));
     s.add(sphere);
     // helpers, wireframe
     const cam = wireframe(new T.Group().add(box(.05, .035, .04, MAT.light), (() => { const l = new T.Mesh(new T.CylinderGeometry(.012, .012, .02, 20).rotateX(Math.PI / 2), MAT.light); l.position.z = .028; return l; })()), 30);
@@ -299,7 +367,7 @@ const BUILD: Record<string, (g: T.Group, k: Kit) => Built> = {
 
 /** A simple stylised human hand (palm + capsule fingers) posed from Flex 2 joint values. */
 function mannequin() {
-  const mat = new T.MeshStandardMaterial({ color: 0xe9dfd2, roughness: .75, transparent: true, opacity: .85 });
+  const mat = new T.MeshStandardMaterial({ color: 0xd6c3ab, roughness: .75, transparent: true, opacity: .92 });
   const g = new T.Group();
   const palm = new T.Mesh(new T.BoxGeometry(.075, .085, .022).translate(0, .0425, 0), mat); g.add(palm);
   type Finger = { segs: T.Group[]; names: string[] };

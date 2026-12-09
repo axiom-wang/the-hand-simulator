@@ -40,5 +40,9 @@ export const industrialPages: Page[] = [
 
 function appendixPrima(): Page[] {
   return general.filter(p => p.id === 'p8' || p.id === 'p9')
-    .map(p => ({ ...p, chapter: '', title: '附录 A2 · ' + p.title })); // ids kept: page CSS keys on them
+    .map(p => ({
+      ...p, chapter: '', title: '附录 A2 · ' + p.title, // ids kept: page CSS keys on them
+      // On screen too: the kicker's page number (08 / 09 of the general deck) becomes 附录 A2.
+      html: c => p.html(c).replace(/(<p class="kicker"><i><\/i>)\d+(<span>)/, '$1附录 A2$2'),
+    }));
 }

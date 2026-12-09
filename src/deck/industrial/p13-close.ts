@@ -14,7 +14,7 @@ import { sstep } from './kit';
 import { p12Extras, p12Row, p12StationWorking } from './p12-roadmap';
 import { p11Reach } from './p11-customer';
 
-const ROW_CAM: Cam = { target: [4.2, .3, .3], az: -.6, el: .55, dist: 15, shift: 340 };
+const ROW_CAM: Cam = { target: [3.7, -.5, .3], az: -.6, el: .55, dist: 15, shift: 340 };
 const TOP_CAM: Cam = { target: [4.2, 0, .2], az: -.15, el: 1.38, dist: 19, shift: 340 };
 const STUDIO_CAM: Cam = { target: [0, .45, .1], az: .85, el: .13, dist: .85, shift: 330 };
 const HAND_YAW = -Math.PI * .48;
@@ -32,7 +32,7 @@ export const p13: Page = {
   html: c => `<div class="col">
       <p class="kicker"><i></i>13<span>/</span>合作</p>
       <h1 data-at="0">从一次握手开始</h1>
-      <p class="trust small-trust" data-at=".6">杭州新八骏，其中唯一的具身智能企业 ｜ 2026 年参加 ICRA、IROS、WAIC、WRC 等展会</p>
+      <p class="trust small-trust" data-at=".6">杭州新八骏，其中唯一的具身智能企业<br>2026 年参加 ICRA、IROS、WAIC、WRC 等展会</p>
       <div class="contact" data-at="1.2">
         <div class="qr">${c.contact.qr ? `<img src="${c.contact.qr}" alt="二维码">` : '二维码'}</div>
         <div><b>${c.contact.name}</b><span>${c.contact.title}</span><span>${c.contact.phone}</span><span>${c.contact.email}</span></div>
