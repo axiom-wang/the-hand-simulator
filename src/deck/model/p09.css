@@ -1,0 +1,3 @@
+/* P9 第五关 · 长期稳定: the counter sits bottom-right (the gate badge owns the top-right corner). */
+.m-p09 .counter { top: auto; bottom: 96px }
+.m-p09 .desc { font-size: 24px }

@@ -1,0 +1,8 @@
+/* P8 第四关 · 数据采集 (src/deck/model/p08.ts) */
+.m-p08 .src em { font-style: normal }
+.m-p08 .p8-land { margin-top: 26px; opacity: 0; transform: translateY(14px); transition: opacity .8s ease, transform .9s cubic-bezier(.2, .7, .2, 1) }
+.m-p08 .p8-land.in { opacity: 1; transform: none }
+/* live-mode status line (only shown after L) */
+.m-p08 .p8-status { position: absolute; left: 128px; bottom: 84px; margin: 0; font: 500 15px var(--cn); color: var(--ink3);
+  opacity: 0; transition: opacity .5s ease }
+.m-p08 .p8-status.in { opacity: 1 }

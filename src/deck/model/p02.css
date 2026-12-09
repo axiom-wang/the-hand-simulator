@@ -1,0 +1,3 @@
+/* P2 手，是模型的出口: text sits in the upper left so the river can run along the lower left. */
+.m-p02 .col { justify-content: flex-start; padding-top: 190px }
+.m-p02 .col h1 { margin-bottom: 22px }
