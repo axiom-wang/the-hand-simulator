@@ -3,6 +3,8 @@
 // the right and follows live (retarget); near-black mapping lines appear one by one between matching
 // joints, then Prima 1 slides onto the ghost until the lines are short stitches. At cylinder_wrap the
 // camera pushes into the palm and the palm-arch joint (LF5, little-finger metacarpal) lights alone.
+// From P4: the camera dives into the ring's 动作空间 device (while the rest of the ring fades), until its
+// mini ghost fills the frame like the full-size one does; then the page swaps to full scale and starts.
 import * as T from 'three';
 import type { Page } from '../pages';
 import { type Cam, ease, smooth } from '../engine';
@@ -10,6 +12,8 @@ import {
   MappingLines, gateBadge, gateDone, lineMaterial, overlayGhost, preloadModelKit, retarget, retargetReady,
   robotHandFrame, robotJointWorld, segments, setSegments, useGhosts, whenLoaded, INK, type GhostHand,
 } from './kit';
+import { arriveFrom, fadeStill } from './handoff';
+import type { RingDevice } from './p04';
 import './p05.css';
 
 void preloadModelKit();
@@ -23,6 +27,7 @@ const SLIDE_IN: [number, number] = [1.3, 2.9], SLIDE_FROM = .48, SIDE = .17, MER
 const LINES: [number, number] = [3.7, 5.6];
 const WRAP_SQUEEZE = T_FIRST + 6.1 + 2.05; // cylinder_wrap squeezes 2.05 s in
 const PALM_IN = WRAP_SQUEEZE - 1.5, ARCH_ON = WRAP_SQUEEZE - .25, PALM_OUT = WRAP_SQUEEZE + 2.8;
+const DIVE = 1.5; // from the ring into the device; the timeline above starts after it
 
 const ringGeo = new T.RingGeometry(.0068, .0082, 48);
 const dotGeo = new T.SphereGeometry(.0026, 16, 12);
@@ -31,11 +36,11 @@ const inkMat = (o = 1) => new T.MeshBasicMaterial({ color: INK, transparent: tru
 export const p05: Page = {
   id: 'm-p05', chapter: '4', title: '第一关 · 动作空间',
   notes: [
-    '先看这只半透明的手，它是人手。它在做几个日常动作：拧瓶盖、拇指和小指对捏、握住一根圆柱。',
-    'Prima 1 从右边进来，跟着人手实时做同样的动作。每出现一根细线，就是一对对应上的关节：人手这个关节怎么动，Prima 1 对应的关节就怎么动。线越来越多，最后整只手被"缝"在人手上。',
-    '握圆柱的时候镜头推进掌心：掌心能往里收拢，靠的是小指根部这个关节，握圆柱、拇指对小指的时候更贴合。【待确认，研发/汪旭：掌心收拢具体靠哪个关节、实际能做到什么程度；演哪几个动作也请研发挑。确认前可以只讲拧瓶盖和对捏】',
-    '一句话：人类的经验要变成机器手的动作，手越像人，中间损失越少。Prima 1 是 22 个关节，全部直驱。',
-    '边界：不说"和人手完全一样"；人手动作是示教片段，映射线是示意；不和任何别家的手比。',
+    '0:50 ｜ → 1 次｜第一个问题：动作空间。',
+    '指半透明的手：这是人手，在做拧瓶盖、拇指对捏小指。Prima 1 进场后跟着做，连线表示两个关节对应。',
+    'Prima 1：22 个关节，全部直驱。关节跟人手对得越齐，人类数据迁过来的映射越简单，丢掉的动作越少。',
+    '掌心收拢靠哪个关节、做到什么程度待研发确认，确认前不展开。',
+    '边界：不说"和人手完全一样"；不和别家的手比。',
   ].join('\n'),
   html: () => `<div class="col">
       <p class="kicker"><i></i>05<span>/</span>第一关 · 动作空间</p>
@@ -48,15 +53,20 @@ export const p05: Page = {
   enter(c) {
     const p = c.a.prima1;
     const badge = gateBadge(c, 1);
-    // clear the stage at once: a 1 s exit tween slid P4's Flex 2 / Synca across the new camera view
+    const ring = arriveFrom<RingDevice>('m-p04');
+    let device = ring?.data;
+    // clear the stage at once: a 1 s exit tween slid the previous page's hands across the new camera view
     c.cast({}, 0);
-    c.look({ target: [0, .11, 0], az: .9, el: .14, dist: .62, shift: 300 }, 1.4);
+    if (ring) fadeStill(c, ring.still, device ? DIVE * .6 : .6);
+    if (device) c.textStart = DIVE * .85;
+    else c.look({ target: [0, .11, 0], az: .9, el: .14, dist: .62, shift: 300 }, 1.4);
 
     whenLoaded(c, [retargetReady('prima1') ? true : undefined], () => preloadModelKit().then(() => [true]), () =>
       useGhosts(c, [{ side: 'right', onTop: true }], ([g]) => ready(g)));
 
     function ready(g: GhostHand) {
-      const T0 = c.t;
+      if (c.t > .05) device = undefined; // the kit loaded late: no dive from a view that has moved on
+      const T0 = c.t + (device ? DIVE : 0);
       const lt = () => c.t - T0;
       // Prima 1 at its final spot (hidden until it slides in); its hand frame sets up the cameras
       p.place({ pos: [0, 0, 0] }, 0); p.set({}); p.play([], null);
@@ -73,10 +83,20 @@ export const p05: Page = {
       const CAM_MAIN = cam(mid, { dist: .5 });
       const palm = o.clone().addScaledVector(Y, .055);
       const CAM_PALM = cam(palm, { az: palmAz + .3, el: .22, dist: .27 });
-      c.stage.look(CAM_SIDE, T0 > .05 ? 1.2 : 0);
+      let diving = !!device;
+      if (device) {
+        // Stand Prima 1 (hidden) where the device's mini hand is, so the ghost laid over it is the device.
+        // CAM_NEAR is CAM_SIDE seen at that size and heading: the swap to full scale then doesn't move.
+        const { pos, quat, scale } = device;
+        const yaw = 2 * Math.atan2(quat.y, quat.w);
+        const near = new T.Vector3(...CAM_SIDE.target).multiplyScalar(scale).applyAxisAngle(new T.Vector3(0, 1, 0), yaw).add(pos);
+        p.place({ pos: pos.toArray() as [number, number, number], yaw, scale }, 0);
+        p.holder.visible = false;
+        c.stage.look({ ...CAM_SIDE, target: near.toArray() as [number, number, number], az: CAM_SIDE.az + yaw, dist: CAM_SIDE.dist * scale }, DIVE);
+      } else c.stage.look(CAM_SIDE, T0 > .05 ? 1.2 : 0);
 
       // the ghost: clips on a schedule (first pass, then a loop)
-      g.skin = .55; g.lineWidth = 1.8;
+      g.skin = device ? .68 : .55; g.lineWidth = 1.8;
       const plays: [number, string][] = [];
       for (let k = 0; k < 6; k++) for (const [dt, clip] of CYCLE) plays.push([(k ? T_LOOP + (k - 1) * LOOP : T_FIRST) + dt, clip]);
       let next = 0;
@@ -113,6 +133,12 @@ export const p05: Page = {
         p.frozen = true;
         p.rig.control.setPose(res.targets);
         Object.assign(p.rig.control.values, p.rig.control.targets); p.rig.control.update(0);
+        if (diving) {
+          if (t < 0) { p.holder.visible = false; overlayGhost(g, p); return; }
+          diving = false; // the ghost fills the frame: swap to full scale, same picture
+          p.place({ pos: [0, 0, 0] }, 0);
+          c.stage.look(CAM_SIDE, 0);
+        }
         // slide in from the right, stand beside the ghost, then onto it
         const s = t < SLIDE_IN[0] ? SLIDE_FROM : t < MERGE[0] ? T.MathUtils.lerp(SLIDE_FROM, SIDE, ease(smooth(t, ...SLIDE_IN))) : SIDE * (1 - ease(smooth(t, ...MERGE)));
         p.holder.visible = t >= SLIDE_IN[0];

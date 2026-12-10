@@ -100,7 +100,7 @@ function blockGeometry() {
   return blockGeo = { shell, slices, edges };
 }
 /**
- * The folded data block (P3, P8, P12): a small rounded translucent block (default 3.6 cm long,
+ * The folded data block (P4, P8, P12): a small rounded translucent block (default 3.6 cm long,
  * slices stacked along its local X = the time axis) with faint slice outlines inside.
  * Group children: [shell, slices]. `block.userData.setOpacity(k)` fades it (0…1).
  * Geometry is shared; materials are per block (dispose not needed for a handful; for many

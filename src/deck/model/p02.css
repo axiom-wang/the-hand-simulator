@@ -1,3 +1,15 @@
-/* P2 手，是模型的出口: text sits in the upper left so the river can run along the lower left. */
-.m-p02 .col { justify-content: flex-start; padding-top: 190px }
-.m-p02 .col h1 { margin-bottom: 22px }
+/* P2 公司 · 三只手 (src/deck/model/p02.ts) */
+.m-p02 .col { padding-bottom: 260px }
+.m-p02 .src em { font-style: normal }
+
+/* floating core-part tags: anchored at the part, offset to its outer side */
+.label.m2core .in { top: -18px; padding: 7px 12px; background: rgba(255, 255, 255, .86); font-size: 19px; font-weight: 600;
+  display: flex; gap: 10px; align-items: center }
+.label.m2core.l .in { right: 46px; flex-direction: row-reverse }
+.label.m2core.r .in { left: 46px }
+.label.m2core .in b { padding: 2px 8px; font-size: 14px; color: var(--ink); border: 1.5px solid var(--ink) }
+
+/* beat 1: one caption under each pedestal */
+.label.m2cap .in { top: 22px; transform: translateX(-50%); text-align: center; white-space: nowrap }
+.label.m2cap .in b { display: block; font: 500 30px var(--mono); margin-bottom: 8px; color: var(--ink) }
+.label.m2cap .in span { display: block; font-size: 20px; line-height: 1.5; color: var(--ink2) }

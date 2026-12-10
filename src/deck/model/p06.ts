@@ -26,7 +26,7 @@ const PROJECT: [number, number] = [5.4, 6.8];
 const TO_OPEN: [number, number] = [8.1, 8.9];
 const YIELD = 9.1, CONTACT = YIELD + .45, YIELD_END = YIELD + 1.72;
 const MERGE: [number, number] = [12, 13.6];
-const QUOTE = 13.4;
+const LANDED = 13.4;                 // the hands are one again: the page's message has landed
 const TWIN_INK = 0x4a4a46, TRAIL_SIM = 0x77776f;
 /** The sim trail in the middle is drawn this far off the real one (示意: "almost", never "identical"). */
 const SIM_OFFSET = new T.Vector3(.0016, -.0012, 0);
@@ -44,19 +44,18 @@ const MAX = 170;
 export const p06: Page = {
   id: 'm-p06', chapter: '5', title: '第二关 · 仿真迁移',
   notes: [
-    '左边网格上的线框手，是仿真里的 Prima 1；右边是真机。两只手跑同一条轨迹，食指和拇指指尖拖出的线投到中间叠在一起，几乎重合。',
-    '再看一个小砝码同时落到两只手的食指指尖：两只手顺从后退的幅度一样，然后回位。Prima 1 全关节直驱，最小反驱力 0.2N，没有中间传动，仿真里"要猜的参数"就少。',
-    '对老板讲成本：仿真和真机差得越少，训练就越多在仿真里完成，真机采集和调试的钱就越省。我们提供 URDF、MuJoCo / Isaac Lab 模型，出厂预标定，MIT 力位混合控制。',
-    '两只手合成一只时说："您刚才看到的这只手，就是您拿到 SDK 后在仿真里跑的那只手。"',
-    '边界：不说"仿真和真机完全一致"；轨迹重合和砝码都是示意，砝码不报重量；现场样机不能推手指，"力透明"只讲不演；不比腱绳和直驱。同一动作的真机视频和仿真录屏还缺，补齐前放附录或口头带过。',
+    '1:00 ｜ → 1 次｜第二个问题：仿真迁移。左边仿真，右边真机，同一条轨迹，指尖轨迹基本重合。',
+    '砝码落下：两只手往后让的幅度基本一样。全关节直驱、没有传动，最小反驱力 0.2N，仿真里要估的参数少。',
+    '成本账：仿真和真机越接近，越多训练放在仿真里做，真机采集和调试投入越少。',
+    'URDF、MuJoCo、Isaac Lab 模型都有，出厂预标定。',
+    '边界：只说"基本重合""基本一样"，不说"完全一致"；砝码不报重量。',
   ].join('\n'),
   html: () => `<div class="col">
       <p class="kicker"><i></i>06<span>/</span>第二关 · 仿真迁移</p>
       <h1 data-at="0">在仿真里训<br>到真机上跑</h1>
       <div class="big" data-at="${CONTACT - .3}"><b>0.2</b><small>N 最小反驱力</small></div>
       <div class="m6swap">
-        <p class="desc" data-at="1.2" data-until="${QUOTE - .3}">全直驱，没有中间传动：<br>仿真里要猜的参数少。</p>
-        <p class="desc strong" data-at="${QUOTE}">您刚才看到的这只手，就是您拿到 SDK 后<br>在仿真里跑的那只手。</p>
+        <p class="desc" data-at="1.2" data-until="${LANDED - .3}">全直驱，没有中间传动：<br>仿真里要猜的参数少。</p>
       </div>
     </div>
     <p class="src"><span data-at="1.5">线框孪生、轨迹叠加与砝码均为示意，不代表实测；砝码不代表具体重量</span><em data-at="1.5">示意</em></p>`,
@@ -208,7 +207,7 @@ export const p06: Page = {
         // contact: orange dot on both fingertips (force), fading after the return
         const dk = t < CONTACT ? 0 : smooth(t, CONTACT, CONTACT + .15) * (1 - smooth(t, YIELD_END, YIELD_END + .6));
         for (const d of dots) { d.scale.setScalar(Math.max(.0001, dk)); d.children[0].scale.setScalar(1 + .2 * Math.sin(t * 8)); }
-        if (!lit && t >= QUOTE) { lit = true; gateDone(badge); }
+        if (!lit && t >= LANDED) { lit = true; gateDone(badge); }
       });
       (window as unknown as { __p06?: unknown }).__p06 = { p, tw, trails };
       c.exit(() => { delete (window as unknown as { __p06?: unknown }).__p06; });
