@@ -1,0 +1,25 @@
+/* P7 第三关 · 触觉 (src/deck/model/p07.ts) */
+.m-p07 .src em { font-style: normal }
+.m-p07 .p7-line { display: flex; gap: 18px; align-items: baseline; margin: 4px 0 }
+.m-p07 .p7-line b { min-width: 92px; font: 600 21px var(--num); color: var(--ink) }
+
+/* "camera footage" framing: corner marks, CAM id, timecode, faint scanlines and vignette (no claims) */
+.p7-cam { position: absolute; left: 760px; top: 168px; right: 120px; bottom: 150px; opacity: 0; transition: opacity .6s ease;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .035) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .10) 100%) }
+.p7-cam.on { opacity: 1 }
+.p7-cam i { position: absolute; width: 46px; height: 46px; border: 0 solid var(--ink2) }
+.p7-cam .tl { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px }
+.p7-cam .tr { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px }
+.p7-cam .bl { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px }
+.p7-cam .br { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px }
+.p7-cam span { position: absolute; font: 500 15px var(--mono); letter-spacing: .12em; color: var(--ink2) }
+.p7-cam .id { left: 64px; top: 16px; display: flex; align-items: center; gap: 10px }
+.p7-cam .id b { width: 10px; height: 10px; border-radius: 50%; background: var(--ink2); animation: p7blink 1.2s steps(2, jump-none) infinite }
+.p7-cam .tc { right: 64px; bottom: 16px }
+@keyframes p7blink { 0% { opacity: 1 } 100% { opacity: .15 } }
+
+/* small 3D labels */
+.label.p7-note .in { left: -60px; top: 18px; font: 500 17px var(--cn); color: var(--ink);
+  background: rgba(255, 255, 255, .82); padding: 3px 8px; border-left: 2px solid var(--ink) }
+.label.p7-tl .in { right: 10px; top: -11px; font: 500 14px var(--cn); color: var(--ink2); transition: opacity .6s }

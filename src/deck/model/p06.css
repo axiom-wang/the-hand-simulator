@@ -1,0 +1,4 @@
+/* P6 第二关 · 仿真迁移 (src/deck/model/p06.ts) */
+.m-p06 .src em { font-style: normal }
+.m6swap { position: relative; height: 92px; margin-top: 6px }
+.m6swap > p { position: absolute; left: 0; top: 0; right: -120px; margin: 0 }

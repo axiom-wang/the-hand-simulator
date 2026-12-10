@@ -2,9 +2,14 @@ import './deck.css';
 import * as T from 'three';
 import { Stage, W, H, MODELS, type Model } from './engine';
 import { type Ctx, type Competitors, type Contact } from './pages';
-import { pages, chapterIndex, variantQuery, deckTitle, prepare } from './deck-set';
+import { pages, chapterIndex, variantQuery, deckTitle, prepare, variant } from './deck-set';
 import { renderAppendix, appendixTabs } from './appendix';
+import { renderModelAppendix, modelTabs } from './model/appendix';
 import { presenter } from './presenter';
+
+/** Appendix (A key) of this variant: renderer and number of tabs. */
+const appendixSet: { render: (c: Competitors, tab: number) => string; tabs: number } =
+  variant === 'model' ? { render: renderModelAppendix, tabs: modelTabs.length } : { render: renderAppendix, tabs: appendixTabs };
 
 const params = new URLSearchParams(location.search);
 if (params.has('presenter')) {
@@ -161,7 +166,7 @@ async function boot() {
   // ── appendix (A) ──
   const appendix = $('.appendix');
   let tab = 0;
-  function renderTab() { appendix.innerHTML = renderAppendix(comp, tab); }
+  function renderTab() { appendix.innerHTML = appendixSet.render(comp, tab); }
   function toggleAppendix() { appendix.hidden = !appendix.hidden; if (!appendix.hidden) renderTab(); }
 
   function toast(msg: string) {
@@ -174,9 +179,9 @@ async function boot() {
     const k = e.key;
     if (!appendix.hidden) {
       if (k === 'a' || k === 'A' || k === 'Escape') toggleAppendix();
-      else if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { tab = (tab + 1) % appendixTabs; renderTab(); }
-      else if (k === 'ArrowLeft' || k === 'PageUp') { tab = (tab + appendixTabs - 1) % appendixTabs; renderTab(); }
-      else if (/^[1-9]$/.test(k) && Number(k) <= appendixTabs) { tab = Number(k) - 1; renderTab(); }
+      else if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { tab = (tab + 1) % appendixSet.tabs; renderTab(); }
+      else if (k === 'ArrowLeft' || k === 'PageUp') { tab = (tab + appendixSet.tabs - 1) % appendixSet.tabs; renderTab(); }
+      else if (/^[1-9]$/.test(k) && Number(k) <= appendixSet.tabs) { tab = Number(k) - 1; renderTab(); }
       e.preventDefault(); return;
     }
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') next();

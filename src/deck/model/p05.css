@@ -1,0 +1,4 @@
+/* P5 第一关 · 动作空间 (src/deck/model/p05.ts) */
+.m-p05 .src em { font-style: normal }
+.label.m5tag .in { left: 18px; top: -15px; padding: 4px 10px; font-size: 18px; font-weight: 600; color: var(--ink);
+  background: rgba(255, 255, 255, .88); border-left: 2px solid var(--ink) }
