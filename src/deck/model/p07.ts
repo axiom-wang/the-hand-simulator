@@ -10,6 +10,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Page, Ctx } from '../pages';
 import { ORANGE, ease, smooth, type Actor, type Cam } from '../engine';
+import { ORANGE_30 } from '../../brand/tokens';
 import { gateBadge, gateDone, glowDot, lineMaterial, preloadModelKit, retargetReady, robotHandFrame, segments, setSegments, useHands, whenLoaded } from './kit';
 import './p07.css';
 
@@ -313,7 +314,7 @@ function bridge(c: Ctx, rigs: Rig[], badge: HTMLElement | null) {
   tl.group.position.set(.12, .05, .15); tl.group.rotation.y = CAM_FLEX.az;
   const t0 = c.t;
   // tactile contact colouring (illustrative, from distance to the egg), same rule as the general deck's P6
-  const light = new T.Color(0xffd9c7), hot = new T.Color(ORANGE);
+  const light = new T.Color(ORANGE_30), hot = new T.Color(ORANGE);
   const box = new T.Box3(), p = new T.Vector3(), q = new T.Vector3();
   const touched = new Set<T.MeshStandardMaterial>();
   c.exit(() => { for (const m of touched) m.emissive?.setRGB(0, 0, 0); });

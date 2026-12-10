@@ -10,6 +10,7 @@ import * as T from 'three';
 import type { Page, Ctx } from '../pages';
 import type { Actor } from '../engine';
 import { ORANGE } from '../engine';
+import { FONT_EN } from '../../brand/tokens';
 import {
   GATES, dataBlock, glowDot, gridFloor, lineMaterial, mixPose, overlayGhost, polyline, preloadModelKit, retarget,
   retargetReady, robotHandFrame, useGhosts, useHands, useTwins, whenLoaded, type HumanPose, type Twin,
@@ -48,8 +49,8 @@ function counterTexture() {
     if (n === last) return; last = n;
     g.clearRect(0, 0, 256, 64);
     g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, 0, 256, 64);
-    g.strokeStyle = '#111'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 253, 61);
-    g.fillStyle = '#111'; g.font = '500 40px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.strokeStyle = '#161616'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 253, 61);
+    g.fillStyle = '#161616'; g.font = `500 40px ${FONT_EN}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(String(n).padStart(7, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ','), 128, 34);
     tex.needsUpdate = true;
   };

@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Actor } from '../engine';
 import type { Ctx } from '../pages';
+import { FONT_CN, FONT_EN } from '../../brand/tokens';
 
 // ───────────────────────── props ─────────────────────────
 
@@ -299,8 +300,8 @@ const _w = new T.Matrix4();
 
 // ───────────────────────── hall floor ─────────────────────────
 
-const floorMat = new T.MeshStandardMaterial({ color: 0xe3e2de, roughness: .9, metalness: 0 });
-const laneMat = new T.LineBasicMaterial({ color: 0xb9b8b3, transparent: true, opacity: .7 });
+const floorMat = new T.MeshStandardMaterial({ color: 0xe4e4e4, roughness: .9, metalness: 0 });
+const laneMat = new T.LineBasicMaterial({ color: 0xb8b8b8, transparent: true, opacity: .7 });
 /** Light-grey hall platform (w × d metres, min corner at x0/z0) with thin lane lines between rows. */
 export function hallFloor(x0: number, z0: number, w: number, d: number, lanesZ: number[] = []) {
   const g = new T.Group(); g.name = 'hallFloor';
@@ -319,9 +320,10 @@ export function hallFloor(x0: number, z0: number, w: number, d: number, lanesZ: 
 
 // ───────────────────────── canvas text panels ─────────────────────────
 
-export const CN = '"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif';
-export const MONO = '"IBM Plex Mono",ui-monospace,monospace';
-export const NUM = '"IBM Plex Sans","Helvetica Neue",Arial,sans-serif';
+// Brand fonts (曦诺 VI V2.0): Noto Sans SC / Altone. The brand has no monospace: labels use Altone.
+export const CN = FONT_CN;
+export const MONO = FONT_EN;
+export const NUM = FONT_EN;
 export type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void;
 /**
  * A flat panel (w × h metres) showing a canvas drawing; `redraw(draw)` repaints it.
@@ -351,15 +353,15 @@ export function drawScoreboard(left: string, right: string): Draw {
   return (g, w, h) => {
     const u = h / 100;
     g.fillStyle = 'rgba(255,255,255,.94)'; roundRect(g, 0, 0, w, h, 3 * u); g.fill();
-    g.strokeStyle = '#111'; g.lineWidth = .6 * u; roundRect(g, .3 * u, .3 * u, w - .6 * u, h - .6 * u, 3 * u); g.stroke();
-    g.fillStyle = '#111'; g.fillRect(0, 0, w, 15 * u);
+    g.strokeStyle = '#161616'; g.lineWidth = .6 * u; roundRect(g, .3 * u, .3 * u, w - .6 * u, h - .6 * u, 3 * u); g.stroke();
+    g.fillStyle = '#161616'; g.fillRect(0, 0, w, 15 * u);
     g.fillStyle = '#fff'; g.font = `600 ${8 * u}px ${CN}`; g.textBaseline = 'middle'; g.textAlign = 'center';
     g.fillText('您的基准', w / 2, 7.8 * u);
-    g.strokeStyle = '#cfcdc7'; g.lineWidth = .5 * u; g.beginPath(); g.moveTo(w / 2, 22 * u); g.lineTo(w / 2, 92 * u); g.stroke();
+    g.strokeStyle = '#dcdcdc'; g.lineWidth = .5 * u; g.beginPath(); g.moveTo(w / 2, 22 * u); g.lineTo(w / 2, 92 * u); g.stroke();
     for (const [k, label] of [left, right].entries()) {
       const x = w * (k ? .75 : .25);
-      g.fillStyle = '#55544f'; g.font = `500 ${7 * u}px ${CN}`; g.fillText(label, x, 26 * u);
-      g.fillStyle = '#111'; g.font = `300 ${52 * u}px ${NUM}`; g.fillText('?', x, 64 * u);
+      g.fillStyle = '#5c5c5c'; g.font = `500 ${7 * u}px ${CN}`; g.fillText(label, x, 26 * u);
+      g.fillStyle = '#161616'; g.font = `300 ${52 * u}px ${NUM}`; g.fillText('?', x, 64 * u);
     }
   };
 }

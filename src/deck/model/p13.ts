@@ -35,7 +35,7 @@ const POINTING = { TH5: 1.05, TH3: .62, TH1: .55, FF4: .04, FF2: .06, FF1: .05, 
 const ringGeo = new T.RingGeometry(.93, 1, 96);
 
 export const p13: Page = {
-  id: 'm-p13', chapter: '0', title: '结尾 · 人把经验交到机器手里',
+  id: 'm-p13', chapter: '0', title: '结尾 · 人把经验交到机器手里', theme: 'brand',
   notes: '指尖相触时不说话，等橙色光圈散开、三款产品同台。\n然后一句："您的模型，我们的手。"\n收在下一步：先给评测样机，在您的平台上用您的基准对测；数据和模型，我们愿意一起做。最后一行背书：杭州新八骏里唯一的具身智能企业；今年参加了 ICRA、IROS、WAIC、WRC。',
   html: c => `<div class="m13-veil"></div>
     <div class="col m13-end">

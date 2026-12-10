@@ -27,7 +27,7 @@ const SHAKE: Record<string, number> = {
 };
 
 export const p13: Page = {
-  id: 'i13', chapter: '0', title: '合作 · 从一次握手开始',
+  id: 'i13', chapter: '0', title: '合作 · 从一次握手开始', theme: 'brand',
   notes: '镜头从一排工位升到俯瞰，地坪线连成一张网，然后画面淡回白棚，Flex 2 转过来掌心朝侧、向您伸出手。\n收尾："第一步很小：先选一个工位，我们一起去现场看，评估之后给您结论。"\n背书一行：杭州新八骏，其中唯一的具身智能企业；2026 年参加 ICRA、IROS、WAIC、WRC 等展会。',
   html: c => `<div class="col">
       <p class="kicker"><i></i>13<span>/</span>合作</p>

@@ -7,7 +7,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Page } from '../pages';
-import { type Actor, type Cam, ease, smooth } from '../engine';
+import { type Actor, type Cam, ORANGE, ease, smooth } from '../engine';
 import './p04.css';
 
 type V3 = [number, number, number];
@@ -54,7 +54,7 @@ function cloneCores(f: Actor) {
     g.traverse(o => {
       if (!(o instanceof T.Mesh)) return;
       const m = o.material as T.MeshStandardMaterial;
-      if (m.color?.getHex() === 0xff5a1f) o.material = NEUTRAL;
+      if (m.color?.getHex() === ORANGE) o.material = NEUTRAL;
       o.castShadow = true;
     });
     g.visible = false; g.scale.setScalar(.0001);

@@ -17,7 +17,9 @@ void preloadModelKit();
 // timeline (seconds after the assets are ready, normally = after enter)
 const CYCLE: [number, string][] = [[0, 'twist_cap'], [3.4, 'thumb_little_pinch'], [6.1, 'cylinder_wrap'], [9.9, 'relaxed']];
 const T_FIRST = .5, T_LOOP = 13.2, LOOP = 11.4;
-const SLIDE_IN: [number, number] = [1.3, 2.9], SIDE = .17, MERGE: [number, number] = [5.1, 6.6];
+// SLIDE_FROM: just past the right edge of the frame (holder ≈ 1.45 NDC). It used to be 3.5 m, ~10 screen
+// widths out, so Prima 1 shot across the frame in a fraction of a second.
+const SLIDE_IN: [number, number] = [1.3, 2.9], SLIDE_FROM = .48, SIDE = .17, MERGE: [number, number] = [5.1, 6.6];
 const LINES: [number, number] = [3.7, 5.6];
 const WRAP_SQUEEZE = T_FIRST + 6.1 + 2.05; // cylinder_wrap squeezes 2.05 s in
 const PALM_IN = WRAP_SQUEEZE - 1.5, ARCH_ON = WRAP_SQUEEZE - .25, PALM_OUT = WRAP_SQUEEZE + 2.8;
@@ -46,7 +48,8 @@ export const p05: Page = {
   enter(c) {
     const p = c.a.prima1;
     const badge = gateBadge(c, 1);
-    c.cast({}, 1);
+    // clear the stage at once: a 1 s exit tween slid P4's Flex 2 / Synca across the new camera view
+    c.cast({}, 0);
     c.look({ target: [0, .11, 0], az: .9, el: .14, dist: .62, shift: 300 }, 1.4);
 
     whenLoaded(c, [retargetReady('prima1') ? true : undefined], () => preloadModelKit().then(() => [true]), () =>
@@ -111,7 +114,7 @@ export const p05: Page = {
         p.rig.control.setPose(res.targets);
         Object.assign(p.rig.control.values, p.rig.control.targets); p.rig.control.update(0);
         // slide in from the right, stand beside the ghost, then onto it
-        const s = t < SLIDE_IN[0] ? 3.5 : t < MERGE[0] ? T.MathUtils.lerp(3.5, SIDE, ease(smooth(t, ...SLIDE_IN))) : SIDE * (1 - ease(smooth(t, ...MERGE)));
+        const s = t < SLIDE_IN[0] ? SLIDE_FROM : t < MERGE[0] ? T.MathUtils.lerp(SLIDE_FROM, SIDE, ease(smooth(t, ...SLIDE_IN))) : SIDE * (1 - ease(smooth(t, ...MERGE)));
         p.holder.visible = t >= SLIDE_IN[0];
         off.copy(right).multiplyScalar(s);
         p.holder.position.copy(off);

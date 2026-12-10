@@ -11,5 +11,5 @@
 .gates .done { color: var(--ink2) }
 .gates .done i { background: var(--ink); border-color: var(--ink) }
 .gates .now { color: var(--ink); font-weight: 600 }
-.gates .now i { width: 12px; height: 12px; border: 2px solid var(--ink); box-shadow: 0 0 0 4px rgba(17, 17, 17, .08) }
-.gates .now.lit i { background: var(--ink) }
+.gates .now i { width: 12px; height: 12px; border: 2px solid var(--accent); box-shadow: 0 0 0 4px rgba(28, 117, 247, .14) }
+.gates .now.lit i { background: var(--accent) }

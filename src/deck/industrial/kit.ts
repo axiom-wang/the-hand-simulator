@@ -9,14 +9,14 @@ import { asset } from './assets';
 // ── materials ──
 const std = (color: number, roughness = .6, metalness = .05) => new T.MeshStandardMaterial({ color, roughness, metalness });
 export const MAT = {
-  white: std(0xeeede9, .55),
-  paper: std(0xf6f5f2, .7),
-  light: std(0xd9d7d2, .6),
+  white: std(0xeeeeee, .55),
+  paper: std(0xf7f7f7, .7),
+  light: std(0xd9d9d9, .6),
   wood: std(0xcdb89a, .7),
   steel: std(0xb9bab7, .38, .55),
   graphite: std(0x3a3c40, .45, .3),
-  belt: std(0x8e8d89, .8),
-  slat: std(0xa8a7a2, .7),
+  belt: std(0x8e8e8e, .8),
+  slat: std(0xa8a8a8, .7),
 };
 export const WORK_MATS = [MAT.light, MAT.wood, MAT.white];
 
@@ -160,7 +160,7 @@ export function ghostOf(root: T.Object3D, mat: T.Material) {
 }
 
 // ── wireframe treatment for "not yet" scenes ──
-export const WIRE = new T.LineBasicMaterial({ color: 0x8f8e89, transparent: true, opacity: .85 });
+export const WIRE = new T.LineBasicMaterial({ color: 0x8f8f8f, transparent: true, opacity: .85 });
 /** Replace every mesh under `o` with its edge lines (keeps transforms). */
 export function wireframe(o: T.Object3D, angle = 25) {
   const meshes: T.Mesh[] = [];

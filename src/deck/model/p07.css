@@ -13,7 +13,7 @@
 .p7-cam .tr { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px }
 .p7-cam .bl { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px }
 .p7-cam .br { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px }
-.p7-cam span { position: absolute; font: 500 15px var(--mono); letter-spacing: .12em; color: var(--ink2) }
+.p7-cam span { position: absolute; font: 500 15px var(--mono); letter-spacing: .06em; color: var(--ink2) }
 .p7-cam .id { left: 64px; top: 16px; display: flex; align-items: center; gap: 10px }
 .p7-cam .id b { width: 10px; height: 10px; border-radius: 50%; background: var(--ink2); animation: p7blink 1.2s steps(2, jump-none) infinite }
 .p7-cam .tc { right: 64px; bottom: 16px }

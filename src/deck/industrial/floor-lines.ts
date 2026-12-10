@@ -1,11 +1,11 @@
-// Production floor lines of the industrial deck: light-grey (and a little orange)
+// Production floor lines of the industrial deck: light-grey (and a little 脉冲蓝 — structure, not force)
 // floor markings that spread out from under the hand in P1 like ink and stay on
 // the stage until P12 (persist.ts). One persistent object, one call per page:
 //
 //   const fl = floorLines(c);            // in a page's enter(): claims the object (it stays)
 //   fl.setReveal(1);                     // 0..1: ink radius from the origin, 1 = everything shown
 //   fl.setNet(0..1);                     // faint net over the whole floor (P13 top view)
-//   fl.highlight('slots', 1);            // part: 'lane' | 'ring' | 'slots' | 'net', amount 0..1 → orange
+//   fl.highlight('slots', 1);            // part: 'lane' | 'ring' | 'slots' | 'net', amount 0..1 → brand blue
 //   fl.highlightSlot(2, 1);              // one slot bracket
 //   fl.slotX(k)                          // world x of slot k (the station row runs along +x, z = 0)
 //
@@ -16,10 +16,10 @@
 // Layout (metres, floor y = 0): a main lane along +x (edges at z = ±LANE_HALF, dashed
 // centre line); SLOTS station slots on it, pitch SLOT_PITCH, slot 0 centred on the
 // work station (SLOT_X0 = 0: the station group sits at the origin, its footprint is about
-// 1.0 m wide, x −.51….51); an outer ring with cross aisles; orange flow chevrons.
+// 1.0 m wide, x −.51….51); an outer ring with cross aisles; blue flow chevrons.
 import * as T from 'three';
 import type { Ctx } from '../pages';
-import { ORANGE } from '../engine';
+import { PULSE } from '../../brand/tokens';
 import { keep } from './persist';
 
 export const SLOT_X0 = 0;
@@ -40,7 +40,7 @@ export interface FloorLines {
   slotX(k: number): number;
 }
 
-const GREY = new T.Color(0xa6a5a0), ORG = new T.Color(ORANGE);
+const GREY = new T.Color(0xa6a6a6), ORG = new T.Color(PULSE);
 const Y = .0025;
 
 // ── geometry: flat ribbons ──
@@ -96,14 +96,14 @@ function build() {
   ring.poly([[RX0, -RZ], [RX1, -RZ], [RX1, RZ], [RX0, RZ]], .03, true);
   for (const x of [-3.2, 3.8, 9.4]) { ring.seg(x, LANE_HALF, x, RZ, .03); ring.seg(x, -LANE_HALF, x, -RZ, .03); }
   group.add(part('ring', ring, GREY, .8));
-  // faint orange flow chevrons in the aisles
+  // faint blue flow chevrons in the aisles
   const chev = new Ribbons();
   for (const z of [-1.95, 1.95]) for (const x of [2.2, 5.6, 8.8]) {
     chev.seg(x - .11, z - .11, x, z, .028); chev.seg(x - .11, z + .11, x, z, .028);
     chev.seg(x + .11, z - .11, x + .22, z, .028); chev.seg(x + .11, z + .11, x + .22, z, .028);
   }
   group.add(part('accent', chev, ORG, .9));
-  // station slots: four corner brackets each, slot 0 orange by default
+  // station slots: four corner brackets each, slot 0 blue by default
   for (let k = 0; k < SLOTS; k++) {
     const r = new Ribbons(), h = .66, a = .22, cx = slotX(k);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {

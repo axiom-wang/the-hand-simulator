@@ -54,8 +54,13 @@ process writes them and the extension. Encrypted source files can't be read by t
 
 ## Visual and content rules (from the design doc — non-negotiable)
 
-- Bright white studio stage (shared with the general deck). One accent only: **signal orange #FF5A1F = force / touch /
-  contact**. Never orange small text. Mapping lines, trajectories: near-black thin lines.
+- Brand: 曦诺 VI 规范手册 V2.0 (tokens in `src/brand/tokens.ts` + `src/brand/brand.css`, logo in `src/brand/logo.ts`).
+  Stage is 微白 #FAFAFA → 浅银 #E8E8E8 (shared with the general deck). UI accents (kicker bar, big number, selected
+  states) are **脉冲蓝 #1C75F7** (`--accent`). **Brand orange #FE5000 (`ORANGE` / `--force`) = force / touch / contact
+  only**, never decoration, never orange small text. Mapping lines, trajectories: near-black thin lines (#161616).
+- Type: Noto Sans SC (Chinese) + Altone Variable (Latin, numbers, labels; `--en` / `FONT_EN`). No monospace except code.
+  No wide letter-spacing (≤ .06em). Fonts are subset by `tools/deck/build-fonts.ts`: re-run it after adding copy.
+- Cover and closing pages set `theme: 'brand'` (智核蓝 → 脉冲蓝 → 微白 gradient, white type and logo).
 - Four visual elements: **人手虚影** (translucent warm-white human hand + skeleton lines), **线框孪生** (grey wireframe hand
   on a grid floor = simulation), **信号橙** (force / tactile), **数据带** (per-frame translucent slices along a time axis,
   foldable into a data block).

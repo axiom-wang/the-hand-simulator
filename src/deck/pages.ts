@@ -3,6 +3,8 @@
 // that is only illustrative is labelled 示意 on the page.
 import * as T from 'three';
 import { type Actor, type Model, type Stage, type Cam, ORANGE, smooth, ease } from './engine';
+import { logoSvg } from '../brand/logo';
+import { ORANGE_30 } from '../brand/tokens';
 
 export interface Competitors {
   footnote: string; columns: { id: string; name: string; maker: string; ours?: boolean }[];
@@ -41,6 +43,8 @@ export interface Page {
   beats?: number;
   /** Text keeps revealing until this many seconds after textStart; → completes it first. */
   revealEnd?: number;
+  /** Brand theme (cover / closing): 智核蓝→脉冲蓝 gradient behind the stage, white type and logo. */
+  theme?: 'brand';
   html(ctx: Ctx): string;
   enter(ctx: Ctx): void;
   beat?(ctx: Ctx, n: number): void;
@@ -84,13 +88,13 @@ const LINEUP_PLACES = { flex2: { pos: [-.52, 0, .3] as [number, number, number] 
 export const pages: Page[] = [
   // ───────────────────────── P1 开场 ─────────────────────────
   {
-    id: 'p1', chapter: '1', title: '开场 · 品牌主张',
+    id: 'p1', chapter: '1', title: '开场 · 品牌主张', theme: 'brand',
     notes: '不说话，等三行品牌主张出完再开口。第一行出现时指尖亮起橙色：之后整场橙色都代表力和感知。',
     html: () => `<div class="col center-left opening">
       <p class="claim" data-at="0">执灵巧之手</p>
       <p class="claim" data-at=".8">入生产之精微</p>
       <p class="claim" data-at="1.6">平生活之繁杂</p>
-      <div class="logo" data-at="2.8"><b>XYNOVA</b><span>曦诺未来</span></div></div>`,
+      <div class="logo" data-at="2.8">${logoSvg()}</div></div>`,
     enter(c) {
       const f = c.a.flex2;
       c.cast({ flex2: HAND() }, 0);
@@ -242,7 +246,7 @@ export const pages: Page[] = [
       c.at(5.8, () => { f.patch({ heat: true }); });
       c.at(7.6, () => { f.patch({ sensors: 'none' }); f.play(['grasp_egg'], null); c.look({ target: [0, .26, .02], az: 1.1, el: .2, dist: .8, shift: 300 }, 1.6); });
       // Contact brightness: illustrative, from distance to the egg surface.
-      const light = new T.Color(0xffd9c7), hot = new T.Color(ORANGE);
+      const light = new T.Color(ORANGE_30), hot = new T.Color(ORANGE);
       const box = new T.Box3(), p = new T.Vector3(), q = new T.Vector3();
       c.every(() => {
         if (!f.state.heat) return;
@@ -515,7 +519,7 @@ mujoco.mj_step(model, data)</pre><p class="pf">示意代码，接口以 SDK 文�
   },
   // ───────────────────────── P14 下一步 ─────────────────────────
   {
-    id: 'p14', chapter: '0', title: '下一步',
+    id: 'p14', chapter: '0', title: '下一步', theme: 'brand',
     notes: '合作四步：需求沟通 → 演示 → 签 NDA 拿 SDK、图纸和法兰对接图 → 样机试用或整套方案落地。最后一行背书：杭州新八骏里唯一的具身智能企业；今年参加了 ICRA、IROS、WAIC、WRC。',
     html: c => `<div class="col">
       ${kicker('14', '下一步')}
