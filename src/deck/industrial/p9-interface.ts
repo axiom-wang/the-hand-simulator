@@ -13,7 +13,7 @@ import { MAT, box, shadows, sstep } from './kit';
 import { asset } from './assets';
 import { keep } from './persist';
 import { keepStation, type Station } from './station';
-import { showLayout } from './station-sort';
+import { liftedPose, showLayout } from './station-sort';
 import { setPose, stationPose } from './p8-station';
 import './station-ui.css';
 
@@ -222,7 +222,7 @@ function build(c: Ctx) {
   const dots = Array.from({ length: TRAIN * 2 }, (_, i) => c.add(glowDot(i < TRAIN ? .009 : .007)));
 
   // ── camera ──
-  c.look({ target: [.02, .78, .05], az: .2, el: .26, dist: 4.3, shift: 270 }, 1.8);
+  c.look({ target: [.02, .8, .05], az: .2, el: .26, dist: 4.3, shift: 270 }, 1.8);
   c.textStart = .6;
 
   let gi = -1;
@@ -245,11 +245,9 @@ function build(c: Ctx) {
     // Arm: settle into the working pose, then hold it; the hand blends between gestures.
     const w = sstep(t, 0, .9);
     if (handT < 1) handT = Math.min(1, handT + dt / .45);
-    const pose: Record<string, number> = {};
-    for (const k of Object.keys(armPose)) {
-      const target = k in hand ? T.MathUtils.lerp(handFrom[k] ?? hand[k], hand[k], sstep(handT, 0, 1)) : armPose[k];
-      pose[k] = T.MathUtils.lerp(from[k] ?? target, target, w);
-    }
+    const target: Record<string, number> = {};
+    for (const k of Object.keys(armPose)) target[k] = k in hand ? T.MathUtils.lerp(handFrom[k] ?? hand[k], hand[k], sstep(handT, 0, 1)) : armPose[k];
+    const pose = liftedPose(s.rig, from, target, w);
     setPose(s, pose);
     s.holder.updateMatrixWorld(true);
     // Twin copies the real joints.

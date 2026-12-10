@@ -4,7 +4,6 @@
 import './industrial.css';
 import { pages as general, type Page } from '../pages';
 import { persistent } from './persist';
-import { stub } from './stub';
 import { p2 } from './p2-line';
 import { p3 } from './p3-ring';
 import { p4 } from './p4-factory';
@@ -17,6 +16,7 @@ import { p8 } from './p8-station';
 import { p9 } from './p9-interface';
 import { p10 } from './p10-showroom';
 import { p7 } from './p7-sense';
+import { p6 } from './p6-load';
 
 export { prepareIndustrial } from './assets';
 
@@ -26,7 +26,7 @@ export const industrialPages: Page[] = [
   p3,
   p4,
   p5,
-  stub('i6', '6', '06', '性能', '手轻、扛得住、用得久'),
+  p6,
   p7,
   p8,
   p9,

@@ -26,7 +26,7 @@ const PLINTH = .74;
 const FLOOR_R = 2.7, RING_R = 2.25, RING_Y = 2.15;
 /** Where visitors stop (x, z); each faces the station. */
 // Behind and beside the station, clear of the lines of sight to the station and the turntables.
-const SPOTS: [number, number][] = [[-1.65, -.85], [-.45, -1.6], [.7, -1.5], [1.6, -.95], [2.25, .1]];
+const SPOTS: [number, number][] = [[-1.65, -.85], [-.45, -1.6], [.7, -1.5], [-1.0, -1.9], [.15, -2.05]];
 
 export const p10: Page = {
   id: 'i10', chapter: '', title: '一套设备，三种用途', beats: 2,
@@ -75,7 +75,7 @@ function build(c: Ctx) {
   cab.rise(1); cab.lay(1);
   c.cast({ synca: { pos: st.syncaPos.toArray() as V3, yaw: st.syncaYaw } }, 0);
   s.set({});
-  const sorter = runSort(c, st, s, .2, .9);
+  const sorter = runSort(c, st, s, 0, .9);
   if (!sorter) { s.frozen = false; s.play([], { name: 'workspace_sweep', rate: .5 }); }
   const lis = [...c.layer.querySelectorAll<HTMLElement>('.uses li')];
   const mark = (n: number) => lis.forEach((li, i) => { li.classList.toggle('on', i === n); li.classList.toggle('done', i < n); });

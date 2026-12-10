@@ -91,8 +91,8 @@ function build(c: Ctx) {
 
   // From wherever P7 left the camera, out to the whole station.
   c.look({ target: [0, .7, .25], az: .38, el: .3, dist: 3.7, shift: 330 }, 2.4);
-  c.at(2.4, () => c.look({ target: [0, .76, .2], az: .32, el: .3, dist: 3.3, shift: 330 }, 3));
-  c.at(9.6, () => c.look({ target: [-.02, .8, .24], az: .26, el: .42, dist: 2.35, shift: 300 }, 2.4));
+  c.at(2.4, () => c.look({ target: [0, .8, .2], az: .32, el: .3, dist: 3.3, shift: 330 }, 3));
+  c.at(9.6, () => c.look({ target: [-.02, .86, .24], az: .26, el: .42, dist: 2.3, shift: 300 }, 2.4));
   c.textStart = .8;
 
   // Flex 2 onto the arm flange.

@@ -162,6 +162,23 @@ class Parts:
             b.faces.new((ol[j], ol[i], il[i], il[j]))
         self._merge(b, key)
 
+    def ring_var(self, key, outer, inner, y0, heights):
+        """Like ring(), but each point index i has its own top height heights[i] (same index on outer and inner)."""
+        b = bmesh.new()
+        n = len(outer)
+        assert len(inner) == n == len(heights)
+        ol = [b.verts.new(bco(x, y0, z)) for x, z in outer]
+        oh = [b.verts.new(bco(x, h, z)) for (x, z), h in zip(outer, heights)]
+        il = [b.verts.new(bco(x, y0, z)) for x, z in inner]
+        ih = [b.verts.new(bco(x, h, z)) for (x, z), h in zip(inner, heights)]
+        for i in range(n):
+            j = (i + 1) % n
+            b.faces.new((ol[i], ol[j], oh[j], oh[i]))
+            b.faces.new((il[j], il[i], ih[i], ih[j]))
+            b.faces.new((oh[i], oh[j], ih[j], ih[i]))
+            b.faces.new((ol[j], ol[i], il[i], il[j]))
+        self._merge(b, key)
+
     def make(self, name, origin=(0., 0., 0.), parent=None):
         """Turn the collected shells into an object. Vertices are shifted so the object origin sits at `origin`
         (glTF coordinates, in the parent's frame; parents must be unrotated)."""

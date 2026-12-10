@@ -1,4 +1,13 @@
 {
+  "gltfValidator": {
+    "date": "2026-12-10",
+    "tool": "Khronos glTF Validator (npm gltf-validator), validateBytes",
+    "results": {
+      "workpieces.glb": [0, 0], "bins.glb": [0, 0], "workbench.glb": [0, 0], "cabinet.glb": [0, 0], "factory.glb": [0, 0],
+      "fixtures.glb": [0, 0], "machine.glb": [0, 0], "visitors.glb": [0, 0], "lab.glb": [0, 0], "stations.glb": [0, 0]
+    },
+    "note": "[errors, warnings] per file"
+  },
   "workpieces": {
     "wp_block": {
       "triangles": 108,
@@ -386,5 +395,199 @@
       "poses": 40,
       "maxLinkPositionErrorM": 9.336800003631462e-08
     }
+  },
+  "synca-industrial": {
+    "contact": {
+      "bin_sort_wp_block": {
+        "choice": "wp_block:C90:power",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.383,
+          "FF": 0.38,
+          "MF": 0.38,
+          "RF": 0.38,
+          "LF": 15.71,
+          "PALM": 2.736
+        },
+        "supportHeightMm": 70.61,
+        "maxPenetrationMm": 0.0001,
+        "at": 3.8,
+        "link": "workpiece~place_post0",
+        "frames": 361
+      },
+      "bin_sort_wp_cylinder": {
+        "choice": "wp_cylinder:C0:power",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.384,
+          "FF": 0.381,
+          "MF": 0.38,
+          "RF": 2.972,
+          "LF": 1000.0,
+          "PALM": 4.861
+        },
+        "supportHeightMm": 67.84,
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 361
+      },
+      "bin_sort_wp_lbracket": {
+        "choice": "wp_lbracket:C90:oppose",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.38,
+          "FF": 0.38,
+          "MF": 0.383,
+          "RF": 0.38,
+          "LF": 10.599,
+          "PALM": 0.415
+        },
+        "supportHeightMm": 86.61,
+        "maxPenetrationMm": 0.0025,
+        "at": 1.4,
+        "link": "workpiece~pick_post0",
+        "frames": 361
+      },
+      "bin_sort_wp_rod": {
+        "choice": "wp_rod:C0:power",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.38,
+          "FF": 0.381,
+          "MF": 0.38,
+          "RF": 21.099,
+          "LF": 33.681,
+          "PALM": 4.902
+        },
+        "supportHeightMm": 91.38,
+        "maxPenetrationMm": 0.0008,
+        "at": 6.0,
+        "link": "workpiece~place_post0",
+        "frames": 361
+      },
+      "bin_sort_wp_plate": {
+        "choice": "wp_plate:C90:power",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.385,
+          "FF": 0.38,
+          "MF": 0.38,
+          "RF": 0.38,
+          "LF": 9.863,
+          "PALM": 0.429
+        },
+        "supportHeightMm": 100.48,
+        "maxPenetrationMm": 0.005,
+        "at": 3.8,
+        "link": "workpiece~place_post0",
+        "frames": 361
+      },
+      "bin_sort_wp_pouch": {
+        "choice": "wp_pouch:C0:power",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.385,
+          "FF": 0.38,
+          "MF": 0.38,
+          "RF": 0.38,
+          "LF": 12.911,
+          "PALM": 0.386
+        },
+        "supportHeightMm": 96.98,
+        "maxPenetrationMm": 0.0,
+        "at": null,
+        "link": null,
+        "frames": 361
+      },
+      "bin_sort_wp_box": {
+        "choice": "wp_box:C0:power",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.382,
+          "FF": 0.381,
+          "MF": 0.381,
+          "RF": 2.933,
+          "LF": 22.92,
+          "PALM": 5.147
+        },
+        "supportHeightMm": 83.5,
+        "maxPenetrationMm": 0.0015,
+        "at": 6.0,
+        "link": "workpiece~place_post0",
+        "frames": 361
+      },
+      "bin_sort_wp_ring": {
+        "choice": "wp_ring:C0:power",
+        "fingersInContact": [
+          "TH",
+          "FF",
+          "MF",
+          "RF"
+        ],
+        "clearanceAtHoldMm": {
+          "TH": 0.386,
+          "FF": 0.38,
+          "MF": 0.381,
+          "RF": 0.381,
+          "LF": 13.7,
+          "PALM": 0.393
+        },
+        "supportHeightMm": 100.35,
+        "maxPenetrationMm": 0.0048,
+        "at": 0.0,
+        "link": "workpiece~pick_post0",
+        "frames": 361
+      }
+    },
+    "limits": {
+      "maxLimitExcessRad": 0.0,
+      "withinLimits": true,
+      "mimicJoints": [
+        "R_FF1",
+        "R_LF1",
+        "R_MF1",
+        "R_RF1"
+      ],
+      "mimicStoredInKeys": [],
+      "note": "Keys interpolate between in-limit keys with smoothstep, so every frame stays in limits; mimic joints are derived."
+    },
+    "fk": {
+      "poses": 40,
+      "maxLinkPositionErrorM": 3.327007113140823e-07
+    },
+    "loopSeamless": true
   }
 }

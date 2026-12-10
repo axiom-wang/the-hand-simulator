@@ -2,8 +2,9 @@
 // Each bin_sort_wp_* clip picks at the centre of the left tote and places at the
 // centre of the right one. Three parts take turns: the next part waits in a
 // corner of its tote and slides to the centre while the arm is away; a placed
-// part slides off the centre before the next one comes. Thin parts sit on the
-// clip's `support` box (a riser at the tote centre that resizes per part).
+// part slides off the centre before the next one comes. The part being sorted
+// sits on the clip's `support` posts (one or two, placed where the fingers that
+// wrap under the part never go), standing on the tote floor at its centre.
 // After the three parts have crossed, the arm sorts them back (the clip played in
 // reverse is the same motion the other way round), so production keeps going.
 // Durations are visual rhythm only.
@@ -30,7 +31,7 @@ export function sortParts(rig: StudioRig) { return PREFERRED.filter(w => hasClip
 export const canSort = (rig: StudioRig) => sortParts(rig).length > 0;
 
 /** Centre pose of a part (tote-local) at pick / place, and its support size. Cached per part. */
-interface PartInfo { centre: Record<ToteKey, { p: T.Vector3; q: T.Quaternion }>; support: T.Vector3 | null }
+interface PartInfo { centre: Record<ToteKey, { p: T.Vector3; q: T.Quaternion }>; support: { c: T.Vector3; size: T.Vector3 }[] | null }
 const infoCache = new Map<string, PartInfo>();
 function partInfo(st: Station, rig: StudioRig, wp: string): PartInfo {
   const key = wp + ':' + st.tote.size.join(',');
@@ -50,8 +51,14 @@ function partInfo(st: Station, rig: StudioRig, wp: string): PartInfo {
     const p = new T.Vector3(), q = new T.Quaternion(); m.decompose(p, q, new T.Vector3());
     centre[k] = { p, q };
   });
-  const s = (rig.data.clips[sortClip(wp)] as IndustrialClip).support?.sizeMm;
-  info = { centre, support: s ? new T.Vector3(s[0] / 1000, s[1] / 1000, s[2] / 1000) : null };
+  const posts = (rig.data.clips[sortClip(wp)] as IndustrialClip).support?.posts;
+  info = {
+    centre,
+    support: posts?.length ? posts.slice(0, 2).map(p => ({
+      c: new T.Vector3(p.centerMm[0] / 1000, 0, p.centerMm[1] / 1000),
+      size: new T.Vector3(p.sizeMm[0] / 1000, p.sizeMm[1] / 1000, p.sizeMm[2] / 1000),
+    })) : null,
+  };
   infoCache.set(key, info);
   return info;
 }
@@ -94,8 +101,19 @@ function setRiser(st: Station, rig: StudioRig, k: ToteKey, w: string | null, fro
   const to = riserPose(st, rig, k, w);
   if (from) {
     r.position.lerpVectors(from.p, to.p, u); r.quaternion.slerpQuaternions(from.q, to.q, u); r.scale.lerpVectors(from.s, to.s, u);
+    // The posts switch to the new part's at once; while the group moves between the two part heights,
+    // squash them so they always stand on the tote floor (a taller post would poke through the floor).
+    const h = to.p.y - st.tote.floor;
+    if (w && h > .001) r.scale.y = Math.max(.0001, (r.position.y - st.tote.floor) / h) * to.s.y;
   } else { r.position.copy(to.p); r.quaternion.copy(to.q); r.scale.copy(to.s); }
-  r.visible = r.scale.y > .0008;
+  // Posts in the part's local frame (the group sits at the part's bottom centre; its y scale grows them).
+  const posts = (w ? partInfo(st, rig, w).support : null) ?? [];
+  r.children.forEach((m, i) => {
+    const p = posts[i];
+    m.visible = !!p;
+    if (p) { m.position.copy(p.c); m.scale.copy(p.size); }
+  });
+  r.visible = r.scale.y > .0008 && posts.length > 0;
 }
 function riserPose(st: Station, rig: StudioRig, k: ToteKey, w: string | null) {
   const info = w ? partInfo(st, rig, w) : null;
@@ -106,7 +124,23 @@ function riserPose(st: Station, rig: StudioRig, k: ToteKey, w: string | null) {
     const any = c ?? { p: new T.Vector3(0, st.tote.floor, 0), q: new T.Quaternion() };
     return { p: any.p.clone().setY(st.tote.floor), q: any.q.clone(), s: new T.Vector3(.02, .0001, .02) };
   }
-  return { p: c.p.clone(), q: c.q.clone(), s: s.clone() };
+  return { p: c.p.clone(), q: c.q.clone(), s: new T.Vector3(1, 1, 1) };
+}
+
+/**
+ * Joint-space blend from `from` to `to` (w 0…1) that lifts the hand on the way, using the sort clip's
+ * own lift (pickClosed → lift) as the lifting direction. A straight joint blend that starts low in a
+ * tote (e.g. leaving P8 mid-cycle) would sweep the forearm through the tote wall.
+ */
+export function liftedPose(rig: StudioRig, from: Record<string, number>, to: Record<string, number>, w: number) {
+  const P = sortParts(rig), clip = P.length ? rig.data.clips[sortClip(P[0])] : null;
+  const a = clip ? sample(clip, 1.4) : null, b = clip ? sample(clip, 2.0) : null;
+  const arc = 1.5 * Math.sin(Math.PI * w), pose: Record<string, number> = {};
+  for (const j of Object.keys(to)) {
+    const lift = a && b && /^R_joint\d$/.test(j) ? (b[j] ?? 0) - (a[j] ?? 0) : 0;
+    pose[j] = T.MathUtils.lerp(from[j] ?? to[j], to[j], w) + arc * lift;
+  }
+  return pose;
 }
 
 interface Tween { run(u: number): void; dur: number; t: number; done?: () => void }
@@ -182,8 +216,7 @@ export function runSort(c: Ctx, st: Station, s: Actor, at: number, lead = .8): S
     if (t < lead) {
       // Blend the arm (and hand) from wherever it is to the start pose.
       from ??= { ...rig.control.targets };
-      const w = T.MathUtils.smoothstep(t / lead, 0, 1), pose: Record<string, number> = {};
-      for (const j of Object.keys(startPose)) pose[j] = T.MathUtils.lerp(from[j] ?? startPose[j], startPose[j], w);
+      const pose = liftedPose(rig, from, startPose, T.MathUtils.smoothstep(t / lead, 0, 1));
       rig.control.setPose(pose); Object.assign(rig.control.values, rig.control.targets); rig.control.update(0);
       if (inner.prop) inner.prop.visible = false;
       return;

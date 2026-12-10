@@ -77,5 +77,18 @@
     "meanFps": 60,
     "p95FrameMs": 18,
     "drawCalls": 111
+  },
+  "industrialDeck": {
+    "date": "2026-12-10",
+    "url": "deck.html?v=industrial",
+    "browser": "Chrome (Playwright, headless, ANGLE D3D11), viewport 1920 × 1080, deviceScaleFactor 1, shadows on",
+    "device": "Intel Core Ultra 5 225H laptop, integrated Intel Arc 130T GPU",
+    "method": "tools/deck/peek.mjs with a 6 s requestAnimationFrame sample after 1.5 s of free running; frame rate is capped at 60 by vsync",
+    "results": {
+      "P9 station + cabinet (Synca, workbench, two totes, parts, cabinet, wireframe twin)": { "meanFps": 60, "worstFrameMs": 16.9, "triangles": 860614, "drawCalls": 242 },
+      "P10 showroom (station, visitors, Flex 2, Prima 1 turntables)": { "meanFps": 60, "worstFrameMs": 16.9, "triangles": 1436122, "drawCalls": 338 },
+      "P12 deploy (row of six stations)": { "meanFps": 60, "worstFrameMs": 16.9, "triangles": 2271734, "drawCalls": 708 }
+    },
+    "target": "≥ 55 fps average on an ordinary thin-and-light laptop: met on all three heaviest pages"
   }
 }

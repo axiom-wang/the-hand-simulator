@@ -168,6 +168,42 @@ npm run build
 
 启动生产预览后，可用 `node tools/xynova/preview-check.mjs http://127.0.0.1:4173/xynova.html --headed` 复验四套资源的加载、角度控制、联动、显示切换、源网格、下载和窄屏布局，并采集当前设备的转台帧间隔。
 
+## 工业客户版 PPT 资产（2026-12-10）
+
+工业版网页 PPT 打开方式为 `deck.html?v=industrial`。设计方案和资产需求见销售工作区《工业客户介绍PPT_3D设计方案》《工业客户介绍PPT_3D资产需求》。全部文件放在 [`public/xynova/industrial/`](../../public/xynova/industrial/)。逐个文件的节点、用途和对应页面见 [catalog.json](../../public/xynova/industrial/catalog.json)。页面通过 [`src/deck/industrial/assets.ts`](../../src/deck/industrial/assets.ts) 加载。任何一个文件缺失或读不出来时，页面改用代码生成的占位件，整份 PPT 照常运行。
+
+| 预览 | |
+|---|---|
+| [![厂房](industrial-factory.png)](industrial-factory.png) | [![工位模块](industrial-stations.png)](industrial-stations.png) |
+| [![展厅人形](industrial-visitors.png)](industrial-visitors.png) | [![实验台](industrial-lab.png)](industrial-lab.png) |
+
+**工件与动作（P0）。**
+- **工件。** `workpieces.glb` 含 8 种中性工件，原点在底面中心，每件 96–884 个三角面。每件带凸包碰撞代理 `*_col`，L 形件的代理按两块板分开。
+- **Flex 2。** `flex2-industrial.json` 含两类片段：
+  - `grasp_wp_*` 每种工件一段，算法是逐指合拢到首次接触（间隙 0.38 mm，与第一轮 contact.py 相同）。
+  - `grasp_miss` 和 `grasp_retry` 用圆柱演示空抓再抓。工件位姿随时间给在 `propKeys` 里。
+- **Synca XFS。** `synca-industrial.json` 的 `bin_sort_wp_*` 是从上往下抓取、在两个料盒之间搬运的动作。6 秒一个循环，首尾姿态相同。
+- **料盒和支柱的定法。**
+  - **料盒位置。** 料盒位置按手臂和小臂扫过的空间来定：在离 Synca 0.46–0.54 m、比底座高 0.20–0.44 m 的范围里搜索，料盒底面最终放在比 Synca 底座高 0.20 m 处。
+  - **料盒形状。** 料盒做成斜口零件盒，每面墙取不被扫到的最大高度，写在 `bins.tote.wallHeightMm` 里。
+  - **支柱。** 手指会绕到部分工件下面，所以支柱的位置是在工件底面网格中找出整个合拢过程都不被经过的空位，写在每段的 `support.posts` 里。
+- **工作台。** 工作台按全部分料片段的扫掠空间生成：Synca 装在下层台面上，每个料盒各有一个支座。两个支座之间留空，因为肘部从这里经过。
+
+**复验。** 结果写在 [validation.json](../../public/xynova/industrial/validation.json)。
+- **限位与运动学。** 所有新片段逐帧在关节限位内，mimic 关节由控制器求出。与现有 GLB 的节点链对比 FK：Flex 2 最大偏差约 0.0001 mm，Synca 约 0.0003 mm。
+- **穿插。** 手和工件、工件和料盒、手和支柱逐帧检查，全部片段的最大穿插都不超过 0.005 mm，验收线是 1 mm。
+- **模型文件。** 10 个 GLB 全部通过 Khronos glTF Validator，0 错误、0 警告。
+- **帧率。** 实测见 [performance.json](performance.json) 的 `industrialDeck`。设备是 Intel Arc 130T 集成显卡的笔记本，开阴影、1920 × 1080。最重的 P9、P10、P12 三页平均都是 60 fps。
+
+**重建。** 在项目根目录执行。`P0_CACHE=1` 会复用 `%TEMP%/xynova_synca_fits.pkl` 里的 Synca 手部拟合结果。公司 DLP 会加密 Blender 写出的 `.glb`，重建后要先解密，再跑校验。
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/xynova/industrial/build_p0.py -- wp flex synca
+for a in bins workbench cabinet machine fixtures factory visitors lab stations; do
+  blender -b --factory-startup --python-exit-code 1 -P tools/xynova/industrial/asset_$a.py
+done
+```
+
 ## 独立交付包
 
 在项目根目录运行 `python3 tools/xynova/bundle.py` 可生成 `deliverables/Hand-Atlas.zip`。脚本先核对资产目录中的 SHA-256，再单独编译预览器和本地字体。解压后运行 `python3 preview.py` 即可打开预览；四套模型、控制器源码、构建脚本、许可和验证报告随包提供。

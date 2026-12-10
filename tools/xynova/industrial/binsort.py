@@ -14,8 +14,8 @@ from p0lib import BASIS, OUT, STUDIO, Hull, make_hull, quat_xyzw, rot_axis, samp
 
 ARM = ["R_joint1", "R_joint2", "R_joint3", "R_joint4", "R_joint5", "R_WR1", "R_WR2"]
 UP = np.array([0, 0, 1.])
-LIFT = .13
-TOTE = dict(w=.220, d=.220, wall=.003, floor=.003, maxHeight=.090)
+LIFT = .20  # transit height: lower and the forearm sweeps over the tote fronts between picks
+TOTE = dict(w=.220, d=.220, wall=.003, floor=.003, maxHeight=.090, lift=.045)  # lift: every part stands on a nest this much above its riser need
 CENTRE = np.array([.132, .014, -.035])  # reach_grasp_place prop centre in the palm (m)
 TIMES = dict(abovePick=0, pick=.8, pickClosed=1.4, lift=2.0, abovePlace=3.2, place=3.8, placeOpen=4.3, leave=4.9, end=6.0)
 
@@ -72,15 +72,16 @@ def solve(hand, seeds, c, p):
     return best[:3]
 
 
-def tote_parts(origin, yaw_a, height, riser=None):
-    """Convex boxes of a tote whose outer bottom centre is at origin (world), plus an optional riser box."""
+def tote_parts(origin, yaw_a, heights, riser=None):
+    """Convex boxes of a tote whose outer bottom centre is at origin (world), plus an optional riser box.
+    `heights` = wall height above the floor top per side (SIDES)."""
     w, d, t, f = TOTE["w"], TOTE["d"], TOTE["wall"], TOTE["floor"]
-    H = f + height
+    H = {s: f + h for s, h in heights.items()}
     boxes = {"floor": ((-w / 2, w / 2), (-d / 2, d / 2), (0, f)),
-             "wall_px": ((w / 2 - t, w / 2), (-d / 2, d / 2), (0, H)),
-             "wall_nx": ((-w / 2, -w / 2 + t), (-d / 2, d / 2), (0, H)),
-             "wall_py": ((-w / 2 + t, w / 2 - t), (d / 2 - t, d / 2), (0, H)),
-             "wall_ny": ((-w / 2 + t, w / 2 - t), (-d / 2, -d / 2 + t), (0, H))}
+             "wall_px": ((w / 2 - t, w / 2), (-d / 2, d / 2), (0, H["px"])),
+             "wall_nx": ((-w / 2, -w / 2 + t), (-d / 2, d / 2), (0, H["nx"])),
+             "wall_py": ((-w / 2 + t, w / 2 - t), (d / 2 - t, d / 2), (0, H["py"])),
+             "wall_ny": ((-w / 2 + t, w / 2 - t), (-d / 2, -d / 2 + t), (0, H["ny"]))}
     M = rot_axis(UP, yaw_a)
     M[:3, 3] = origin
     out = {}
@@ -132,14 +133,14 @@ def build_synca(hulls, coarse, info, log):
     # (open -> closed, block and the tallest-riser part) must stay above the wall band.
     chosen, best_wall = None, -1.
     worst = max(fits, key=lambda n: fits[n]["drop"])
-    for radius in (.50, .46, .54):
-        for floor in (.44, .38, .32, .26, .20):
+    for radius in (.50,):
+        for floor in (.20,):  # searched 2026-12-09 over r .46-.54, floor .20-.44: lowest totes clear the arm best
             ok, wall = True, TOTE["maxHeight"]
             for key, bearing in (("pick", bear_pick), ("place", bear_place)):
                 base = np.array([radius * math.cos(bearing), radius * math.sin(bearing), floor])
                 for name in ("wp_block", worst):
                     f = fits[name]
-                    p = base + [0, 0, TOTE["floor"] + f["drop"] + .002]
+                    p = base + [0, 0, TOTE["floor"] + f["drop"] + .002 + TOTE["lift"]]
                     q, ep, er = solve(hand, seeds, f["c"], p)
                     qa, ep2, er2 = solve(hand, [q] + seeds, f["c"], p + [0, 0, LIFT])
                     ok &= max(ep, ep2) < .0005 and max(er, er2) < .5
@@ -167,7 +168,7 @@ def build_synca(hulls, coarse, info, log):
     prev = seeds
     for name, best in fits.items():
         R, c, closed = best["R"], best["c"], best["closed"]
-        riser = best["drop"] + .002 if best["drop"] > 0 else 0.
+        riser = best["drop"] + .002 + TOTE["lift"]
         poses = {}
         for key in ("pick", "place"):
             p = centres[key] + [0, 0, TOTE["floor"] + riser]
@@ -192,18 +193,22 @@ def build_synca(hulls, coarse, info, log):
                     releaseAt=TIMES["place"], loop=True)
         clips["bin_sort_" + name] = clip
         raw[name] = (R, c, closed, riser)
-    # 4) tote wall height: the highest wall that the swept hand, arm and carried parts never reach.
-    height = TOTE["maxHeight"] - TOTE["floor"]
+    # 4) tote wall heights, wall by wall: the tallest each wall can be without the swept hand, arm and
+    # carried parts touching it (a hopper-front bin: the wall facing Synca comes out lowest).
+    heights = {s: TOTE["maxHeight"] - TOTE["floor"] for s in SIDES}
     for name, clip in clips.items():
         R, c, _, _ = raw[name.removeprefix("bin_sort_")]
         labels = []
         pts = swept_points(hand, clip, hulls[name.removeprefix("bin_sort_")], R, c, labels=labels)
         for key in ("pick", "place"):
-            h, why = wall_limit(pts, centres[key], yaws[key], labels)
-            log("   wall", name, key, round(h * 1000, 1), why)
-            height = min(height, h - .0015)
-    height = math.floor(height * 1000) / 1000
-    log("  tote wall height above floor (mm)", height * 1000)
+            for s in SIDES:
+                h, why = wall_limit(pts, centres[key], yaws[key], labels, side=s)
+                if h - .0015 < heights[s]:
+                    log("   wall", s, name, key, round(h * 1000, 1), why)
+                heights[s] = min(heights[s], h - .0015)
+    heights = {s: math.floor(h * 1000) / 1000 for s, h in heights.items()}
+    log("  tote wall heights above floor (mm)", {s: h * 1000 for s, h in heights.items()})
+    assert min(heights.values()) >= .012, "a tote wall would be lower than 12 mm"
     if os.environ.get("P0_WALL_ONLY"):
         return
     # 5) supports (risers), validation.
@@ -211,24 +216,25 @@ def build_synca(hulls, coarse, info, log):
     for name, clip in clips.items():
         wp = name.removeprefix("bin_sort_")
         R, c, closed, riser = raw[wp]
-        support = None
         world_parts = {}
+        M = np.block([[R, c[:, None]], [np.zeros((1, 3)), np.ones((1, 1))]])
+        obj_ws = {key: hand.rig.fk(sample(clip, clip["attachAt"] if key == "pick" else clip["releaseAt"]))[hand.rig.palm] @ M
+                  for key in ("pick", "place")}
+        posts = support_posts(hand, clip, R, c, list(obj_ws.values()), riser, info[wp])
+        assert posts, f"no room for a support under {wp}"
+        clip["support"] = dict(
+            posts=[dict(centerMm=[round((a + b) / 2 * 1000, 2), round((s + k) / 2 * 1000, 2)],
+                        sizeMm=[round((b - a) * 1000, 2), round(riser * 1000, 2), round((k - s) * 1000, 2)]) for a, b, s, k in posts],
+            note="Posts under the workpiece at pick and place, top flush with the workpiece bottom, standing on the tote floor. "
+                 "centerMm = (x, z) in workpiece-local axes (origin = bottom centre); sizeMm = (x, height, z). "
+                 "The fingers wrap under some parts, so posts can be off-centre.")
         for key in ("pick", "place"):
-            t_at = clip["attachAt"] if key == "pick" else clip["releaseAt"]
-            obj_w = hand.rig.fk(sample(clip, t_at))[hand.rig.palm] @ np.block([[R, c[:, None]], [np.zeros((1, 3)), np.ones((1, 1))]])
-            riser_hull = None
-            if riser > 0:
-                size = riser_size(hand, clip, hulls[wp], R, c, obj_w, riser, info[wp])
-                support = dict(sizeMm=[round(v * 1000, 2) for v in size],
-                               note="Box under the workpiece at pick and place, centred on its origin, top flush with the "
-                                    "workpiece bottom, axes = workpiece local axes. Stands on the tote floor.")
-                corners = np.array([[x, y, z, 1] for x in (-size[0] / 2, size[0] / 2) for y in (-size[1], 0)
-                                    for z in (-size[2] / 2, size[2] / 2)])
-                riser_hull = make_hull((corners @ obj_w.T)[:, :3], spacing=.002)
-            for part, h in tote_parts(centres[key], yaws[key], height, riser_hull).items():
+            for i, (a, b, s, k) in enumerate(posts):
+                corners = np.array([[x, y, z, 1] for x in (a, b) for y in (-riser, 0) for z in (s, k)])
+                world_parts[f"{key}_post{i}"] = make_hull((corners @ obj_ws[key].T)[:, :3], spacing=.002)
+            for part, h in tote_parts(centres[key], yaws[key], heights).items():
                 world_parts[f"{key}_{part}"] = h
-        if support:
-            clip["support"] = support
+        log("   posts", wp, clip["support"]["posts"])
         chk = check_clip(hand, clip, hulls[wp], R, c, world_parts=world_parts)
         con = contacts_at(hand, closed, hulls[wp], R, c)
         fit = fits[wp]
@@ -237,9 +243,13 @@ def build_synca(hulls, coarse, info, log):
         log("  ", name, report[name])
     bins = dict(frame="synca-right.glb root node 'world', glTF Y-up, metres",
                 note="position = outer bottom centre of the tote; rotation = yaw about +Y (xyzw). Same totes for every bin_sort clip.",
-                tote=dict(outerSizeMm=[TOTE["w"] * 1000, round((height + TOTE["floor"]) * 1000, 1), TOTE["d"] * 1000],
+                tote=dict(outerSizeMm=[TOTE["w"] * 1000, round((max(heights.values()) + TOTE["floor"]) * 1000, 1), TOTE["d"] * 1000],
                           wallMm=TOTE["wall"] * 1000, floorMm=TOTE["floor"] * 1000,
-                          note="Wall height is the tallest the swept Synca never touches (design target 90 mm)."),
+                          wallHeightMm={s: round((h + TOTE["floor"]) * 1000, 1) for s, h in heights.items()},
+                          note="Hopper-front bin. wallHeightMm = outer height of each wall from the tote bottom, the "
+                               "tallest the swept Synca never touches (cap 90 mm). Tote-local axes before the yaw: "
+                               "px = +X wall (glTF +X, away from Synca), nx = -X wall (faces Synca), "
+                               "py / ny = the side walls at glTF -Z / +Z (URDF +Y / -Y)."),
                 pick=bin_pose(centres["pick"], yaws["pick"]), place=bin_pose(centres["place"], yaws["place"]))
     data = dict(model="synca", side="right", units=dict(length="m", angle="rad"), coordinateSystem="glTF Y-up",
                 interpolation="smoothstep", props="workpieces.glb", bins=bins,
@@ -283,15 +293,20 @@ def swept_points(hand, clip, objs_local, R, c, fps=30, labels=None):
     return np.concatenate(out)
 
 
-def wall_limit(pts, centre, a, labels=None):
-    """Lowest height above the tote floor top that any swept point reaches inside a wall's footprint.
-    With `labels` (from swept_points), also returns what reaches lowest and where (tote-local mm)."""
+SIDES = ("px", "nx", "py", "ny")  # tote-local: +x points away from Synca (radially), -x faces it
+
+
+def wall_limit(pts, centre, a, labels=None, side=None):
+    """Lowest height above the tote floor top that any swept point reaches inside a wall's footprint
+    (one wall when `side` is given). With `labels` (from swept_points), also returns what reaches
+    lowest and where (tote-local mm)."""
     Rz = rot_axis(UP, -a)[:3, :3]
     local = (pts - centre) @ Rz.T
     w, d, t = TOTE["w"] / 2, TOTE["d"] / 2, TOTE["wall"] + .0015
     x, y, z = local[:, 0], local[:, 1], local[:, 2] - TOTE["floor"]
     inside = (abs(x) <= w + .0015) & (abs(y) <= d + .0015)
-    in_wall = inside & ((abs(x) >= w - t) | (abs(y) >= d - t))
+    band = {"px": x >= w - t, "nx": x <= -w + t, "py": y >= d - t, "ny": y <= -d + t}
+    in_wall = inside & (band[side] if side else (band["px"] | band["nx"] | band["py"] | band["ny"]))
     if not in_wall.any():
         return (TOTE["maxHeight"], "") if labels is not None else TOTE["maxHeight"]
     idx = np.flatnonzero(in_wall)
@@ -299,6 +314,56 @@ def wall_limit(pts, centre, a, labels=None):
     if labels is not None:
         return float(z[i]), f"{labels[i]} local(mm)={np.round(local[i] * 1000, 1)}"
     return float(z[i])
+
+
+def support_posts(hand, clip, R, c, obj_ws, height, wpinfo, cell=.001, margin=.003, keep=2):
+    """Posts under the workpiece that the swept hand never enters, at pick and at place.
+
+    The fingers (often the thumb) wrap under some parts, so one centred box does not always fit.
+    The workpiece footprint is gridded; a cell is blocked when a swept hand point comes within
+    `margin` of it anywhere in the support's height band. The largest free rectangles (up to
+    `keep`, each >= 4 mm a side) become posts. Returns [(x0, x1, z0, z1)] in workpiece-local metres.
+    """
+    lo, hi = np.array(wpinfo["boundsMm"]) / 1000
+    x0, x1, z0, z1 = lo[0] + .001, hi[0] - .001, lo[2] + .001, hi[2] - .001
+    nx, nz = int((x1 - x0) / cell), int((z1 - z0) / cell)
+    blocked = np.zeros((nx, nz), bool)
+    pts = swept_points(hand, clip, [], R, c)
+    d = int(math.ceil(margin / cell))
+    for obj_w in obj_ws:
+        inv = np.linalg.inv(obj_w)
+        local = pts @ inv[:3, :3].T + inv[:3, 3]
+        band = local[(local[:, 1] < .0005) & (local[:, 1] > -height - .001)]
+        ix = np.floor((band[:, 0] - x0) / cell).astype(int)
+        iz = np.floor((band[:, 2] - z0) / cell).astype(int)
+        ok = (ix >= -d) & (ix < nx + d) & (iz >= -d) & (iz < nz + d)
+        for i, k in zip(ix[ok], iz[ok]):
+            blocked[max(0, i - d):max(0, i + d + 1), max(0, k - d):max(0, k + d + 1)] = True
+    posts = []
+    free = ~blocked
+    for _ in range(keep):
+        best = None
+        # Largest all-free rectangle (histogram method).
+        h = np.zeros(nz, int)
+        for i in range(nx):
+            h = np.where(free[i], h + 1, 0)
+            stack = []
+            for k in range(nz + 1):
+                cur = h[k] if k < nz else 0
+                start = k
+                while stack and stack[-1][1] >= cur:
+                    s, hh = stack.pop()
+                    area = hh * (k - s)
+                    if hh * cell >= .004 and (k - s) * cell >= .004 and (best is None or area > best[0]):
+                        best = (area, i - hh + 1, i + 1, s, k)
+                    start = s
+                stack.append((start, cur))
+        if best is None or (posts and best[0] * cell * cell < .3 * (posts[0][1] - posts[0][0]) * (posts[0][3] - posts[0][2])):
+            break
+        _, a, b, s, k = best
+        posts.append((x0 + a * cell, x0 + b * cell, z0 + s * cell, z0 + k * cell))
+        free[max(0, a - d):b + d, max(0, s - d):k + d] = False  # keep posts apart
+    return posts
 
 
 def riser_size(hand, clip, objs_local, R, c, obj_w, height, wpinfo):
@@ -311,7 +376,7 @@ def riser_size(hand, clip, objs_local, R, c, obj_w, height, wpinfo):
     local = pts @ inv[:3, :3].T + inv[:3, 3]
     for s in np.linspace(1, .1, 19):
         hx, hz = max(abs(lo[0]), hi[0]) * s, max(abs(lo[2]), hi[2]) * s
-        hit = (abs(local[:, 0]) < hx + .001) & (abs(local[:, 2]) < hz + .001) & (local[:, 1] < .0005) & (local[:, 1] > -height - .001)
+        hit = (abs(local[:, 0]) < hx + .003) & (abs(local[:, 2]) < hz + .003) & (local[:, 1] < .0005) & (local[:, 1] > -height - .001)
         if not hit.any():
             return [2 * hx, height, 2 * hz]
     return [.004, height, .004]

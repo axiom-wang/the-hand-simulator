@@ -56,7 +56,9 @@ let cloneFn: ((o: T.Object3D) => T.Object3D) | undefined;
 
 // ── action clips: flex2-industrial.json, synca-industrial.json ──
 export interface PropKey { t: number; translation: [number, number, number]; rotation: [number, number, number, number] }
-export interface IndustrialClip extends Clip { propKeys?: PropKey[]; support?: { sizeMm: [number, number, number]; note: string } }
+export interface IndustrialClip extends Clip { propKeys?: PropKey[]; support?: Support }
+/** Posts under a Synca workpiece at pick and place (synca-industrial.json): workpiece-local, origin at its bottom centre. */
+export interface Support { posts: { centerMm: [number, number]; sizeMm: [number, number, number] }[]; note: string }
 export interface BinPose { position: [number, number, number]; rotation: [number, number, number, number] }
 export interface Bins {
   frame: string; note: string;

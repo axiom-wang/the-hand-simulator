@@ -2,17 +2,17 @@
   "asset": "workbench.glb",
   "units": "m",
   "axes": "glTF Y-up; +Z is the front of the object",
-  "triangles": 2192,
+  "triangles": 1152,
   "boundsM": [
     [
-      -0.516,
+      -0.476,
       0.0,
-      -0.5141
+      -0.4936
     ],
     [
-      0.516,
+      0.476,
       0.82,
-      0.5141
+      0.4936
     ]
   ],
   "nodes": {
@@ -21,9 +21,9 @@
       "parent": "workbench",
       "triangles": 0,
       "localPosition": [
-        0.135996,
-        0.38,
-        0.0
+        0.175996,
+        0.62,
+        0.020498
       ],
       "localRotationXyzw": [
         0.0,
@@ -32,9 +32,9 @@
         1.0
       ],
       "worldPosition": [
-        0.135996,
-        0.38,
-        0.0
+        0.175996,
+        0.62,
+        0.020498
       ],
       "worldRotationXyzw": [
         0.0,
@@ -51,9 +51,9 @@
       "parent": "workbench",
       "triangles": 0,
       "localPosition": [
-        -0.270833,
+        -0.230833,
         0.82,
-        -0.290672
+        -0.270174
       ],
       "localRotationXyzw": [
         0.0,
@@ -62,9 +62,9 @@
         0.305239
       ],
       "worldPosition": [
-        -0.270833,
+        -0.230833,
         0.82,
-        -0.290672
+        -0.270174
       ],
       "worldRotationXyzw": [
         0.0,
@@ -81,9 +81,9 @@
       "parent": "workbench",
       "triangles": 0,
       "localPosition": [
-        -0.295492,
+        -0.255492,
         0.82,
-        0.252622
+        0.27312
       ],
       "localRotationXyzw": [
         -0.0,
@@ -92,9 +92,9 @@
         0.261747
       ],
       "worldPosition": [
-        -0.295492,
+        -0.255492,
         0.82,
-        0.252622
+        0.27312
       ],
       "worldRotationXyzw": [
         -0.0,
@@ -109,7 +109,7 @@
     "workbench": {
       "type": "mesh",
       "parent": null,
-      "triangles": 2192,
+      "triangles": 1152,
       "localPosition": [
         0.0,
         0.0,
@@ -134,31 +134,31 @@
       ],
       "boundsM": [
         [
-          -0.516,
+          -0.476,
           0.0,
-          -0.5141
+          -0.4936
         ],
         [
-          0.516,
+          0.476,
           0.82,
-          0.5141
+          0.4936
         ]
       ],
       "sizeM": [
-        1.032,
+        0.952,
         0.82,
-        1.0282
+        0.9872
       ],
       "materials": [
-        "xyn_white",
         "xyn_grey",
+        "xyn_white",
         "xyn_steel",
         "xyn_graphite"
       ]
     }
   },
   "verification": {
-    "fileBytes": 45544,
+    "fileBytes": 25792,
     "headerAsSeenByBlender": "glTF",
     "reimportOk": true,
     "reimportNodes": [
@@ -168,7 +168,7 @@
       "workbench"
     ],
     "nodesMatch": true,
-    "reimportTriangles": 2192,
+    "reimportTriangles": 1152,
     "trianglesMatch": true,
     "reimportCustomProperties": {
       "mount_synca": {
@@ -183,124 +183,73 @@
     },
     "reimportBoundsM": [
       [
-        -0.516,
+        -0.476,
         0.0,
-        -0.5141
+        -0.4936
       ],
       [
-        0.516,
+        0.476,
         0.82,
-        0.5141
+        0.4936
       ]
     ]
   },
   "toteBottomHeightM": 0.82,
-  "synca_mount_height_M": 0.38,
-  "toteOffsetAboveSyncaBaseM": 0.44,
-  "poseSource": "FALLBACK (planner constants, JSON missing)",
+  "deckTopHeightM": 0.62,
+  "toteOffsetAboveSyncaBaseM": 0.2,
+  "poseSource": "synca-industrial.json",
   "toteOuterMm": [
-    220,
-    90,
-    220
+    220.0,
+    90.0,
+    220.0
   ],
-  "upperTopThicknessM": 0.04,
   "deckThicknessM": 0.04,
-  "keepOutRadiusM": 0.24,
-  "columnRadiusM": 0.16,
-  "minGapTopEdgeToColumnM": 0.08,
-  "slotOpensToward_xz": [
-    1.0,
-    0.0
-  ],
-  "footprintUV": [
-    [
-      -0.6519927212023264,
-      -0.5141219429183855
-    ],
-    [
-      0.38,
-      0.5141219429183855
-    ]
-  ],
+  "pedestalInsetM": 0.004,
   "footprintSizeM": [
-    1.032,
-    1.028
+    0.952,
+    0.987
   ],
-  "toteCornerMinClearanceToSlotM": 0.1652,
-  "toteCornerMinClearanceToTopEdgeM": 0.07,
   "mountSyncaInBenchM": [
-    0.136,
-    0.38,
-    0.0
+    0.176,
+    0.62,
+    0.0205
   ],
   "toteInBenchM": {
     "pick": [
-      -0.2708,
+      -0.2308,
       0.82,
-      -0.2907
+      -0.2702
     ],
     "place": [
-      -0.2955,
+      -0.2555,
       0.82,
-      0.2526
+      0.2731
     ]
   },
   "highestBenchSurfaceM": 0.82,
   "geometry": {
-    "d": [
-      1.0,
-      0.0
-    ],
-    "n": [
-      -0.0,
-      1.0
-    ],
-    "u_min": -0.6519927212023264,
-    "u_max": 0.38,
-    "v_half": 0.5141219429183855,
-    "rc": 0.24,
-    "wall": 0.02,
-    "topT": 0.04,
-    "deckT": 0.04,
-    "ym": 0.37999999999999995,
+    "ym": 0.6199999999999999,
     "yt": 0.82,
-    "cx": -0.1359963606011632,
-    "cz": 0.0,
-    "legs": [
+    "deckT": 0.04,
+    "cx": -0.17599611572647092,
+    "cz": -0.020498002135753618,
+    "deckRectAxisRelative": [
       [
-        -0.6169927212023264,
-        -0.4791219429183855
+        -0.6519922314529418,
+        -0.5141222357244492
       ],
       [
-        -0.6169927212023264,
-        0.4791219429183855
-      ],
-      [
-        0.345,
-        -0.4791219429183855
-      ],
-      [
-        0.345,
-        0.4791219429183855
-      ],
-      [
-        0.345,
-        -0.22
-      ],
-      [
-        0.345,
-        0.22
-      ],
-      [
-        -0.12,
-        -0.18
-      ],
-      [
-        -0.12,
-        0.18
+        0.3,
+        0.4731262314529419
       ]
-    ],
-    "leg": 0.05
+    ]
   },
-  "sweptVolumeCheck": "not run (JSON missing or sweep=0)"
+  "sweptVolumeCheck": {
+    "clips": 8,
+    "points": 69630288,
+    "pedestalHits": 0,
+    "deckHits": 0,
+    "minPlanClearanceToPedestalMm": 10.3,
+    "minHeightAboveDeckMm": 33.3
+  }
 }

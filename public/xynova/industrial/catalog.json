@@ -1,0 +1,73 @@
+{
+  "title": "曦诺未来 · 工业客户介绍 PPT 3D 资产",
+  "design": "01_产品/工业客户介绍PPT_3D设计方案.md（第七节）；需求：01_产品/工业客户介绍PPT_3D资产需求.md",
+  "units": "metres, glTF Y-up",
+  "loader": "src/deck/industrial/assets.ts — asset(file, node); visitor('a'|'b'|'c'); missing or unreadable files fall back to procedural stand-ins (kit.ts, station.ts)",
+  "validation": "validation.json (motion limits, contact, FK); every GLB checked with the Khronos glTF Validator, 0 errors / 0 warnings",
+  "build": "Blender 5.3: tools/xynova/industrial/build_p0.py (workpieces, Flex 2 and Synca clips), asset_*.py (one per GLB, stats in report_*.json)",
+  "files": [
+    {
+      "file": "workpieces.glb", "priority": "P0", "pages": ["P2", "P3", "P7", "P8", "P11", "P12"],
+      "purpose": "8 neutral workpieces, origin at the bottom centre; *_col convex collision proxies under the empty 'collision'",
+      "nodes": ["wp_block", "wp_cylinder", "wp_lbracket", "wp_rod", "wp_plate", "wp_pouch", "wp_box", "wp_ring"]
+    },
+    {
+      "file": "flex2-industrial.json", "priority": "P0", "pages": ["P2", "P7"],
+      "purpose": "Flex 2 clips: grasp_wp_* (one per workpiece, open → closed in 2.5 s), grasp_miss / grasp_retry with the cylinder moved by propKeys",
+      "clips": ["grasp_wp_block", "grasp_wp_cylinder", "grasp_wp_lbracket", "grasp_wp_rod", "grasp_wp_plate", "grasp_wp_pouch", "grasp_wp_box", "grasp_wp_ring", "grasp_miss", "grasp_retry"]
+    },
+    {
+      "file": "synca-industrial.json", "priority": "P0", "pages": ["P8", "P9", "P10", "P11", "P12"],
+      "purpose": "Synca XFS bin_sort_wp_* (top-down pick, tote to tote, 6 s seamless loop) with per-clip support (nest) sizes, and `bins`: tote poses in the Synca base frame plus per-wall heights (hopper-front bin)",
+      "clips": ["bin_sort_wp_block", "bin_sort_wp_cylinder", "bin_sort_wp_lbracket", "bin_sort_wp_rod", "bin_sort_wp_plate", "bin_sort_wp_pouch", "bin_sort_wp_box", "bin_sort_wp_ring"]
+    },
+    {
+      "file": "bins.glb", "priority": "P1", "pages": ["P5", "P7", "P8", "P9", "P10", "P12"],
+      "purpose": "Light-grey hopper-front tote, outer 220 × 90 × 220 mm, wall heights from synca-industrial.json, origin at the outer bottom centre",
+      "nodes": ["bin_tote"]
+    },
+    {
+      "file": "workbench.glb", "priority": "P1", "pages": ["P5", "P8", "P9", "P10", "P12"],
+      "purpose": "Synca bench: deck for the Synca base, one pedestal per tote (open between them: the elbow passes there), poses from synca-industrial.json",
+      "nodes": ["workbench", "mount_synca", "tote_pick", "tote_place"]
+    },
+    {
+      "file": "cabinet.glb", "priority": "P1", "pages": ["P9", "P10"],
+      "purpose": "Generic white control cabinet ~0.5 × 0.9 × 0.35 m, blank nameplate with UVs (customer name), two cable ports",
+      "nodes": ["cabinet", "cabinet_plate", "port_ethercat", "port_canfd"]
+    },
+    {
+      "file": "factory.glb", "priority": "P1", "pages": ["P4"],
+      "purpose": "Abstract architectural-model factory hall 90 × 60 m (5,400 m² scale), separate translucent-ready roof, 1.75 m scale figure; not any real plant",
+      "nodes": ["factory", "factory_hall", "factory_roof", "scale_figure"]
+    },
+    {
+      "file": "fixtures.glb", "priority": "P1", "pages": ["P4", "P12"],
+      "purpose": "Test rig holding a Flex 2 upright (mount_flex2, test_lamp) and a white crate whose lid opens about its hinge edge (local X, −110°)",
+      "nodes": ["test_rig", "mount_flex2", "test_lamp", "crate", "crate_lid"]
+    },
+    {
+      "file": "machine.glb", "priority": "P1", "pages": [],
+      "note": "Delivered for P3's 上下料 scene; P3 currently keeps its own hand-tuned miniature machine (door and ghost-hand path fitted to it). Swap in when P3 is next reworked.",
+      "purpose": "Generic machining enclosure 1.4 × 1.75 × 1.5 m, vertical sliding door (custom property travel = 0.62 m), part fixture",
+      "nodes": ["machine", "machine_door", "machine_fixture"]
+    },
+    {
+      "file": "visitors.glb", "priority": "P2", "pages": ["P10"],
+      "purpose": "White low-poly faceless visitors, 3 body types (1.75 / 1.62 / 1.84 m), skinned mesh + rig as root nodes, 1 s in-place walk loops",
+      "nodes": ["visitor_a", "visitor_a_rig", "visitor_b", "visitor_b_rig", "visitor_c", "visitor_c_rig"],
+      "animations": ["walk_a", "walk_b", "walk_c"]
+    },
+    {
+      "file": "lab.glb", "priority": "P2", "pages": ["P5"],
+      "purpose": "Lab bench for Prima 1 with three generic instruments and a mount point",
+      "nodes": ["lab_bench", "instr_bench_unit", "instr_test_stand", "instr_weight_set", "mount_prima"]
+    },
+    {
+      "file": "stations.glb", "priority": "P2", "pages": ["P11", "P12"],
+      "purpose": "Six 1.2 × 1.2 m station modules with clean meshes for solid / wireframe display; children mount (arm or hand) and work (part). Insert and press are static: no success state",
+      "nodes": ["st_sort", "st_load", "st_insert", "st_press", "st_assemble", "st_pack"]
+    }
+  ],
+  "redLines": "No product numbers in assets; no PCB, electronics, fasteners or industry-specific parts; no brands or logos; no orange in materials; no success animation for insertion or press-fit; no illustrative_* parts, no tendon_drive."
+}

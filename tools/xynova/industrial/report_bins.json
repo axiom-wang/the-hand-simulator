@@ -93,9 +93,16 @@
     90.0,
     220.0
   ],
-  "sizeSource": "fallback (JSON missing)",
+  "sizeSource": "synca-industrial.json bins.tote.outerSizeMm + wallHeightMm",
   "wallMm": 3,
   "floorMm": 3,
+  "wallHeightMm": {
+    "px": 90.0,
+    "nx": 55.0,
+    "py": 90.0,
+    "ny": 38.0
+  },
+  "wallTopRule": "px/nx flat; side walls (py at -z, ny at +z) slope from the px height at +x to the nx height at -x, capped at the wall's own height",
   "notes": {
     "origin": "outer bottom centre; W along x, D along z; open top",
     "underside": "rib grid on y = 0 (2.5 mm tall), panel between ribs recessed 2 mm; inside floor flat at y = 3 mm"

@@ -386,7 +386,6 @@ function build(c: Ctx) {
   const tmp = new T.Vector3(), tmp2 = new T.Vector3(), q0 = new T.Quaternion(), m4 = new T.Matrix4(), inv = new T.Matrix4();
   const camPos = new T.Vector3(), camFwd = new T.Vector3(), camUp = new T.Vector3();
   const col = new T.Color();
-  Object.assign(window, { __p7: { target, eggStatic, tt, parts, dMiss, dRetry, dEgg, push, Hmiss, Hgrasp, Hegg, floorY, low, f } }); // DEBUG
   c.every(dt => {
     const t = c.t, s = frame(t);
     f.holder.position.copy(s.pos);
