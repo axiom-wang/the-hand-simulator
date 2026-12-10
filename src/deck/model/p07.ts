@@ -170,7 +170,7 @@ export const p07: Page = {
     <p class="src"><span data-at="0">力箭头、杯子下滑、三层感知与时间轴均为示意 · 腕部相机为选配</span><em data-at="0">示意</em></p>`,
   enter(c) {
     const badge = gateBadge(c, 3);
-    c.cast({}, 1);
+    c.cast({}, 0); // clear at once: an exit tween slid the previous page's hand across the new view
     c.look(CAM_A, 1.4);
     c.textStart = .8;
     const canvas = c.stage.renderer.domElement;

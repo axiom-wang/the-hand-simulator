@@ -76,9 +76,12 @@ export const p10: Page = {
   enter(c) {
     preload();
     const p = c.a.prima1;
-    c.cast({ prima1: { pos: [HAND_X, HAND_MOUNT.y, HAND_MOUNT.z] } }, 1.2);
+    // cut, don't tween: a 1.2 s cast plus a 1.5 s camera move slid P9's Flex 2 off across the left of the
+    // frame and carried Prima 1 from the centre to its mount on the right
+    c.cast({ prima1: { pos: [HAND_X, HAND_MOUNT.y, HAND_MOUNT.z] } }, 0);
     p.play([], 'idle_breath');
-    c.look({ target: [.02, 1.06, .05], az: .05, el: .17, dist: 2.05, shift: 400 }, 1.5);
+    c.look({ target: [.02, 1.06, .05], az: .05, el: .17, dist: 2.05, shift: 400 }, 0);
+    c.textStart = .6;
 
     let task = 0, taskAt = .8;  // current task and when it was chosen (page time)
     let prevTask = -1, prevAt = -10;

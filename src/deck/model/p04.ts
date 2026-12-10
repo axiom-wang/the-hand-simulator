@@ -140,7 +140,7 @@ export const p04: Page = {
 
   enter(c) {
     const { prima1: p, flex2: f } = c.a;
-    c.cast({}, 1.2);
+    c.cast({}, 0); // clear at once: an exit tween slid the previous page's hand across the new view
     c.look(CAM_PARTS, 1.6);
     const s: State = st = { cores: cloneCores(f), row: [], rowAt: Infinity, foldAt: -1, a1: Infinity, t1: 0, tags: [] };
     const at0 = (t: number, fn: () => void) => c.at(t, () => { if (c.beat === 0) fn(); });

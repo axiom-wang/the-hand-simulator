@@ -41,7 +41,7 @@ export const p11: Page = {
       <p class="src">示意：双臂平台为通用造型；法兰转接以实际臂型号的对接图为准</p>`,
   enter(c) {
     preload();
-    c.cast({});
+    c.cast({}, 0); // clear at once: an exit tween slid the previous page's hand across the new view
     c.look({ target: [.02, .8, .3], az: .42, el: .16, dist: 2.05, shift: 330 }, 1.6);
     const run = (armSrc: T.Object3D, gripSrc: T.Object3D) => {
       const arm = c.add(armSrc.clone(true));
