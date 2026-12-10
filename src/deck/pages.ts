@@ -13,7 +13,14 @@ export interface Competitors {
   sources: { product: string; items: { label: string; url: string }[] }[]; sourcesRetrieved: string;
   synca: { columns: string[]; rows: { label: string; values: string[] }[] };
 }
-export interface Contact { name: string; title: string; phone: string; email: string; qr: string }
+/** photo / qr: image paths relative to the deck folder (e.g. "media/qr.png"); empty = not shown. */
+export interface Contact { name: string; title: string; phone: string; email: string; photo?: string; qr: string }
+/** Contact block of the closing pages. With a photo: photo · details · QR (if any). Without: QR (or its placeholder) · details, as before. */
+export const contactCard = (k: Contact) => {
+  const details = `<div><b>${k.name}</b><span>${k.title}</span><span>${k.phone}</span><span>${k.email}</span></div>`;
+  const qr = k.qr ? `<div class="qr"><img src="${k.qr}" alt="二维码"></div>` : '';
+  return k.photo ? `<div class="photo"><img src="${k.photo}" alt="${k.name}"></div>${details}${qr}` : (qr || '<div class="qr">二维码</div>') + details;
+};
 
 export interface Ctx {
   stage: Stage; a: Record<Model, Actor>;
@@ -532,8 +539,7 @@ mujoco.mj_step(model, data)</pre><p class="pf">示意代码，接口以 SDK 文�
       </ol>
       <p class="trust" data-at="1.8">杭州新八骏，其中唯一的具身智能企业 ｜ 2026 年参加 ICRA、IROS、WAIC、WRC 等展会</p>
       <div class="contact" data-at="2.2">
-        <div class="qr">${c.contact.qr ? `<img src="${c.contact.qr}" alt="二维码">` : '二维码'}</div>
-        <div><b>${c.contact.name}</b><span>${c.contact.title}</span><span>${c.contact.phone}</span><span>${c.contact.email}</span></div>
+        ${contactCard(c.contact)}
       </div></div>`,
     enter(c) {
       const { flex2, prima1, synca } = c.a;

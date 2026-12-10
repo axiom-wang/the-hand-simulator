@@ -6,7 +6,7 @@
 // and the hand is turned through rig.mount (the Actor is frozen so it does not overwrite it).
 import * as T from 'three';
 import './customer.css';
-import type { Ctx, Page } from '../pages';
+import { contactCard, type Ctx, type Page } from '../pages';
 import { smooth, ease, type Cam } from '../engine';
 import { keepStation } from './station';
 import { floorLines, SLOTS } from './floor-lines';
@@ -34,8 +34,7 @@ export const p13: Page = {
       <h1 data-at="0">从一次握手开始</h1>
       <p class="trust small-trust" data-at=".6">杭州新八骏，其中唯一的具身智能企业<br>2026 年参加 ICRA、IROS、WAIC、WRC 等展会</p>
       <div class="contact" data-at="1.2">
-        <div class="qr">${c.contact.qr ? `<img src="${c.contact.qr}" alt="二维码">` : '二维码'}</div>
-        <div><b>${c.contact.name}</b><span>${c.contact.title}</span><span>${c.contact.phone}</span><span>${c.contact.email}</span></div>
+        ${contactCard(c.contact)}
       </div>
     </div>
     <p class="src"><span>画面为示意</span><em>示意</em></p>`,

@@ -5,7 +5,7 @@
 // the picture fades (studio-colour veil) to the three products together under the P1 lighting, with
 // "您的模型，我们的手。", the contact block of the general P14 and one endorsement line.
 import * as T from 'three';
-import type { Page } from '../pages';
+import { contactCard, type Page } from '../pages';
 import { ORANGE, ease } from '../engine';
 import { glowDot, preloadModelKit, retargetReady, robotHandFrame, useGhosts, whenLoaded } from './kit';
 import './p13.css';
@@ -42,8 +42,7 @@ export const p13: Page = {
       <h1 data-at="0">您的模型，<br>我们的手。</h1>
       <p class="trust" data-at=".6">杭州新八骏，其中唯一的具身智能企业 ｜ 2026 年参加 ICRA、IROS、WAIC、WRC 等展会</p>
       <div class="contact" data-at="1">
-        <div class="qr">${c.contact.qr ? `<img src="${c.contact.qr}" alt="二维码">` : '二维码'}</div>
-        <div><b>${c.contact.name}</b><span>${c.contact.title}</span><span>${c.contact.phone}</span><span>${c.contact.email}</span></div>
+        ${contactCard(c.contact)}
       </div></div>`,
   enter(c) {
     const { flex2, prima1: p, synca } = c.a;

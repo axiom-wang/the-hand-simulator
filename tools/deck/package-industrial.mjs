@@ -97,7 +97,7 @@ writeFileSync(join(out, '使用说明.txt'), `曦诺未来 · 工业客户介绍
 
 要替换的素材
   data/customers.js       第 11 页「您的场景」的客户数据；第一行写当前客户名（现为「${defaultCustomer}」，_default 为中性示例）
-  data/contact.js         最后一页的姓名、电话、邮箱；二维码图片放 media/qr.png，并把 qr 改成 "media/qr.png"
+  data/contact.js         最后一页的姓名、电话、邮箱和照片（media/contact-photo.jpg）；二维码图片放 media/qr.png，并把 qr 改成 "media/qr.png"
   data/competitors.js     附录的竞品对比数据
   media/fallback/<页id>.mp4  每页兜底视频（i1.mp4 … i13.mp4）
 

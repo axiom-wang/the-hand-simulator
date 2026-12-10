@@ -44,6 +44,10 @@ async function boot() {
     fetch('./deck/competitors.json').then(r => r.json()) as Promise<Competitors>,
     fetch('./deck/contact.json').then(r => r.json()) as Promise<Contact>,
   ]);
+  // contact.json gives image paths relative to the deck folder ("media/…"): next to the HTML in the offline
+  // package, under ./deck/ when served from public/
+  if (!(window as unknown as { __XYNOVA_DATA__?: unknown }).__XYNOVA_DATA__)
+    for (const k of ['photo', 'qr'] as const) if (contact[k] && !/^(\.|\/|[a-z]+:)/i.test(contact[k]!)) contact[k] = './deck/' + contact[k];
   // Brand fonts must be ready before canvas textures (model hall, labels) are drawn.
   await Promise.all(['300 20px', '400 20px', '500 20px', '700 20px'].flatMap(w => [document.fonts.load(w + ' "Noto Sans SC"', '曦诺'), document.fonts.load(w + ' "Altone Variable"', 'Xy0')])).catch(() => {});
   await stage.load(n => { $('.loading em').style.width = (n / 3 * 100) + '%'; });

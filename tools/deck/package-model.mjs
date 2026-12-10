@@ -88,7 +88,7 @@ writeFileSync(join(out, '使用说明.txt'), `曦诺未来 · 模型公司客户
   第 10 页（对测）      1–4：切换任务卡（抓取 / 精细操作 / 双手协作 / 工具使用）。这一页数字键不跳章节。
 
 要替换的素材
-  data/contact.js         最后一页的姓名、电话、邮箱；二维码图片放 media/qr.png，并把 qr 改成 "media/qr.png"
+  data/contact.js         最后一页的姓名、电话、邮箱和照片（media/contact-photo.jpg）；二维码图片放 media/qr.png，并把 qr 改成 "media/qr.png"
   data/competitors.js     附录 A2 的竞品对比数据
   media/fallback/<页id>.mp4  每页兜底视频（m-p01.mp4 … m-p13.mp4）
 
