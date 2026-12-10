@@ -3,6 +3,6 @@
 .m12-steps li { padding: 14px 0 12px; border-top: 1.5px solid var(--line); font-size: 30px; font-weight: 600; color: var(--ink3); transition: color .5s }
 .m12-steps li.on { animation: m12in .7s cubic-bezier(.2, .7, .2, 1) both }
 .m12-steps li.cur { color: var(--ink); border-top-color: var(--ink) }
-.m12-steps b { display: inline-block; width: 56px; font: 500 18px var(--mono); color: var(--ink3); letter-spacing: .1em }
+.m12-steps b { display: inline-block; width: 56px; font: 500 18px var(--mono); color: var(--ink3); letter-spacing: .04em }
 .m12-steps li.cur b { color: var(--ink) }
 @keyframes m12in { from { opacity: 0; transform: translateY(12px) } }

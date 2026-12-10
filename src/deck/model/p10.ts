@@ -39,18 +39,18 @@ const CARD_Y = 1.42, CARD_FROM = 2.6;
 const drawCard = (n: number): Draw => (g, w, h) => {
   const u = h / 100;
   g.fillStyle = '#fff'; roundRect(g, 0, 0, w, h, 4 * u); g.fill();
-  g.strokeStyle = '#111'; g.lineWidth = .7 * u; roundRect(g, .4 * u, .4 * u, w - .8 * u, h - .8 * u, 4 * u); g.stroke();
-  g.fillStyle = '#8a8983'; g.font = `500 ${6.5 * u}px ${MONO}`; g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.strokeStyle = '#161616'; g.lineWidth = .7 * u; roundRect(g, .4 * u, .4 * u, w - .8 * u, h - .8 * u, 4 * u); g.stroke();
+  g.fillStyle = '#888888'; g.font = `500 ${6.5 * u}px ${MONO}`; g.textBaseline = 'middle'; g.textAlign = 'left';
   g.fillText('TASK  ' + String(n + 1).padStart(2, '0'), 7 * u, 12 * u);
-  g.fillStyle = '#111'; g.font = `600 ${27 * u}px ${CN}`; g.textAlign = 'center';
+  g.fillStyle = '#161616'; g.font = `600 ${27 * u}px ${CN}`; g.textAlign = 'center';
   g.fillText(TASKS[n].name, w / 2, 48 * u);
   g.font = `500 ${7 * u}px ${CN}`;
   const xs = [.14, .38, .62, .86];
   TASKS.forEach((t, i) => {
-    g.fillStyle = i === n ? '#111' : '#b5b4ae';
+    g.fillStyle = i === n ? '#161616' : '#b4b4b4';
     g.fillText(t.name, w * xs[i], 84 * u);
   });
-  g.fillStyle = '#111'; g.fillRect(w * xs[n] - 9 * u, 90 * u, 18 * u, .9 * u);
+  g.fillStyle = '#161616'; g.fillRect(w * xs[n] - 9 * u, 90 * u, 18 * u, .9 * u);
 };
 
 let warm = false;

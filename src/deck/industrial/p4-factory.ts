@@ -273,8 +273,8 @@ function build(c: Ctx) {
     const el = c.label(anchor, html, 'tiny');
     el.style.opacity = '0'; return el;
   };
-  const sty = 'style="display:inline-flex;gap:8px;align-items:center;font:600 17px var(--cn);color:#111;background:rgba(255,255,255,.88);padding:5px 10px 5px 6px"';
-  const sty2 = 'style="font:600 13px var(--cn);border:1.5px solid #FF5A1F;padding:1px 6px"';
+  const sty = 'style="display:inline-flex;gap:8px;align-items:center;font:600 17px var(--cn);color:var(--ink);background:rgba(255,255,255,.88);padding:5px 10px 5px 6px"';
+  const sty2 = 'style="font:600 13px var(--cn);border:1.5px solid var(--accent);padding:1px 6px"';
   const feederTags = feeders.map((fd, i) => {
     const a = new T.Object3D(); a.position.set(fd.S.x, BELT + (i % 2 ? .17 : .3), fd.S.z); inner.add(a);
     return mkTag(a, `<span ${sty}><b ${sty2}>自研</b>${CORE_LABEL[fd.name]}</span>`);

@@ -6,6 +6,7 @@ import { pages, chapterIndex, variantQuery, deckTitle, prepare, variant } from '
 import { renderAppendix, appendixTabs } from './appendix';
 import { renderModelAppendix, modelTabs } from './model/appendix';
 import { presenter } from './presenter';
+import { logoSvg, markDataUrl } from '../brand/logo';
 
 /** Appendix (A key) of this variant: renderer and number of tabs. */
 const appendixSet: { render: (c: Competitors, tab: number) => string; tabs: number } =
@@ -20,13 +21,14 @@ if (params.has('presenter')) {
 
 async function boot() {
   document.title = deckTitle;
+  setFavicon();
   document.body.innerHTML = `<div class="frame"><div class="deck">
     <canvas aria-label="三维舞台：拖动旋转，滚轮缩放"></canvas>
     <div class="labels"></div><div class="layer"></div>
     <video class="fallback" muted playsinline></video>
     <div class="appendix" hidden></div>
     <div class="pager"></div>
-    <div class="loading"><b>XYNOVA</b><span>正在载入三维舞台…</span><i><em></em></i></div>
+    <div class="loading">${logoSvg()}<span>正在载入三维舞台…</span><i><em></em></i></div>
   </div></div>`;
   const $ = <E extends HTMLElement = HTMLElement>(s: string) => document.querySelector<E>(s)!;
   const deck = $('.deck'), layer = $('.layer'), labelsEl = $('.labels'), pager = $('.pager');
@@ -42,6 +44,8 @@ async function boot() {
     fetch('./deck/competitors.json').then(r => r.json()) as Promise<Competitors>,
     fetch('./deck/contact.json').then(r => r.json()) as Promise<Contact>,
   ]);
+  // Brand fonts must be ready before canvas textures (model hall, labels) are drawn.
+  await Promise.all(['300 20px', '400 20px', '500 20px', '700 20px'].flatMap(w => [document.fonts.load(w + ' "Noto Sans SC"', '曦诺'), document.fonts.load(w + ' "Altone Variable"', 'Xy0')])).catch(() => {});
   await stage.load(n => { $('.loading em').style.width = (n / 3 * 100) + '%'; });
   await prepare(stage);
   $('.loading').classList.add('done');
@@ -91,6 +95,7 @@ async function boot() {
     pageTime = 0; beat = 0; beatStart = 0;
     Object.assign(ctx, { t: 0, beat: 0, textStart: 0 });
     layer.className = 'layer ' + page.id;
+    if (page.theme) deck.dataset.theme = page.theme; else delete deck.dataset.theme;
     layer.innerHTML = page.html(ctx);
     page.enter(ctx);
     while (beat < b) advanceBeat();
@@ -234,6 +239,12 @@ async function boot() {
     const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
     if (!paused) step(dt);
   });
+}
+
+function setFavicon() {
+  let link = document.querySelector<HTMLLinkElement>('link[rel=icon]');
+  if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.append(link); }
+  link.href = markDataUrl();
 }
 
 export type { Model };

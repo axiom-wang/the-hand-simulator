@@ -1,5 +1,5 @@
 /* P13 结尾: studio-colour veil for the fade from the fingertip close-up to the lineup; slogan + contact (general P14 classes). */
-.m13-veil { position: absolute; inset: 0; background: var(--warm); opacity: 0; transition: opacity .65s ease; pointer-events: none }
+.m13-veil { position: absolute; inset: 0; background: var(--brand-grad, var(--warm)); opacity: 0; transition: opacity .65s ease; pointer-events: none }
 .m13-veil.on { opacity: 1 }
 .m13-end h1 { font-size: 76px; line-height: 1.22; margin-bottom: 20px }
 .m13-end .trust { margin-top: 18px }

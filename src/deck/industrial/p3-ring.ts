@@ -6,6 +6,7 @@
 import * as T from 'three';
 import type { Ctx, Page } from '../pages';
 import { type Actor, ORANGE } from '../engine';
+import { ORANGE_70 } from '../../brand/tokens';
 import { sample } from '../../xynova/studio-rig';
 import { MAT, workpiece, tote, box, shadows, ghostMaterial, ghostOf, wireframe, glowRing, orangeGlow, sstep, lerp, WIRE } from './kit';
 
@@ -256,7 +257,7 @@ const BUILD: Record<string, (g: T.Group, k: Kit) => Built> = {
     s.add(wireframe(blk, 30));
     const pin = wireframe(new T.Group().add(new T.Mesh(new T.CylinderGeometry(.0085, .0085, .09, 24), MAT.light)), 30);
     s.add(pin);
-    const sphere = new T.Mesh(new T.SphereGeometry(.03, 32, 20), new T.MeshBasicMaterial({ color: 0xff8a55, transparent: true, opacity: .42, depthWrite: false }));
+    const sphere = new T.Mesh(new T.SphereGeometry(.03, 32, 20), new T.MeshBasicMaterial({ color: ORANGE_70, transparent: true, opacity: .42, depthWrite: false }));
     s.add(sphere);
     // helpers, wireframe
     const cam = wireframe(new T.Group().add(box(.05, .035, .04, MAT.light), (() => { const l = new T.Mesh(new T.CylinderGeometry(.012, .012, .02, 20).rotateX(Math.PI / 2), MAT.light); l.position.z = .028; return l; })()), 30);

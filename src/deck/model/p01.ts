@@ -11,6 +11,7 @@
 // bowed path); its attribute arrays are deterministic, so they are built once and cached.
 import * as T from 'three';
 import type { Page } from '../pages';
+import { logoSvg } from '../../brand/logo';
 import type { Actor } from '../engine';
 import {
   glowDot, overlayGhost, preloadModelKit, retargetReady, robotHandFrame, useGhosts, whenLoaded, type GhostHand, type HumanPose,
@@ -292,14 +293,14 @@ function clipPose(g: GhostHand, name: string, t: number): HumanPose {
 // ───────────────────────── page ─────────────────────────
 
 export const p01: Page = {
-  id: 'm-p01', chapter: '1', title: '开场 · 人类的经验，凝成一只手',
+  id: 'm-p01', chapter: '1', title: '开场 · 人类的经验，凝成一只手', theme: 'brand',
   revealEnd: 3.4,
   notes: '先不说话。画面上：很多人手视频里的动作，凝成一只人手，再凝成 Prima 1；指尖亮起的橙色，之后整场都代表力和触觉。\n等三行品牌主张和 logo 出完再开口，第一句："今天想和您聊一件事：模型越来越强以后，手会变成什么。"',
   html: () => `<div class="col center-left opening">
       <p class="claim" data-at="0">执灵巧之手</p>
       <p class="claim" data-at=".8">入生产之精微</p>
       <p class="claim" data-at="1.6">平生活之繁杂</p>
-      <div class="logo" data-at="2.8"><b>XYNOVA</b><span>曦诺未来</span></div></div>`,
+      <div class="logo" data-at="2.8">${logoSvg()}</div></div>`,
   enter(c) {
     const p = c.a.prima1;
     c.look({ ...CAM, dist: .74, el: .08 }, 0);

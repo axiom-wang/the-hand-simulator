@@ -42,7 +42,9 @@ const FALLBACK: P11Data = {
 };
 export let customer: P11Data = FALLBACK;
 async function loadCustomer() {
-  const want = new URLSearchParams(location.search).get('customer') ?? DEFAULT_CUSTOMER;
+  // ?customer= in the browser; the offline package sets window.__XYNOVA_CUSTOMER__ in data/customers.js.
+  const want = new URLSearchParams(location.search).get('customer')
+    ?? (window as unknown as { __XYNOVA_CUSTOMER__?: string }).__XYNOVA_CUSTOMER__ ?? DEFAULT_CUSTOMER;
   for (const name of [want, '_default']) {
     try {
       const r = await fetch(`./deck/customers/${encodeURIComponent(name)}.json`);

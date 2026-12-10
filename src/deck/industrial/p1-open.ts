@@ -14,6 +14,8 @@ const SPREAD = 2.8;         // seconds for the ink to spread out
 export const p1: Page = {
   ...general,
   id: 'i1', chapter: '1', title: '开场 · 品牌主张',
+  // No brand gradient here: the production floor lines spread over the stage, and the VI keeps the logo off busy backgrounds.
+  theme: undefined,
   notes: '不说话，等三行品牌主张出完。第一行出现时指尖亮起橙色：之后整场橙色都代表力和感知。\n第二行"入生产之精微"出现时，手下面的地面浮出浅灰的产线地坪线，像墨水晕开。这些线一直留到"从一个工位开始"，是整场搭产线的地基。\n开口第一句："今天主要讲第二句：灵巧手怎么进产线。"',
   html: c => general.html(c) + '<p class="src"><span></span><em>示意</em></p>',
   enter(c) {

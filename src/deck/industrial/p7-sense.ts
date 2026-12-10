@@ -17,6 +17,7 @@
 import * as T from 'three';
 import type { Ctx, Page } from '../pages';
 import { ORANGE, ease } from '../engine';
+import { ORANGE_50 } from '../../brand/tokens';
 import { MAT, tote, plinth, shadows, workpiece, type Work } from './kit';
 import { asset, hasClip } from './assets';
 import { freeze, poseAt, handFrame, orient, handPoints, handVerts, local, inner, ss } from './p7-rig';
@@ -39,13 +40,13 @@ export const p7: Page = {
       .i7 .steps { margin: 8px 0 22px; font: 500 44px/1.2 var(--cn); color: var(--ink3); letter-spacing: .04em }
       .i7 .steps span { transition: color .5s }
       .i7 .steps span.on { color: var(--ink) }
-      .i7 .steps span.on::after { content: ''; display: block; height: 3px; background: var(--orange); margin-top: 6px }
+      .i7 .steps span.on::after { content: ''; display: block; height: 3px; background: var(--accent); margin-top: 6px }
       .i7 .steps span { display: inline-block }
       .i7 .steps i { font-style: normal; margin: 0 14px; color: var(--ink3) }
       .i7 .pip { position: absolute; left: 1472px; top: 662px; width: 384px; height: 288px; box-sizing: border-box; border: 1.5px solid var(--ink); transition: opacity .6s }
       .i7 .pip span { position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 15px; color: var(--ink2); white-space: nowrap }
       .i7 .pip.off { opacity: 0 }
-      .label.i7miss .in { left: 0; top: 0; transform: translate(-50%, -50%); width: 52px; height: 52px; box-sizing: border-box; border: 5px solid #9a9994; border-radius: 50%; transition: opacity .5s }
+      .label.i7miss .in { left: 0; top: 0; transform: translate(-50%, -50%); width: 52px; height: 52px; box-sizing: border-box; border: 5px solid var(--stone); border-radius: 50%; transition: opacity .5s }
     </style>
     <div class="col">
       <p class="kicker"><i></i>07<span>/</span>感知</p>
@@ -272,7 +273,7 @@ function build(c: Ctx) {
   });
   const cylB = new T.Box3().setFromPoints(cylPts), cylR = (cylB.max.x - cylB.min.x) / 2, cylC = cylB.getCenter(new T.Vector3());
   const eggB = new T.Box3().setFromPoints(eggPts), eggC = eggB.getCenter(new T.Vector3()), eggH = eggB.getSize(new T.Vector3()).multiplyScalar(.5);
-  const GREY = new T.Color(0xcfcdc7), HOT = new T.Color(ORANGE), SOFT = new T.Color(0xffb08a);
+  const GREY = new T.Color(0xcfcdc7), HOT = new T.Color(ORANGE), SOFT = new T.Color(ORANGE_50);
   c.exit(() => { for (const { m } of patches) { const mt = m.material as T.MeshStandardMaterial; mt.color.set(ORANGE); mt.emissive?.set(0); } });
 
   // Picture-in-picture: the wrist camera's view drawn into the lower-right corner after each frame.
@@ -289,7 +290,7 @@ function build(c: Ctx) {
     r.getViewport(vp); r.getScissor(sc); const st = r.getScissorTest(), ca = r.getClearAlpha(); r.getClearColor(cc);
     const auto = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
     r.setViewport(1472, 1080 - 662 - 288, 384, 288); r.setScissor(1472, 1080 - 662 - 288, 384, 288); r.setScissorTest(true);
-    r.setClearColor(0xe9e8e4, 1); r.clear(true, true, false);
+    r.setClearColor(0xe8e8e8, 1); r.clear(true, true, false);
     r.render(scene, pip);
     r.setViewport(vp); r.setScissor(sc); r.setScissorTest(st); r.setClearColor(cc, ca); r.shadowMap.autoUpdate = auto;
     fr.visible = fv; beams.visible = bv; hits.visible = hv; trail.visible = tv;

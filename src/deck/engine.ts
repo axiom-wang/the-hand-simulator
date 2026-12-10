@@ -9,7 +9,9 @@ import { isArmLink } from '../xynova/cover';
 export type Model = 'flex2' | 'prima1' | 'synca';
 export const MODELS: Model[] = ['flex2', 'prima1', 'synca'];
 export const W = 1920, H = 1080;
-export const ORANGE = 0xff5a1f;
+/** Force / touch / contact — the brand orange (src/brand/tokens.ts). */
+import { ORANGE } from '../brand/tokens';
+export { ORANGE };
 type V3 = [number, number, number];
 type Pose = Record<string, number>;
 
@@ -67,7 +69,7 @@ export class Actor {
     this.holder.name = 'holder_' + model;
     this.holder.add(rig.mount, rig.overlay);
     this.disc = new T.Mesh(new T.CylinderGeometry(model === 'synca' ? .2 : .15, model === 'synca' ? .21 : .16, .012, 96),
-      new T.MeshStandardMaterial({ color: 0xe6e5e1, roughness: .7 }));
+      new T.MeshStandardMaterial({ color: 0xe4e4e4, roughness: .7 }));
     this.disc.position.y = -.004; this.disc.receiveShadow = true; this.disc.visible = false;
     this.holder.add(this.disc);
     rig.mount.position.y = .004;
@@ -226,7 +228,7 @@ export class Actor {
     const target = this.look.data ? 1 : 0;
     if (Math.abs(this.dataAmount - target) > .001) {
       this.dataAmount = T.MathUtils.damp(this.dataAmount, target, 5, dt);
-      const grey = new T.Color(0xd2d2cf);
+      const grey = new T.Color(0xd2d2d2);
       for (const { mat, base } of this.tint) mat.color.copy(base).lerp(grey, this.dataAmount);
     }
   }
@@ -256,12 +258,12 @@ export class Stage {
     const pmrem = new T.PMREMGenerator(r), room = new RoomEnvironment();
     this.scene.environment = pmrem.fromScene(room, .025).texture; room.dispose(); pmrem.dispose();
     this.scene.environmentIntensity = .64;
-    const key = this.key = new T.DirectionalLight(0xfffaf5, 1.55);
+    const key = this.key = new T.DirectionalLight(0xfffcfa, 1.55);
     key.position.set(-2.1, 3.6, .85); key.shadow.radius = 2.8; key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
     Object.assign(key.shadow.camera, { left: -1.8, right: 1.8, top: 1.5, bottom: -1.5, near: .05, far: 7 }); key.shadow.normalBias = .0008;
     const rim = new T.DirectionalLight(0xffffff, 2.15); rim.position.set(-1.4, 1.8, -2.1);
     const rim2 = new T.DirectionalLight(0xffffff, 1.1); rim2.position.set(1.9, 1.2, -1.8);
-    this.scene.add(key, rim, rim2, new T.HemisphereLight(0xffffff, 0xdbd8d2, .46));
+    this.scene.add(key, rim, rim2, new T.HemisphereLight(0xffffff, 0xdcdcdc, .46));
     this.floor = new T.Mesh(new T.PlaneGeometry(200, 200), new T.ShadowMaterial({ opacity: .12 }));
     this.floor.receiveShadow = true; this.floor.rotation.x = -Math.PI / 2; this.scene.add(this.floor, this.fx);
     this.controls = new OrbitControls(this.camera, canvas);

@@ -1,0 +1,20 @@
+/* 曦诺未来 · Xynova brand (VI 规范手册 V2.0). Fonts built by tools/deck/build-fonts.ts. */
+@font-face { font-family: "Altone Variable"; src: url(./fonts/Altone-VF.woff2) format("woff2"); font-weight: 100 900; font-display: block }
+@font-face { font-family: "Noto Sans SC"; src: url(./fonts/NotoSansSC-300.woff2) format("woff2"); font-weight: 300; font-display: block }
+@font-face { font-family: "Noto Sans SC"; src: url(./fonts/NotoSansSC-400.woff2) format("woff2"); font-weight: 400; font-display: block }
+@font-face { font-family: "Noto Sans SC"; src: url(./fonts/NotoSansSC-500.woff2) format("woff2"); font-weight: 500; font-display: block }
+@font-face { font-family: "Noto Sans SC"; src: url(./fonts/NotoSansSC-700.woff2) format("woff2"); font-weight: 600 700; font-display: block }
+
+:root {
+  /* 品牌色 */
+  --pulse: #1C75F7; --core: #0032A0;
+  /* 主色 */
+  --white: #FAFAFA; --silver: #E8E8E8;
+  /* 辅助色 */
+  --ink: #161616; --force: #FE5000; --force-70: #FE854C; --force-soft: #FFCBB3; --force-10: #FFEEE6;
+  --sky: #D4E3F4; --violet: #8290FE; --sand: #EFE3CE; --stone: #9E9A94;
+  /* 字体 */
+  --cn: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --en: "Altone Variable", var(--cn);
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}

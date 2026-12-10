@@ -2,6 +2,7 @@ import * as T from 'three';
 import { bindCover, isArmLink } from './cover';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HandController, type ControlConfig } from './controller';
+import { ORANGE, ORANGE_50, STONE } from '../brand/tokens';
 
 type Vec = [number, number, number];
 type Pose = Record<string, number>;
@@ -59,7 +60,7 @@ export const FLEX2_ZONES: Record<string, string> = Object.fromEntries([
  * polymer body, a pearl-white palm and forearm casing, dark graphite knuckle and
  * wrist inserts, dark sensor windows. Used for the Flex 2 and for the Flex 2
  * hand on Synca. Tuned for the deck's light backdrop
- * (#F3F2EF / #DCDCDA) after ACES tone mapping: under the deck's lights these
+ * (微白 #FAFAFA / 浅银 #E8E8E8 — 曦诺 VI V2.0; tuned on the earlier #F3F2EF / #DCDCDA) after ACES tone mapping: under the deck's lights these
  * albedos render as a warm white with visible form; lighter ones wash out
  * into the backdrop, darker ones read as grey.
  */
@@ -87,7 +88,7 @@ function loadAbstract() {
   })();
   return abstractAsset;
 }
-const glow=(opacity:number)=>new T.MeshStandardMaterial({color:0xff5a1f,emissive:0xff5a1f,emissiveIntensity:.85,roughness:.55,transparent:true,opacity,depthWrite:false});
+const glow=(opacity:number)=>new T.MeshStandardMaterial({color:ORANGE,emissive:ORANGE,emissiveIntensity:.85,roughness:.55,transparent:true,opacity,depthWrite:false});
 const dir = './xynova/studio/';
 async function json<T>(url: string): Promise<T> {
   const r = await fetch(url);
@@ -124,7 +125,7 @@ export function sensorGuide(forward: Vec, up: Vec, divisions = 1, depth=.07, wid
     const k=i/divisions-.5;
     points.push(point(k,-.5),point(k,.5),point(-.5,k),point(.5,k));
   }
-  return new T.LineSegments(new T.BufferGeometry().setFromPoints(points), new T.LineBasicMaterial({color:0xff5a1f,transparent:true,opacity:.67}));
+  return new T.LineSegments(new T.BufferGeometry().setFromPoints(points), new T.LineBasicMaterial({color:ORANGE,transparent:true,opacity:.67}));
 }
 
 export class StudioRig {
@@ -227,8 +228,8 @@ export class StudioRig {
     const markers=data.jointMarkers[this.model];
     if (markers) {
       const geo=new T.SphereGeometry(.0034,20,12);
-      const active=new T.MeshBasicMaterial({color:0xff5a1f,depthTest:false,transparent:true});
-      const passive=new T.MeshBasicMaterial({color:0x8d8d8d,depthTest:false,transparent:true});
+      const active=new T.MeshBasicMaterial({color:ORANGE,depthTest:false,transparent:true});
+      const passive=new T.MeshBasicMaterial({color:STONE,depthTest:false,transparent:true});
       for (const m of markers) {
         const dot=new T.Mesh(geo,m.passive?passive:active);
         dot.name='marker_'+m.joint; dot.renderOrder=10;
@@ -270,7 +271,7 @@ export class StudioRig {
       c.group.visible=false;
     }
     this.path=data.flex2.drivePath.map(seg=>({node:this.node(seg.parent),points:seg.points.map(p=>new T.Vector3(...p))}));
-    this.pulse=new T.Mesh(new T.SphereGeometry(.0052,24,16),new T.MeshBasicMaterial({color:0xffb08a,transparent:true,opacity:.95,depthWrite:false}));
+    this.pulse=new T.Mesh(new T.SphereGeometry(.0052,24,16),new T.MeshBasicMaterial({color:ORANGE_50,transparent:true,opacity:.95,depthWrite:false}));
     this.pulse.visible=false;
   }
   /** P4/P8: one marker per published revolute joint; passive (mimic) joints in grey. */
@@ -327,7 +328,7 @@ export class StudioRig {
       // Per-finger illustrative actuators and tendons are withheld from every
       // external view (product department, 2026-12-07); they stay in the data only.
       mesh.visible=meta.kind==='internal' ? false : heat&&!glass;
-      if(meta.kind==='tactile') m.color.set(0xff5a1f);
+      if(meta.kind==='tactile') m.color.set(ORANGE);
     }
     for(const m of this.zone) m.visible=glass;
     for(const guide of this.guides) guide.visible=sensors;

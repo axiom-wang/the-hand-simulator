@@ -15,6 +15,7 @@ import * as T from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Ctx, Page } from '../pages';
 import { ORANGE, ease, type Cam } from '../engine';
+import { ORANGE_30, ORANGE_70 } from '../../brand/tokens';
 import { asset } from './assets';
 import { MAT, box, shadows, sstep, lerp } from './kit';
 import { keepStation, type Station } from './station';
@@ -43,7 +44,7 @@ const ICONS: [string, string][] = [
 
 // ── what a station needs besides the bench: camera on a mast, a fixture ──
 export interface P12Extras { group: T.Group; camera: T.Object3D; fixture: T.Object3D; tint(k: number): void }
-const SOFT = new T.Color(0xffd9c7);
+const SOFT = new T.Color(ORANGE_30);
 export function p12Extras(st: Station): P12Extras {
   const group = new T.Group(); group.name = 'p12Extras';
   const shelf = st.shelfY, pick = st.totes.pick.position, place = st.totes.place.position;
@@ -68,7 +69,7 @@ export function p12Extras(st: Station): P12Extras {
   // light-orange outlines
   const edges: T.LineSegments[] = [];
   group.traverse(o => { if (o instanceof T.Mesh && o.material instanceof T.MeshStandardMaterial && o.material !== MAT.graphite) {
-    const l = new T.LineSegments(new T.EdgesGeometry(o.geometry, 30), new T.LineBasicMaterial({ color: 0xff8a52, transparent: true, opacity: 0 }));
+    const l = new T.LineSegments(new T.EdgesGeometry(o.geometry, 30), new T.LineBasicMaterial({ color: ORANGE_70, transparent: true, opacity: 0 }));
     l.position.copy(o.position); l.quaternion.copy(o.quaternion); o.parent!.add(l); edges.push(l);
   } });
   return {

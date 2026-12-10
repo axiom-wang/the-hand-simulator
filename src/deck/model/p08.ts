@@ -13,6 +13,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { Page } from '../pages';
 import { ORANGE, ease, smooth, type Actor, type Cam } from '../engine';
+import { ORANGE_30 } from '../../brand/tokens';
 import { CameraTracker } from '../../input/camera';
 import {
   ClipPlayer, FLEX_HUMAN_SCALE, GhostHand, dataBlock, gateBadge, gateDone, humanClipsNow, jointIndex,
@@ -149,7 +150,8 @@ export const p08: Page = {
     <p class="src"><span data-at="0">数据手套为通用造型 · 数据带、时间戳刀与数据块为示意 · 摄像头互动仅为 3D 演示</span><em data-at="0">示意</em></p>`,
   enter(c) {
     const badge = gateBadge(c, 4);
-    c.cast({}, 1);
+    // clear the stage at once: a 1 s exit tween slid P7's Flex 2 across the new camera view
+    c.cast({}, 0);
     c.look(CAM_MAIN, 1.2);
     c.textStart = .6;
     const status = c.layer.querySelector<HTMLElement>('.p8-status')!;
@@ -331,7 +333,7 @@ export const p08: Page = {
         return { m, slot: mm ? 20 + DIGIT[mm[1]] * 3 + (3 - Number(mm[2])) : 35 };
       });
       const camLink = node('Wrist_Camera_Link');
-      const light = new T.Color(0xffd9c7), hot = new T.Color(ORANGE), box = new T.Box3(), bp = new T.Vector3(), bq = new T.Vector3();
+      const light = new T.Color(ORANGE_30), hot = new T.Color(ORANGE), box = new T.Box3(), bp = new T.Vector3(), bq = new T.Vector3();
       const touchedMats = new Set<T.MeshStandardMaterial>();
       c.exit(() => { for (const m of touchedMats) m.emissive?.setRGB(0, 0, 0); });
       const tvals = new Float32Array(16);

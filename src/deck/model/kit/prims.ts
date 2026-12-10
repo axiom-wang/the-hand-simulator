@@ -10,7 +10,8 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { ORANGE } from '../../engine';
 import type { Ctx } from '../../pages';
 
-export const INK = 0x1a1a1a;
+import { INK } from '../../../brand/tokens';
+export { INK };
 export const GATES = ['动作空间', '仿真迁移', '触觉', '数据采集', '长期稳定'] as const;
 
 /** HTML of the gate badge (for a page's html()). n = 1…5 is the current gate. */
@@ -107,7 +108,7 @@ function blockGeometry() {
  */
 export function dataBlock(size = .036) {
   const geo = blockGeometry();
-  const shellMat = new T.MeshStandardMaterial({ color: 0xf7f6f3, roughness: .35, metalness: 0, transparent: true, opacity: .62, depthWrite: false, emissive: 0xffffff, emissiveIntensity: .08 });
+  const shellMat = new T.MeshStandardMaterial({ color: 0xf7f7f7, roughness: .35, metalness: 0, transparent: true, opacity: .62, depthWrite: false, emissive: 0xffffff, emissiveIntensity: .08 });
   const sliceMat = new T.LineBasicMaterial({ color: 0x2a2a2a, transparent: true, opacity: .22, depthWrite: false });
   const shell = new T.Mesh(geo.shell, shellMat); shell.renderOrder = 4;
   const slices = new T.LineSegments(geo.slices, sliceMat); slices.renderOrder = 5;
